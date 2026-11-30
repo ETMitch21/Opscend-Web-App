@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -21,8 +21,8 @@ import {
   Trash2,
   Users,
   WalletCards,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 
 import { BusinessEnrollmentService } from '../../../core/business-enrollment/service';
 import type { PublicBusinessEnrollment, PublicBusinessEnrollmentCatalogBrand, PublicBusinessEnrollmentCatalogCategory, PublicBusinessEnrollmentCatalogModel, PublicBusinessEnrollmentDeviceInput } from '../../../core/business-enrollment/model';
@@ -34,8 +34,9 @@ type EnrollmentDeviceRow = PublicBusinessEnrollmentDeviceInput & { categoryId: s
 @Component({
   selector: 'app-business-enrollment',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [FormsModule, OpscendIconComponent],
   templateUrl: './business-enrollment.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './business-enrollment.scss',
 })
 export class BusinessEnrollment implements OnInit {

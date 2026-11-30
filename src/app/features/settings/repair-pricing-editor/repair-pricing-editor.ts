@@ -1,3 +1,5 @@
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -7,6 +9,7 @@ import {
   computed,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -21,13 +24,13 @@ import {
   PlusIcon,
   SearchIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   PackageIcon,
   SaveIcon,
   SmartphoneIcon,
   Trash2Icon,
   WrenchIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 import {
   Subject,
   Subscription,
@@ -86,13 +89,14 @@ type DepositPreview = {
 @Component({
   selector: 'app-repair-pricing-editor',
   standalone: true,
-  imports: [
+  imports: [MatSelectModule, MatButtonModule,
     CommonModule,
     ReactiveFormsModule,
-    LucideAngularModule,
+    OpscendIconComponent,
     SettingsLayoutComponent,
     TypeaheadComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './repair-pricing-editor.html',
 })
 export class RepairPricingEditor implements OnInit, OnDestroy {
@@ -779,12 +783,15 @@ export class RepairPricingEditor implements OnInit, OnDestroy {
     this.form.controls.productId.setValue(product?.id ?? '');
 
     const links = product?.supplierLinks ?? [];
+    const explicitSupplier = selectedSupplierId
+      ? links.find((link) => link.id === selectedSupplierId)
+      : undefined;
+
     const supplier =
-      (selectedSupplierId
-        ? links.find((link) => link.id === selectedSupplierId) ?? null
-        : null) ??
+      explicitSupplier ??
       links.find((link) => link.isPreferred) ??
-      (links.length === 1 ? links[0] ?? null : null);
+      (links.length === 1 ? links[0] : undefined) ??
+      null;
 
     this.selectedSupplier.set(supplier);
     this.form.controls.productSupplierId.setValue(supplier?.id ?? '');

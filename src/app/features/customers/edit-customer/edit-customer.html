@@ -1,6 +1,6 @@
 @if (loadingWorkspace) {
 <div class="mx-auto max-w-[1500px] px-4 py-8 sm:px-6 lg:px-8">
-    <div class="animate-pulse space-y-5">
+    <div class="animate-pulse space-y-3">
         <div class="h-8 w-48 rounded-xl bg-slate-200"></div>
         <div class="h-56 rounded-[28px] bg-slate-200"></div>
         <div class="h-16 rounded-2xl bg-slate-200"></div>
@@ -12,30 +12,24 @@
     </div>
 </div>
 } @else if (customer && workspace) {
-<div class="min-h-full bg-transparent">
-    <div class="mx-auto max-w-[1500px] px-4 py-5 sm:px-6 lg:px-8">
-        <button type="button"
-            class="cursor-pointer mb-4 inline-flex items-center gap-2 text-sm font-semibold text-app-text-muted transition hover:text-brand"
-            (click)="cancel()">
-            <lucide-icon [size]="18" [img]="leftChevronIcon"></lucide-icon>
-            Back to customers
-        </button>
-
+<div class="customer-workspace min-h-full bg-transparent">
+    <div class="px-6 py-5">
         <section
-            class="overflow-hidden rounded-[30px] border border-app-border bg-app-surface shadow-[0_22px_60px_-42px_rgba(15,23,42,0.55)]">
-            <div class="relative overflow-hidden px-5 py-6 sm:px-7 lg:px-8">
-                <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-r from-brand/10 via-brand/5 to-transparent"></div>
+            class="customer-header">
+            <div class="py-2">
+
 
                 <div class="relative flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
-                    <div class="flex min-w-0 items-start gap-4 sm:items-center">
+                    <div class="flex min-w-0 items-center gap-3">
+                        <button type="button" class="customer-back" aria-label="Back to customers" (click)="cancel()"><lucide-icon [size]="20" [img]="leftChevronIcon"></lucide-icon></button>
                         <div
-                            class="flex h-16 w-16 shrink-0 items-center justify-center rounded-3xl bg-brand text-xl font-bold text-white shadow-lg shadow-brand/20 sm:h-20 sm:w-20 sm:text-2xl">
+                            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-app-surface-muted text-base font-semibold text-app-text">
                             {{ customerInitials() }}
                         </div>
 
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <h1 class="truncate text-2xl font-bold tracking-tight text-app-text sm:text-3xl">
+                                <h1 class="truncate text-2xl font-semibold tracking-tight text-app-text">
                                     {{ customer.name }}
                                 </h1>
                                 @if (workspace.health.key !== 'needs_attention') {
@@ -79,7 +73,7 @@
                                 @for (tag of visibleCustomerTags(); track tag) {
                                 <span
                                     class="rounded-full border border-app-border bg-app-surface-muted px-2.5 py-1 text-xs font-semibold text-app-text-muted">
-                                    {{ tag }}
+                                    {{ tag.split('-').join(' ') | titlecase }}
                                 </span>
                                 }
                             </div>
@@ -87,9 +81,9 @@
                         </div>
                     </div>
 
-                    <div class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap">
+                    <div class="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap ops-control-row">
                         <button type="button"
-                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl border border-app-border bg-app-surface px-4 py-2.5 sm:w-auto text-sm font-semibold text-app-text transition hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
+                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-md border border-app-border bg-app-surface px-3 py-2 sm:w-auto text-sm font-semibold text-app-text transition hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
                             (click)="openCommunications()">
                             <lucide-icon [size]="17" [img]="messageIcon"></lucide-icon>
                             Message
@@ -100,29 +94,24 @@
                             }
                         </button>
                         <button type="button"
-                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl border border-app-border bg-app-surface px-4 py-2.5 sm:w-auto text-sm font-semibold text-app-text transition hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
-                            (click)="openDeviceModal()">
-                            <lucide-icon [size]="17" [img]="deviceIcon"></lucide-icon>
-                            Add device
-                        </button>
-                        <button type="button"
-                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 sm:w-auto text-sm font-semibold text-white shadow-lg shadow-brand/20 transition hover:opacity-90"
+                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 sm:w-auto text-sm font-semibold text-[#20140e] transition hover:opacity-90"
                             (click)="createRepair()">
                             <lucide-icon [size]="17" [img]="plusIcon"></lucide-icon>
                             New repair
                         </button>
+                        <button type="button" class="ops-action-button" aria-label="Customer actions" [matMenuTriggerFor]="customerActions">···</button>
+                        <mat-menu class="ops-v2-menu" #customerActions="matMenu" xPosition="before"><button mat-menu-item (click)="openDeviceModal()">Add device</button><button mat-menu-item (click)="openNewAddressModal()">Add address</button><button mat-menu-item (click)="openCustomerEditor()">Edit customer</button></mat-menu>
                     </div>
                 </div>
             </div>
 
-            <nav class="overflow-x-auto border-t border-app-border px-3 sm:px-5" aria-label="Customer workspace tabs">
+            <nav class="overflow-x-auto border-b border-app-border mt-4" aria-label="Customer workspace tabs">
                 <div class="flex min-w-max gap-1">
                     @for (tab of tabs; track tab.key) {
                     <button type="button"
-                        class="cursor-pointer relative inline-flex items-center gap-2 px-3.5 py-4 text-sm font-semibold transition"
+                        class="cursor-pointer relative inline-flex items-center gap-2 px-3 py-3 text-sm font-medium transition"
                         [ngClass]="activeTab === tab.key ? 'text-brand' : 'text-app-text-muted hover:text-app-text'"
                         (click)="setActiveTab(tab.key)">
-                        <lucide-icon [size]="16" [img]="tab.icon"></lucide-icon>
                         {{ tab.label }}
 
                         @if (tabCount(tab.key); as count) {
@@ -157,89 +146,20 @@
 
         <main class="mt-5">
             @if (activeTab === 'overview') {
-            <div class="space-y-5">
-                <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-                    <div class="rounded-3xl border border-app-border bg-app-surface p-5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-                                <lucide-icon [size]="21" [img]="revenueIcon"></lucide-icon>
-                            </div>
-                            <span class="text-xs font-semibold uppercase tracking-[0.12em] text-app-text-muted">Lifetime</span>
-                        </div>
-                        <p class="mt-5 text-2xl font-bold tracking-tight text-app-text">
-                            {{ formatMoney(workspace.stats.lifetimeValueCents) }}
-                        </p>
-                        <p class="mt-1 text-sm text-app-text-muted">Collected revenue</p>
-                    </div>
-
-                    <button type="button"
-                        class="cursor-pointer rounded-3xl border border-app-border bg-app-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg"
-                        (click)="setActiveTab('repairs')">
-                        <div class="flex items-center justify-between">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-                                <lucide-icon [size]="21" [img]="repairIcon"></lucide-icon>
-                            </div>
-                            <lucide-icon [size]="17" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                        </div>
-                        <p class="mt-5 text-2xl font-bold tracking-tight text-app-text">
-                            {{ workspace.stats.totalRepairs }}
-                        </p>
-                        <p class="mt-1 text-sm text-app-text-muted">
-                            {{ workspace.stats.openRepairs }} open · {{ workspace.stats.completedRepairs }} completed
-                        </p>
-                    </button>
-
-                    <button type="button"
-                        class="cursor-pointer rounded-3xl border border-app-border bg-app-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg"
-                        (click)="setActiveTab('orders')">
-                        <div class="flex items-center justify-between">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
-                                <lucide-icon [size]="21" [img]="orderIcon"></lucide-icon>
-                            </div>
-                            <lucide-icon [size]="17" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                        </div>
-                        <p class="mt-5 text-2xl font-bold tracking-tight text-app-text">
-                            {{ workspace.stats.totalOrders }}
-                        </p>
-                        <p class="mt-1 text-sm text-app-text-muted">
-                            {{ formatMoney(workspace.stats.averageOrderValueCents) }} average value
-                        </p>
-                    </button>
-
-                    <button type="button"
-                        class="cursor-pointer rounded-3xl border border-app-border bg-app-surface p-5 text-left transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lg"
-                        (click)="setActiveTab('devices')">
-                        <div class="flex items-center justify-between">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-                                <lucide-icon [size]="21" [img]="deviceIcon"></lucide-icon>
-                            </div>
-                            <lucide-icon [size]="17" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                        </div>
-                        <p class="mt-5 text-2xl font-bold tracking-tight text-app-text">
-                            {{ workspace.stats.totalDevices }}
-                        </p>
-                        <p class="mt-1 text-sm text-app-text-muted">Saved devices</p>
-                    </button>
-
-                    <div class="rounded-3xl border border-app-border bg-app-surface p-5">
-                        <div class="flex items-center justify-between">
-                            <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
-                                <lucide-icon [size]="21" [img]="clockIcon"></lucide-icon>
-                            </div>
-                            <span class="text-xs font-semibold uppercase tracking-[0.12em] text-app-text-muted">Balance</span>
-                        </div>
-                        <p class="mt-5 text-2xl font-bold tracking-tight text-app-text">
-                            {{ formatMoney(workspace.stats.outstandingBalanceCents) }}
-                        </p>
-                        <p class="mt-1 text-sm text-app-text-muted">Outstanding</p>
-                    </div>
+            <div class="space-y-3">
+                <section class="customer-metrics" aria-label="Customer statistics">
+                    <div class="customer-metric"><span class="customer-metric-icon bg-emerald-50 text-emerald-600"><lucide-icon [size]="19" [img]="revenueIcon"></lucide-icon></span><span class="customer-metric-value"><span class="text-xs text-app-text-muted">Lifetime value</span><strong>{{ formatMoney(workspace.stats.lifetimeValueCents) }}</strong></span></div>
+                    <button type="button" (click)="setActiveTab('repairs')" class="customer-metric"><span class="customer-metric-icon bg-sky-50 text-sky-600"><lucide-icon [size]="19" [img]="repairIcon"></lucide-icon></span><span class="customer-metric-value"><span class="text-xs text-app-text-muted">Repairs</span><strong>{{ workspace.stats.totalRepairs }}</strong><small>{{ workspace.stats.openRepairs }} open</small></span></button>
+                    <button type="button" (click)="setActiveTab('orders')" class="customer-metric"><span class="customer-metric-icon bg-violet-50 text-violet-600"><lucide-icon [size]="19" [img]="orderIcon"></lucide-icon></span><span class="customer-metric-value"><span class="text-xs text-app-text-muted">Orders</span><strong>{{ workspace.stats.totalOrders }}</strong><small>{{ formatMoney(workspace.stats.averageOrderValueCents) }} avg.</small></span></button>
+                    <button type="button" (click)="setActiveTab('devices')" class="customer-metric"><span class="customer-metric-icon bg-app-surface-muted text-app-text-muted"><lucide-icon [size]="19" [img]="deviceIcon"></lucide-icon></span><span class="customer-metric-value"><span class="text-xs text-app-text-muted">Devices</span><strong>{{ workspace.stats.totalDevices }}</strong></span></button>
+                    <div class="customer-metric"><span class="customer-metric-icon bg-app-surface-muted text-app-text-muted"><lucide-icon [size]="19" [img]="clockIcon"></lucide-icon></span><span class="customer-metric-value"><span class="text-xs text-app-text-muted">Outstanding</span><strong>{{ formatMoney(workspace.stats.outstandingBalanceCents) }}</strong></span></div>
                 </section>
 
-                <section class="grid gap-5 xl:grid-cols-3">
+                <section class="grid gap-3 xl:grid-cols-3">
                     <div class="rounded-[28px] border border-app-border bg-app-surface">
-                        <div class="flex items-center justify-between border-b border-app-border px-5 py-4">
+                        <div class="flex items-center justify-between border-b border-app-border px-3 py-2.5">
                             <div>
-                                <h2 class="text-lg font-bold text-app-text">Recent repairs</h2>
+                                <h2 class="text-base font-semibold text-app-text">Recent repairs</h2>
                                 <p class="mt-0.5 text-sm text-app-text-muted">{{ workspace.stats.openRepairs }} currently open</p>
                             </div>
                             <button type="button" class="cursor-pointer text-sm font-semibold text-brand hover:opacity-80"
@@ -249,7 +169,7 @@
                         <div class="divide-y divide-app-border">
                             @for (repair of workspace.recentRepairs.slice(0, 3); track trackByRepairId($index, repair)) {
                             <button type="button"
-                                class="cursor-pointer flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-app-surface-muted"
+                                class="cursor-pointer flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-app-surface-muted"
                                 (click)="openRepair(repair)">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
                                     <lucide-icon [size]="18" [img]="repairIcon"></lucide-icon>
@@ -265,7 +185,7 @@
                             }
                         </div>
                         } @else {
-                        <div class="px-6 py-10 text-center">
+                        <div class="px-3 py-5 text-center">
                             <p class="font-semibold text-app-text">No repairs yet</p>
                             <button type="button" class="cursor-pointer mt-2 text-sm font-semibold text-brand" (click)="createRepair()">Create the first repair</button>
                         </div>
@@ -273,9 +193,9 @@
                     </div>
 
                     <div class="rounded-[28px] border border-app-border bg-app-surface">
-                        <div class="flex items-center justify-between border-b border-app-border px-5 py-4">
+                        <div class="flex items-center justify-between border-b border-app-border px-3 py-2.5">
                             <div>
-                                <h2 class="text-lg font-bold text-app-text">Recent quotes</h2>
+                                <h2 class="text-base font-semibold text-app-text">Recent quotes</h2>
                                 <p class="mt-0.5 text-sm text-app-text-muted">{{ workspace.stats.activeQuotes }} awaiting action</p>
                             </div>
                             <button type="button" class="cursor-pointer text-sm font-semibold text-brand hover:opacity-80"
@@ -285,7 +205,7 @@
                         <div class="divide-y divide-app-border">
                             @for (quote of workspace.recentQuotes.slice(0, 3); track trackByQuoteId($index, quote)) {
                             <button type="button"
-                                class="cursor-pointer flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-app-surface-muted"
+                                class="cursor-pointer flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-app-surface-muted"
                                 (click)="openQuote(quote)">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
                                     <lucide-icon [size]="18" [img]="quoteIcon"></lucide-icon>
@@ -302,7 +222,7 @@
                             }
                         </div>
                         } @else {
-                        <div class="px-6 py-10 text-center">
+                        <div class="px-3 py-5 text-center">
                             <p class="font-semibold text-app-text">No quotes yet</p>
                             <p class="mt-1 text-sm text-app-text-muted">Customer quotes will appear here.</p>
                         </div>
@@ -310,9 +230,9 @@
                     </div>
 
                     <div class="rounded-[28px] border border-app-border bg-app-surface">
-                        <div class="flex items-center justify-between border-b border-app-border px-5 py-4">
+                        <div class="flex items-center justify-between border-b border-app-border px-3 py-2.5">
                             <div>
-                                <h2 class="text-lg font-bold text-app-text">Recent orders</h2>
+                                <h2 class="text-base font-semibold text-app-text">Recent orders</h2>
                                 <p class="mt-0.5 text-sm text-app-text-muted">{{ formatMoney(workspace.stats.outstandingBalanceCents) }} outstanding</p>
                             </div>
                             <button type="button" class="cursor-pointer text-sm font-semibold text-brand hover:opacity-80"
@@ -322,7 +242,7 @@
                         <div class="divide-y divide-app-border">
                             @for (order of workspace.recentOrders.slice(0, 3); track trackByOrderId($index, order)) {
                             <button type="button"
-                                class="cursor-pointer flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-app-surface-muted"
+                                class="cursor-pointer flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-app-surface-muted"
                                 (click)="openOrder(order)">
                                 <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
                                     <lucide-icon [size]="18" [img]="orderIcon"></lucide-icon>
@@ -339,7 +259,7 @@
                             }
                         </div>
                         } @else {
-                        <div class="px-6 py-10 text-center">
+                        <div class="px-3 py-5 text-center">
                             <p class="font-semibold text-app-text">No orders yet</p>
                             <p class="mt-1 text-sm text-app-text-muted">Orders linked to repairs will appear here.</p>
                         </div>
@@ -347,46 +267,17 @@
                     </div>
                 </section>
 
-                <section class="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)]">
-                    <div class="space-y-5">
-                        <section class="overflow-hidden rounded-[28px] border border-app-border bg-app-surface">
-                            <div class="flex flex-col gap-4 border-b border-app-border px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
-                                        <lucide-icon [size]="20" [img]="messageIcon"></lucide-icon>
-                                    </span>
-                                    <div class="min-w-0">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <h2 class="text-lg font-bold text-app-text">Communication hub</h2>
-                                            @if (communicationSummary && communicationSummary.unreadCount > 0) {
-                                            <span class="rounded-full bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
-                                                {{ communicationUnreadLabel() }} unread
-                                            </span>
-                                            }
-                                            @if (customerHasDoNotSms()) {
-                                            <span class="rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-700">
-                                                Do not SMS
-                                            </span>
-                                            }
-                                        </div>
-                                        <p class="mt-0.5 text-sm text-app-text-muted">Latest customer contact and delivery health</p>
-                                    </div>
-                                </div>
-                                <button type="button"
-                                    class="cursor-pointer inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-app-border bg-app-surface px-4 py-2.5 text-sm font-semibold text-app-text transition hover:border-brand/30 hover:bg-brand/5 hover:text-brand"
-                                    (click)="openCommunications()">
-                                    {{ communicationSummary?.hasConversation ? 'Continue conversation' : 'Start conversation' }}
-                                    <lucide-icon [size]="15" [img]="chevronRightIcon"></lucide-icon>
-                                </button>
-                            </div>
-
+                <section class="grid items-start gap-3 xl:grid-cols-[minmax(0,1.65fr)_minmax(320px,0.75fr)]">
+                    <div class="space-y-3">
+                        <details class="customer-communication border border-app-border bg-app-surface" [open]="!!communicationSummary?.deliveryWarningCount || !!communicationSummaryError">
+                            <summary><lucide-icon [size]="17" [img]="messageIcon"></lucide-icon><span>Communication history</span><span class="customer-communication-meta">@if (customerHasDoNotSms()) { <span class="text-rose-700">Do not SMS</span> } @if (communicationSummary?.unreadCount) { <span>{{ communicationUnreadLabel() }} unread</span> } @if (communicationSummary?.deliveryWarningCount) { <span class="text-rose-700">{{ communicationSummary?.deliveryWarningCount }} delivery issues</span> }</span><lucide-icon [size]="15" [img]="chevronRightIcon" class="customer-disclosure-icon"></lucide-icon></summary>
                             @if (communicationSummaryLoading) {
-                            <div class="flex items-center justify-center gap-3 px-6 py-12 text-sm font-semibold text-app-text-muted">
+                            <div class="flex items-center justify-center gap-3 px-3 py-5 text-sm font-semibold text-app-text-muted">
                                 <lucide-icon [size]="18" [img]="loaderIcon" class="animate-spin"></lucide-icon>
                                 Loading communication history...
                             </div>
                             } @else if (communicationSummaryError) {
-                            <div class="px-6 py-10 text-center">
+                            <div class="px-3 py-5 text-center">
                                 <p class="font-semibold text-rose-700">{{ communicationSummaryError }}</p>
                                 <button type="button"
                                     class="cursor-pointer mt-3 rounded-xl border border-app-border px-4 py-2 text-sm font-semibold text-app-text transition hover:bg-app-surface-muted"
@@ -396,7 +287,7 @@
                             </div>
                             } @else if (communicationSummary; as communication) {
                             @if (communication.hasConversation) {
-                            <div class="p-5 sm:p-6">
+                            <div class="p-3">
                                 @if (communication.lastMessageAt) {
                                 <button type="button"
                                     class="cursor-pointer flex w-full items-start gap-4 rounded-2xl border border-app-border bg-app-surface-muted/45 p-4 text-left transition hover:border-brand/30 hover:bg-brand/5"
@@ -473,14 +364,14 @@
                                 }
                             </div>
                             } @else {
-                            <div class="px-6 py-12 text-center">
+                            <div class="px-3 py-5 text-center">
                                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
                                     <lucide-icon [size]="24" [img]="messageIcon"></lucide-icon>
                                 </div>
-                                <h3 class="mt-4 text-lg font-bold text-app-text">No conversation yet</h3>
+                                <h3 class="mt-4 text-base font-semibold text-app-text">No conversation yet</h3>
                                 <p class="mx-auto mt-1 max-w-lg text-sm text-app-text-muted">Start an SMS or email and future customer contact will be summarized here.</p>
                                 <button type="button"
-                                    class="cursor-pointer mt-4 inline-flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand/20"
+                                    class="cursor-pointer mt-4 inline-flex items-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-[#20140e]"
                                     (click)="openCommunications()">
                                     Start conversation
                                     <lucide-icon [size]="15" [img]="chevronRightIcon"></lucide-icon>
@@ -488,13 +379,13 @@
                             </div>
                             }
                             }
-                        </section>
+                        </details>
 
                         <div class="self-start overflow-hidden rounded-[28px] border border-app-border bg-app-surface">
-                        <div class="flex items-center justify-between gap-4 border-b border-app-border px-5 py-4 sm:px-6">
+                        <div class="flex items-center justify-between gap-4 border-b border-app-border px-3 py-2.5 sm:px-6">
                             <div>
-                                <h2 class="text-lg font-bold text-app-text">Recent activity</h2>
-                                <p class="mt-0.5 text-sm text-app-text-muted">The latest customer milestones</p>
+                                <h2 class="text-base font-semibold text-app-text">Recent activity</h2>
+
                             </div>
                             <button type="button"
                                 class="cursor-pointer text-sm font-semibold text-brand hover:opacity-80"
@@ -505,9 +396,9 @@
 
                         @if (customerTimeline().length) {
                         <div class="max-h-[22rem] divide-y divide-app-border overflow-y-auto overscroll-contain">
-                            @for (item of customerTimeline(); track trackByTimelineId($index, item)) {
+                            @for (item of customerTimeline().slice(0, 3); track trackByTimelineId($index, item)) {
                             <button type="button"
-                                class="cursor-pointer flex w-full items-start gap-4 px-5 py-4 text-left transition hover:bg-app-surface-muted sm:px-6 disabled:cursor-default disabled:hover:bg-transparent"
+                                class="cursor-pointer flex w-full items-start gap-4 px-3 py-2.5 text-left transition hover:bg-app-surface-muted sm:px-6 disabled:cursor-default disabled:hover:bg-transparent"
                                 [disabled]="!item.route" (click)="openTimelineItem(item)">
                                 <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ring-4"
                                     [ngClass]="timelineDotClass(item)"></span>
@@ -528,7 +419,7 @@
                             }
                         </div>
                         } @else {
-                        <div class="px-6 py-12 text-center">
+                        <div class="px-3 py-5 text-center">
                             <p class="font-semibold text-app-text">No activity yet</p>
                             <p class="mt-1 text-sm text-app-text-muted">New repairs, quotes, orders, and messages will appear here.</p>
                         </div>
@@ -536,7 +427,7 @@
                         </div>
                     </div>
 
-                    <aside class="space-y-5">
+                    <aside class="space-y-3">
                         @if (workspace.nextAppointment; as nextAppointment) {
                         <button type="button"
                             class="cursor-pointer w-full rounded-[28px] border border-sky-200 bg-sky-50/70 p-5 text-left transition hover:border-sky-300 hover:bg-sky-50 sm:p-6"
@@ -560,34 +451,16 @@
                         </button>
                         }
 
-                        <div class="rounded-[28px] border border-app-border bg-app-surface p-5 sm:p-6">
-                            <h2 class="text-lg font-bold text-app-text">Customer details</h2>
-                            <dl class="mt-4 space-y-4 text-sm">
-                                <div>
-                                    <dt class="text-xs font-semibold uppercase tracking-[0.1em] text-app-text-muted">Phone</dt>
-                                    <dd class="mt-1 font-semibold text-app-text">{{ formatPhone(customer.phone) }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="text-xs font-semibold uppercase tracking-[0.1em] text-app-text-muted">Email</dt>
-                                    <dd class="mt-1 break-all font-semibold text-app-text">{{ customer.email || 'No email' }}</dd>
-                                </div>
-                                <div>
-                                    <dt class="text-xs font-semibold uppercase tracking-[0.1em] text-app-text-muted">Default address</dt>
-                                    <dd class="mt-1 font-semibold text-app-text">
-                                        @if (addresses.length) {
-                                        {{ formatAddressShort(addresses[0]) }}
-                                        } @else {
-                                        No saved address
-                                        }
-                                    </dd>
-                                </div>
-                            </dl>
-                        </div>
-                        <div id="customer-internal-notes" class="rounded-[28px] border border-app-border bg-app-surface p-5 sm:p-6">
+                        <section class="customer-address-summary">
+                            <span class="customer-metric-icon bg-app-surface-muted text-app-text-muted"><lucide-icon [size]="19" [img]="addressIcon"></lucide-icon></span>
+                            <div class="min-w-0 flex-1"><span class="text-xs text-app-text-muted">Default address</span><div class="text-sm text-app-text">@if (addresses.length) { {{ formatAddressShort(addresses[0]) }} } @else { No saved address }</div></div>
+                            <button type="button" class="text-brand text-xs" (click)="setActiveTab('addresses')">View</button>
+                        </section>
+                        <div id="customer-internal-notes" class="rounded-[28px] border border-app-border bg-app-surface p-3">
                             <div class="flex items-start justify-between gap-3">
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h2 class="text-lg font-bold text-app-text">Internal notes</h2>
+                                        <h2 class="text-base font-semibold text-app-text">Internal notes</h2>
                                         <span class="rounded-full border border-app-border bg-app-surface-muted px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-app-text-muted">Internal only</span>
                                     </div>
                                     <p class="mt-1 text-xs text-app-text-muted">Customer record updated {{ formatDateTime(customer.updatedAt) }}</p>
@@ -626,7 +499,7 @@
                                         Cancel
                                     </button>
                                     <button type="button"
-                                        class="cursor-pointer inline-flex w-full items-center justify-center rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                                        class="cursor-pointer inline-flex w-full items-center justify-center rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                         [disabled]="internalNotesWorking || customerFlagsWorking || !internalNotesDirty()"
                                         (click)="saveInternalNotes()">
                                         {{ internalNotesWorking ? 'Saving...' : 'Save note' }}
@@ -648,7 +521,7 @@
                                 <div class="flex items-center justify-between gap-3">
                                     <div>
                                         <h3 class="text-sm font-bold text-app-text">Customer flags</h3>
-                                        <p class="mt-0.5 text-xs text-app-text-muted">Click a flag to turn it on or off.</p>
+
                                     </div>
                                     @if (customerFlagsWorking) {
                                     <lucide-icon [size]="16" [img]="loaderIcon" class="animate-spin text-app-text-muted"></lucide-icon>
@@ -670,78 +543,12 @@
                             </div>
                         </div>
 
-                        <div class="rounded-[28px] border border-app-border bg-app-surface p-5 sm:p-6">
-                            <h2 class="text-lg font-bold text-app-text">Quick actions</h2>
-                            <div class="mt-4 grid gap-2">
-                                <button type="button"
-                                    class="cursor-pointer flex items-center justify-between rounded-2xl border border-app-border px-4 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
-                                    (click)="createRepair()">
-                                    <span class="flex items-center gap-3 text-sm font-semibold text-app-text">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
-                                            <lucide-icon [size]="17" [img]="repairIcon"></lucide-icon>
-                                        </span>
-                                        Start a repair
-                                    </span>
-                                    <lucide-icon [size]="16" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                                </button>
-                                <button type="button"
-                                    class="cursor-pointer flex items-center justify-between rounded-2xl border border-app-border px-4 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
-                                    (click)="openCommunications()">
-                                    <span class="flex items-center gap-3 text-sm font-semibold text-app-text">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                                            <lucide-icon [size]="17" [img]="messageIcon"></lucide-icon>
-                                        </span>
-                                        Open communications
-                                        @if (communicationSummary && communicationSummary.unreadCount > 0) {
-                                        <span class="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">
-                                            {{ communicationUnreadLabel() }}
-                                        </span>
-                                        }
-                                    </span>
-                                    <lucide-icon [size]="16" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                                </button>
-                                <button type="button"
-                                    class="cursor-pointer flex items-center justify-between rounded-2xl border border-app-border px-4 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
-                                    (click)="openDeviceModal()">
-                                    <span class="flex items-center gap-3 text-sm font-semibold text-app-text">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                                            <lucide-icon [size]="17" [img]="deviceIcon"></lucide-icon>
-                                        </span>
-                                        Add a device
-                                    </span>
-                                    <lucide-icon [size]="16" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                                </button>
-                                <button type="button"
-                                    class="cursor-pointer flex items-center justify-between rounded-2xl border border-app-border px-4 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
-                                    (click)="openNewAddressModal()">
-                                    <span class="flex items-center gap-3 text-sm font-semibold text-app-text">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                                            <lucide-icon [size]="17" [img]="addressIcon"></lucide-icon>
-                                        </span>
-                                        Add an address
-                                    </span>
-                                    <lucide-icon [size]="16" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                                </button>
-                                <button type="button"
-                                    class="cursor-pointer flex items-center justify-between rounded-2xl border border-app-border px-4 py-3 text-left transition hover:border-brand/30 hover:bg-brand/5"
-                                    (click)="setActiveTab('settings')">
-                                    <span class="flex items-center gap-3 text-sm font-semibold text-app-text">
-                                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-                                            <lucide-icon [size]="17" [img]="settingsIcon"></lucide-icon>
-                                        </span>
-                                        Edit customer
-                                    </span>
-                                    <lucide-icon [size]="16" [img]="chevronRightIcon" class="text-app-text-muted"></lucide-icon>
-                                </button>
-                            </div>
-                        </div>
-
                         @if (workspace.openItems.length) {
-                        <div class="rounded-[28px] border border-app-border bg-app-surface p-5 sm:p-6">
+                        <div class="rounded-[28px] border border-app-border bg-app-surface p-3">
                             <div class="flex items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="text-lg font-bold text-app-text">Needs attention</h2>
-                                    <p class="mt-0.5 text-sm text-app-text-muted">Open items worth reviewing</p>
+                                    <h2 class="text-base font-semibold text-app-text">Needs attention</h2>
+
                                 </div>
                                 <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">
                                     {{ workspace.openItems.length }}
@@ -797,13 +604,13 @@
 
             @if (activeTab === 'timeline') {
             <section class="rounded-[28px] border border-app-border bg-app-surface">
-                <div class="border-b border-app-border px-5 py-5 sm:px-7">
-                    <h2 class="text-xl font-bold text-app-text">Customer timeline</h2>
-                    <p class="mt-1 text-sm text-app-text-muted">Major milestones across repairs, quotes, orders, and customer messages.</p>
-                    <div class="mt-4 flex flex-wrap gap-2">
+                <div class="border-b border-app-border px-4 py-3">
+                    <h2 class="text-sm font-semibold text-app-text">Customer timeline</h2>
+
+                    <div class="mt-2 flex flex-wrap gap-2">
                         @for (filter of timelineFilters; track filter.key) {
                         <button type="button"
-                            class="cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold transition"
+                            class="cursor-pointer rounded-xl border px-3 py-1.5 text-xs font-semibold transition"
                             [ngClass]="timelineFilter === filter.key ? 'border-brand bg-brand/10 text-brand' : 'border-app-border bg-app-surface text-app-text-muted hover:bg-app-surface-muted hover:text-app-text'"
                             (click)="setTimelineFilter(filter.key)">
                             {{ filter.label }}
@@ -816,7 +623,7 @@
                 @if (filteredTimeline().length) {
                 <div class="max-h-[65vh] overflow-y-auto overscroll-contain px-5 py-2 sm:px-7">
                     @for (item of filteredTimeline(); track trackByTimelineId($index, item); let last = $last) {
-                    <div class="relative flex gap-4 py-5">
+                    <div class="relative flex gap-3 py-3">
                         @if (!last) {
                         <span class="absolute bottom-0 left-[5px] top-8 w-px bg-app-border"></span>
                         }
@@ -865,55 +672,49 @@
 
             @if (activeTab === 'repairs') {
             <section class="overflow-hidden rounded-[28px] border border-app-border bg-app-surface">
-                <div class="border-b border-app-border px-5 py-5 sm:px-7">
+                <div class="border-b border-app-border px-4 py-3">
                     <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div>
-                            <h2 class="text-xl font-bold text-app-text">Repair history</h2>
-                            <p class="mt-1 text-sm text-app-text-muted">
+                            <h2 class="text-sm font-semibold text-app-text">Repair history</h2>
+                            <p class="mt-1 text-xs text-app-text-muted">
                                 {{ filteredRepairHistory().length }} shown · {{ repairHistory.length }} total repairs loaded
                             </p>
                         </div>
                         <button type="button"
-                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white sm:w-auto"
+                            class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-white sm:w-auto"
                             (click)="createRepair()">
                             <lucide-icon [size]="17" [img]="plusIcon"></lucide-icon>
                             New repair
                         </button>
                     </div>
 
-                    <div class="mt-5 grid gap-3 rounded-2xl border border-app-border bg-app-surface-muted/40 p-3 sm:p-4 lg:grid-cols-[minmax(280px,1fr)_220px_180px_auto]">
+                    <div class="customer-history-filters ops-control-row mt-3 grid gap-2 lg:grid-cols-[minmax(280px,1fr)_220px_180px_auto]">
                         <label class="relative block min-w-0">
                             <span class="sr-only">Search customer history</span>
-                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-12 items-center justify-center text-app-text-muted" aria-hidden="true">
-                                <lucide-icon [size]="19" [img]="searchIcon" class="block"></lucide-icon>
+                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-app-text-muted" aria-hidden="true">
+                                <lucide-icon [size]="15" [img]="searchIcon" class="block"></lucide-icon>
                             </span>
                             <input type="search"
-                                class="h-12 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-14 pr-4 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
+                                class="h-9 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-9 pr-3 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                                 placeholder="Search repairs..."
                                 [ngModel]="repairHistorySearch"
                                 (ngModelChange)="updateRepairHistorySearch($event)" />
                         </label>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="repairHistoryStatus"
-                            (ngModelChange)="updateRepairHistoryStatus($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="repair History Status" [value]="repairHistoryStatus" (selectionChange)="updateRepairHistoryStatus($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of repairStatusOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="repairHistoryDate"
-                            (ngModelChange)="updateRepairHistoryDate($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="repair History Date" [value]="repairHistoryDate" (selectionChange)="updateRepairHistoryDate($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of historyDateOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
                         <button type="button"
-                            class="h-12 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
+                            class="h-9 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
                             [disabled]="!hasRepairHistoryFilters()"
                             (click)="clearRepairHistoryFilters()">
                             <lucide-icon [size]="16" [img]="resetIcon"></lucide-icon>
@@ -984,47 +785,41 @@
 
             @if (activeTab === 'quotes') {
             <section class="overflow-hidden rounded-[28px] border border-app-border bg-app-surface">
-                <div class="border-b border-app-border px-5 py-5 sm:px-7">
+                <div class="border-b border-app-border px-4 py-3">
                     <div>
-                        <h2 class="text-xl font-bold text-app-text">Quote history</h2>
-                        <p class="mt-1 text-sm text-app-text-muted">
+                        <h2 class="text-sm font-semibold text-app-text">Quote history</h2>
+                        <p class="mt-1 text-xs text-app-text-muted">
                             {{ filteredQuoteHistory().length }} shown · {{ quoteHistory.length }} total quotes loaded
                         </p>
                     </div>
 
-                    <div class="mt-5 grid gap-3 rounded-2xl border border-app-border bg-app-surface-muted/40 p-3 sm:p-4 lg:grid-cols-[minmax(280px,1fr)_220px_180px_auto]">
+                    <div class="customer-history-filters ops-control-row mt-3 grid gap-2 lg:grid-cols-[minmax(280px,1fr)_220px_180px_auto]">
                         <label class="relative block min-w-0">
                             <span class="sr-only">Search customer history</span>
-                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-12 items-center justify-center text-app-text-muted" aria-hidden="true">
-                                <lucide-icon [size]="19" [img]="searchIcon" class="block"></lucide-icon>
+                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-app-text-muted" aria-hidden="true">
+                                <lucide-icon [size]="15" [img]="searchIcon" class="block"></lucide-icon>
                             </span>
                             <input type="search"
-                                class="h-12 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-14 pr-4 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
+                                class="h-9 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-9 pr-3 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                                 placeholder="Search quotes..."
                                 [ngModel]="quoteHistorySearch"
                                 (ngModelChange)="updateQuoteHistorySearch($event)" />
                         </label>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="quoteHistoryStatus"
-                            (ngModelChange)="updateQuoteHistoryStatus($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="quote History Status" [value]="quoteHistoryStatus" (selectionChange)="updateQuoteHistoryStatus($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of quoteStatusOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="quoteHistoryDate"
-                            (ngModelChange)="updateQuoteHistoryDate($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="quote History Date" [value]="quoteHistoryDate" (selectionChange)="updateQuoteHistoryDate($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of historyDateOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
                         <button type="button"
-                            class="h-12 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
+                            class="h-9 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
                             [disabled]="!hasQuoteHistoryFilters()"
                             (click)="clearQuoteHistoryFilters()">
                             <lucide-icon [size]="16" [img]="resetIcon"></lucide-icon>
@@ -1088,56 +883,47 @@
 
             @if (activeTab === 'orders') {
             <section class="overflow-hidden rounded-[28px] border border-app-border bg-app-surface">
-                <div class="border-b border-app-border px-5 py-5 sm:px-7">
+                <div class="border-b border-app-border px-4 py-3">
                     <div>
-                        <h2 class="text-xl font-bold text-app-text">Order history</h2>
-                        <p class="mt-1 text-sm text-app-text-muted">
+                        <h2 class="text-sm font-semibold text-app-text">Order history</h2>
+                        <p class="mt-1 text-xs text-app-text-muted">
                             {{ filteredOrderHistory().length }} shown · {{ orderHistory.length }} total orders loaded
                         </p>
                     </div>
 
-                    <div class="mt-5 grid gap-3 rounded-2xl border border-app-border bg-app-surface-muted/40 p-3 sm:p-4 xl:grid-cols-[minmax(280px,1fr)_200px_200px_170px_auto]">
+                    <div class="customer-history-filters ops-control-row mt-3 grid gap-2 xl:grid-cols-[minmax(280px,1fr)_200px_200px_170px_auto]">
                         <label class="relative block min-w-0">
                             <span class="sr-only">Search customer history</span>
-                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-12 items-center justify-center text-app-text-muted" aria-hidden="true">
-                                <lucide-icon [size]="19" [img]="searchIcon" class="block"></lucide-icon>
+                            <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-app-text-muted" aria-hidden="true">
+                                <lucide-icon [size]="15" [img]="searchIcon" class="block"></lucide-icon>
                             </span>
                             <input type="search"
-                                class="h-12 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-14 pr-4 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
+                                class="h-9 w-full appearance-none rounded-2xl border border-app-border bg-app-surface pl-9 pr-3 text-base text-app-text outline-none transition placeholder:text-app-text-muted/80 focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                                 placeholder="Search orders..."
                                 [ngModel]="orderHistorySearch"
                                 (ngModelChange)="updateOrderHistorySearch($event)" />
                         </label>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="orderPaymentStatus"
-                            (ngModelChange)="updateOrderPaymentStatus($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="order Payment Status" [value]="orderPaymentStatus" (selectionChange)="updateOrderPaymentStatus($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of orderPaymentStatusOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="orderFulfillmentStatus"
-                            (ngModelChange)="updateOrderFulfillmentStatus($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="order Fulfillment Status" [value]="orderFulfillmentStatus" (selectionChange)="updateOrderFulfillmentStatus($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of orderFulfillmentStatusOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
-                        <select
-                            class="h-12 cursor-pointer rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-                            [ngModel]="orderHistoryDate"
-                            (ngModelChange)="updateOrderHistoryDate($event)">
+                        <div class="ops-select-shell customer-select"><mat-select class="ops-mat-select" aria-label="order History Date" [value]="orderHistoryDate" (selectionChange)="updateOrderHistoryDate($event.value)" panelClass="ops-dark-select-panel">
                             @for (option of historyDateOptions; track option.key) {
-                            <option [ngValue]="option.key">{{ option.label }}</option>
+                            <mat-option [value]="option.key">{{ option.label }}</mat-option>
                             }
-                        </select>
+                        </mat-select></div>
 
                         <button type="button"
-                            class="h-12 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
+                            class="h-9 cursor-pointer inline-flex items-center justify-center gap-2 rounded-2xl border border-app-border bg-app-surface px-4 text-sm font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-40"
                             [disabled]="!hasOrderHistoryFilters()"
                             (click)="clearOrderHistoryFilters()">
                             <lucide-icon [size]="16" [img]="resetIcon"></lucide-icon>
@@ -1206,13 +992,13 @@
 
             @if (activeTab === 'devices') {
             <section class="rounded-[28px] border border-app-border bg-app-surface">
-                <div class="flex flex-col gap-3 border-b border-app-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                <div class="flex flex-col gap-3 border-b border-app-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="text-xl font-bold text-app-text">{{ customerFirstName() }}'s devices</h2>
-                        <p class="mt-1 text-sm text-app-text-muted">Track devices, identifiers, and customer-specific notes.</p>
+                        <h2 class="text-sm font-semibold text-app-text">{{ customerFirstName() }}'s devices</h2>
+
                     </div>
                     <button type="button"
-                        class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white sm:w-auto"
+                        class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-white sm:w-auto"
                         (click)="openDeviceModal()">
                         <lucide-icon [size]="17" [img]="plusIcon"></lucide-icon>
                         Add device
@@ -1243,7 +1029,7 @@
                         </div>
 
                         @if (device.imei) {
-                        <p class="mt-4 rounded-xl bg-app-surface-muted px-3 py-2 text-xs font-medium text-app-text-muted">
+                        <p class="mt-4 rounded-xl bg-app-surface-muted px-3 py-1.5 text-xs font-medium text-app-text-muted">
                             IMEI ending in {{ device.imei.slice(-5) }}
                         </p>
                         }
@@ -1265,15 +1051,41 @@
             </section>
             }
 
+            @if (activeTab === 'documents') {
+              <section class="rounded-[28px] border border-app-border bg-app-surface p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div><h2 class="text-sm font-semibold text-app-text">Customer documents</h2>
+                    </div>
+                  <button type="button" (click)="loadCustomerDocuments(true)" [disabled]="documentsLoading" class="rounded-xl border border-app-border px-4 py-2 text-sm font-semibold text-app-text">Refresh</button>
+                </div>
+                @if (documentsError) { <p role="alert" class="mt-4 text-sm text-red-600">{{ documentsError }}</p> }
+                @if (!customerDocuments.length && !documentsLoading) { <p class="py-12 text-center text-sm text-app-text-muted">No archived documents for this customer yet.</p> }
+                @if (customerDocuments.length) {
+                  <div class="customer-file-grid">
+                    @for (doc of customerDocuments; track doc.id) {
+                      <button type="button" class="customer-file" (click)="previewCustomerDocument(doc)" [attr.aria-label]="'Preview ' + doc.documentNumber">
+                        <span class="customer-file-art"><lucide-icon [size]="30" [img]="orderIcon"></lucide-icon><span>PDF</span></span>
+                        <span class="customer-file-info"><strong>{{ doc.documentNumber }}</strong><small class="capitalize">{{ doc.kind.replace('-', ' ') }} · {{ doc.createdAt | date:'mediumDate' }}</small></span>
+                      </button>
+                    }
+                  </div>
+                }
+                @if (documentsLoading) { <p class="py-5 text-center text-sm text-app-text-muted">Loading documents…</p> }
+                @if (documentsCursor && !documentsLoading) {
+                  <button type="button" (click)="loadCustomerDocuments()" class="mt-4 rounded-xl border border-app-border px-4 py-2 text-sm font-semibold text-app-text">Load more</button>
+                }
+              </section>
+            }
+
             @if (activeTab === 'addresses') {
             <section class="rounded-[28px] border border-app-border bg-app-surface">
-                <div class="flex flex-col gap-3 border-b border-app-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+                <div class="flex flex-col gap-3 border-b border-app-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 class="text-xl font-bold text-app-text">{{ customerFirstName() }}'s addresses</h2>
+                        <h2 class="text-sm font-semibold text-app-text">{{ customerFirstName() }}'s addresses</h2>
                         <p class="mt-1 text-sm text-app-text-muted">Saved locations for on-site service.</p>
                     </div>
                     <button type="button"
-                        class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white sm:w-auto"
+                        class="cursor-pointer inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-3 py-1.5 text-sm font-semibold text-white sm:w-auto"
                         (click)="openNewAddressModal()">
                         <lucide-icon [size]="17" [img]="plusIcon"></lucide-icon>
                         Add address
@@ -1281,7 +1093,7 @@
                 </div>
 
                 @if (addresses.length) {
-                <div class="grid max-h-[65vh] gap-4 overflow-y-auto overscroll-contain p-5 sm:p-7 xl:grid-cols-2">
+                <div class="grid max-h-[65vh] gap-4 overflow-y-auto overscroll-contain p-4 xl:grid-cols-2">
                     @for (address of addresses; track trackByAddressId($index, address)) {
                     <div class="rounded-3xl border border-app-border bg-app-surface p-5">
                         <div class="flex items-start justify-between gap-4">
@@ -1312,18 +1124,18 @@
                         <div class="mt-5 flex flex-wrap gap-2 border-t border-app-border pt-4">
                             @if (!address.isDefault) {
                             <button type="button"
-                                class="cursor-pointer rounded-xl border border-app-border px-3 py-2 text-xs font-semibold text-app-text transition hover:bg-app-surface-muted"
+                                class="cursor-pointer rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text transition hover:bg-app-surface-muted"
                                 (click)="setDefaultAddress(address)">
                                 Set default
                             </button>
                             }
                             <button type="button"
-                                class="cursor-pointer rounded-xl border border-app-border px-3 py-2 text-xs font-semibold text-app-text transition hover:bg-app-surface-muted"
+                                class="cursor-pointer rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text transition hover:bg-app-surface-muted"
                                 (click)="openEditAddressModal(address)">
                                 Edit
                             </button>
                             <button type="button"
-                                class="cursor-pointer rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+                                class="cursor-pointer rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
                                 (click)="deleteAddress(address)">
                                 Delete
                             </button>
@@ -1343,59 +1155,54 @@
             </section>
             }
 
-            @if (activeTab === 'settings') {
-            <section class="mx-auto max-w-4xl rounded-[28px] border border-app-border bg-app-surface">
-                <div class="flex flex-col gap-3 border-b border-app-border px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-                    <div>
-                        <h2 class="text-xl font-bold text-app-text">Customer settings</h2>
-                        <p class="mt-1 text-sm text-app-text-muted">Update contact information, tags, and internal notes.</p>
-                    </div>
-                    <button type="button"
-                        class="cursor-pointer w-full rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                        [disabled]="editCustomerForm.invalid || working || customerIdentityChecking"
-                        (click)="save()">
-                        {{ working ? 'Saving...' : 'Save changes' }}
-                    </button>
-                </div>
+        </main>
+    </div>
+</div>
 
-                <form [formGroup]="editCustomerForm" class="space-y-5 p-5 sm:p-7">
-                    <div class="grid gap-4 sm:grid-cols-2">
-                        <div class="relative sm:col-span-2">
-                            <input type="text" id="name" placeholder=" " formControlName="name"
-                                class="peer w-full rounded-xl border border-app-border bg-app-surface px-4 pb-2 pt-5 text-sm text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15" />
+<dialog #customerEditDialog class="customer-edit-drawer" aria-labelledby="customer-edit-title" (cancel)="onCustomerEditCancel($event)">
+    <div class="customer-edit-header">
+        <h2 id="customer-edit-title">Edit customer</h2>
+        <button type="button" class="customer-edit-close" aria-label="Close edit customer" [disabled]="working" (click)="closeCustomerEditor()">✕</button>
+    </div>
+    <div class="customer-edit-body">
+                <form [formGroup]="editCustomerForm" class="customer-settings-form" (ngSubmit)="save()">
+                    <div class="grid gap-3">
+                        <div class="relative ">
                             <label for="name"
-                                class="absolute left-4 top-2 text-xs text-app-text-muted transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-brand">
+                                class="customer-field-label">
                                 Full name<sup class="text-danger">*</sup>
                             </label>
+                            <input type="text" id="name"  formControlName="name"
+                                class="customer-field-control" />
                         </div>
                         <div class="relative">
-                            <input type="email" id="email" placeholder=" " formControlName="email"
-                                class="peer w-full rounded-xl border border-app-border bg-app-surface px-4 pb-2 pt-5 text-sm text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15" />
                             <label for="email"
-                                class="absolute left-4 top-2 text-xs text-app-text-muted transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-brand">
+                                class="customer-field-label">
                                 Email address<sup class="text-danger">*</sup>
                             </label>
+                            <input type="email" id="email"  formControlName="email"
+                                class="customer-field-control" />
                         </div>
                         <div class="relative">
-                            <input type="tel" id="phone" placeholder=" " formControlName="phone"
-                                class="peer w-full rounded-xl border border-app-border bg-app-surface px-4 pb-2 pt-5 text-sm text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15" />
                             <label for="phone"
-                                class="absolute left-4 top-2 text-xs text-app-text-muted transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-brand">
+                                class="customer-field-label">
                                 Phone number<sup class="text-danger">*</sup>
                             </label>
+                            <input type="tel" id="phone"  formControlName="phone"
+                                class="customer-field-control" />
                         </div>
                     </div>
 
                     <div>
                         <div class="relative">
-                            <input type="text" id="tags" placeholder=" " formControlName="tags"
-                                class="peer w-full rounded-xl border border-app-border bg-app-surface px-4 pb-2 pt-5 text-sm text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15" />
                             <label for="tags"
-                                class="absolute left-4 top-2 text-xs text-app-text-muted transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-brand">
+                                class="customer-field-label">
                                 Customer tags
                             </label>
+                            <input type="text" id="tags"  formControlName="tags"
+                                class="customer-field-control" />
                         </div>
-                        <p class="mt-1.5 text-xs text-app-text-muted">Separate tags with commas. Spaces are saved as hyphens.</p>
+                        <p class="mt-1.5 text-xs text-app-text-muted">Separate tags with commas.</p>
                     </div>
 
                     @if (customerIdentityChecking) {
@@ -1405,16 +1212,16 @@
                     }
 
                     @if (customerIdentityConflicts.length && duplicateCustomer(); as duplicate) {
-                    <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                    <div class="customer-edit-conflict">
                         <div class="flex items-start justify-between gap-4">
                             <div class="min-w-0">
-                                <p class="text-sm font-bold text-amber-900">Another customer already uses this contact</p>
-                                <p class="mt-1 text-sm text-amber-800">{{ duplicateSummary() }}</p>
+                                <p class="text-sm font-semibold">Another customer already uses this contact</p>
+                                <p class="mt-1 text-xs">{{ duplicateSummary() }}</p>
                                 <p class="mt-2 truncate text-sm font-semibold text-app-text">{{ duplicate.name }}</p>
                                 <p class="truncate text-xs text-app-text-muted">{{ duplicate.email || 'No email' }} · {{ duplicate.phone || 'No phone' }}</p>
                             </div>
                             <button type="button"
-                                class="cursor-pointer shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100"
+                                class="customer-edit-link"
                                 (click)="openDuplicateCustomer()">
                                 Open customer
                             </button>
@@ -1423,22 +1230,23 @@
                     }
 
                     <div class="relative">
-                        <textarea id="notes" rows="6" maxlength="2000" placeholder=" " formControlName="notes"
-                            class="peer w-full resize-none rounded-xl border border-app-border bg-app-surface px-4 pb-2 pt-6 text-sm text-app-text outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"></textarea>
                         <label for="notes"
-                            class="absolute left-4 top-2 text-xs text-app-text-muted transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-focus:top-2 peer-focus:text-xs peer-focus:text-brand">
+                            class="customer-field-label">
                             Internal notes
                         </label>
+                            <textarea id="notes" rows="4" maxlength="2000"  formControlName="notes"
+                            class="customer-field-control"></textarea>
                         <div class="mt-1 text-right text-xs text-app-text-muted">
                             {{ editCustomerForm.controls.notes.value.length }} / 2000
                         </div>
                     </div>
                 </form>
-            </section>
-            }
-        </main>
     </div>
-</div>
+    <div class="customer-edit-footer">
+        <button type="button" class="ops-action-button" [disabled]="working" (click)="closeCustomerEditor()">Cancel</button>
+        <button type="button" class="ops-action-button bg-brand customer-edit-save" [disabled]="editCustomerForm.invalid || working || customerIdentityChecking || !!customerIdentityConflicts.length" (click)="save()">{{ working ? 'Saving...' : 'Save changes' }}</button>
+    </div>
+</dialog>
 
 @if (addressModalOpen) {
 <div class="fixed inset-0 z-[80] flex items-center justify-center px-4 py-6">
@@ -1477,13 +1285,12 @@
                         class="w-full rounded-xl border border-app-border bg-app-surface px-4 py-3 text-sm text-app-text outline-none focus:border-brand" />
                 </div>
                 <div>
-                    <select formControlName="state"
-                        class="w-full rounded-xl border border-app-border bg-app-surface px-4 py-3 text-sm text-app-text outline-none focus:border-brand">
-                        <option value="">State</option>
+                    <div class="ops-select-shell"><mat-select formControlName="state" class="ops-mat-select" aria-label="State" panelClass="ops-dark-select-panel">
+                        <mat-option value="">State</mat-option>
                         @for (state of states; track state.value) {
-                        <option [value]="state.value">{{ state.label }}</option>
+                        <mat-option [value]="state.value">{{ state.label }}</mat-option>
                         }
-                    </select>
+                    </mat-select></div>
                 </div>
                 <div>
                     <input type="text" formControlName="postalCode" placeholder="Postal code"

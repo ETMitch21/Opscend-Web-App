@@ -1,20 +1,8 @@
 
-<div class="min-h-full bg-slate-50/70 px-4 py-5 sm:px-6 lg:px-8">
-  <div class="mx-auto max-w-[1700px] space-y-6">
-    <header class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-      <div>
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-          <span>Operations</span>
-          <span class="h-1 w-1 rounded-full bg-slate-300"></span>
-          <span>Work queue</span>
-        </div>
-        <h1 class="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-          Keep the shop moving.
-        </h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-          Repairs, quotes, orders, appointments, customer messages, and manual follow-ups in one actionable queue.
-        </p>
-      </div>
+<div class="wq-page">
+  <div class="wq-layout">
+    <header class="wq-header">
+      <h1 class="wq-title">Work queue</h1>
 
       <div class="flex flex-wrap gap-2">
         <button
@@ -63,13 +51,13 @@
         </div>
       </section>
     } @else {
-      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-6">
+      <section class="wq-stats">
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('open')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
               <lucide-icon [name]="icons.ListTodo" class="h-5 w-5"></lucide-icon>
             </span>
@@ -77,15 +65,15 @@
               {{ summary()?.counts?.open ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">Open</p>
+          <p class="wq-stat-label text-slate-400">Open</p>
         </button>
 
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-rose-200 bg-rose-50/70 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('open', 'urgent')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
               <lucide-icon [name]="icons.AlertTriangle" class="h-5 w-5"></lucide-icon>
             </span>
@@ -93,15 +81,15 @@
               {{ summary()?.counts?.urgent ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-rose-600">Urgent</p>
+          <p class="wq-stat-label text-rose-600">Urgent</p>
         </button>
 
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('open', 'overdue')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
               <lucide-icon [name]="icons.Clock3" class="h-5 w-5"></lucide-icon>
             </span>
@@ -109,15 +97,15 @@
               {{ summary()?.counts?.overdue ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-amber-600">Overdue</p>
+          <p class="wq-stat-label text-amber-600">Overdue</p>
         </button>
 
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('open', 'today')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
               <lucide-icon [name]="icons.CalendarClock" class="h-5 w-5"></lucide-icon>
             </span>
@@ -125,15 +113,15 @@
               {{ summary()?.counts?.dueToday ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-blue-600">Due today</p>
+          <p class="wq-stat-label text-blue-600">Due today</p>
         </button>
 
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-violet-200 bg-violet-50/70 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('open', 'unassigned')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
               <lucide-icon [name]="icons.Users" class="h-5 w-5"></lucide-icon>
             </span>
@@ -141,15 +129,15 @@
               {{ summary()?.counts?.unassigned ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-violet-600">Unassigned</p>
+          <p class="wq-stat-label text-violet-600">Unassigned</p>
         </button>
 
         <button
           type="button"
-          class="cursor-pointer rounded-2xl border border-cyan-200 bg-cyan-50/70 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-cyan-300 hover:shadow-md"
+          class="wq-stat"
           (click)="showSummary('snoozed')"
         >
-          <div class="flex items-center justify-between">
+          <div class="wq-stat-value">
             <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-100 text-cyan-700">
               <lucide-icon [name]="icons.BellRing" class="h-5 w-5"></lucide-icon>
             </span>
@@ -157,20 +145,20 @@
               {{ summary()?.counts?.snoozed ?? 0 }}
             </span>
           </div>
-          <p class="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-cyan-600">Snoozed</p>
+          <p class="wq-stat-label text-cyan-600">Snoozed</p>
         </button>
       </section>
 
-      <section class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-200 px-4 py-4 sm:px-5">
+      <section class="wq-workspace">
+        <div class="wq-toolbar">
           <div class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
             <div class="overflow-x-auto">
-              <div class="inline-flex min-w-max rounded-xl bg-slate-100 p-1">
+              <div class="wq-tabs">
                 @for (view of views; track view.key) {
                   <button
                     type="button"
-                    class="cursor-pointer rounded-lg px-3.5 py-2 text-sm font-semibold transition"
-                    [ngClass]="activeView() === view.key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-500 hover:text-slate-800'"
+                    class="wq-tab"
+                    [class.active]="activeView() === view.key"
                     (click)="setView(view.key)"
                   >
                     {{ view.label }}
@@ -200,64 +188,53 @@
           </div>
 
           @if (activeView() !== 'performance') {
-            <div class="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.5fr)_repeat(4,minmax(150px,0.65fr))_auto]">
-            <label class="relative block">
-              <span class="sr-only">Search work queue</span>
-              <lucide-icon
-                [name]="icons.Search"
-                class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-              ></lucide-icon>
-              <input
-                type="search"
-                class="h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
-                placeholder="Search tasks, customers, or sources..."
-                [ngModel]="searchQuery()"
-                (ngModelChange)="onSearchInput($event)"
-              />
-            </label>
-
-            <select
-              class="cursor-pointer h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="wq-filter-row">
+            <app-ops-search class="wq-search" placeholder="Search work queue..." [value]="searchQuery()" (valueChange)="onSearchInput($event)"></app-ops-search>
+            <details class="wq-filters">
+              <summary>Filters @if (hasFilters()) { <span class="wq-filter-dot"></span> }</summary>
+              <div class="wq-filter-fields">
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Priority filter"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [ngModel]="priorityFilter()"
               (ngModelChange)="priorityFilter.set($event); applyFilters()"
             >
               @for (option of priorityOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
               }
-            </select>
+            </mat-select></div>
 
-            <select
-              class="cursor-pointer h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Source filter"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [ngModel]="sourceFilter()"
               (ngModelChange)="sourceFilter.set($event); applyFilters()"
             >
               @for (option of sourceOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
               }
-            </select>
+            </mat-select></div>
 
-            <select
-              class="cursor-pointer h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Due date filter"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [ngModel]="dueFilter()"
               (ngModelChange)="dueFilter.set($event); applyFilters()"
             >
               @for (option of dueOptions; track option.value) {
-                <option [value]="option.value">{{ option.label }}</option>
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
               }
-            </select>
+            </mat-select></div>
 
-            <select
-              class="cursor-pointer h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Assignment filter"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [ngModel]="assignmentFilter()"
               (ngModelChange)="assignmentFilter.set($event); applyFilters()"
               [disabled]="activeView() === 'mine'"
             >
-              <option value="all">All assignments</option>
-              <option value="unassigned">Unassigned</option>
+              <mat-option value="all">All assignments</mat-option>
+              <mat-option value="unassigned">Unassigned</mat-option>
               @for (user of assignees(); track user.id) {
-                <option [value]="user.id">{{ user.name }}</option>
+                <mat-option [value]="user.id">{{ user.name }}</mat-option>
               }
-            </select>
+            </mat-select></div>
 
             <button
               type="button"
@@ -268,6 +245,8 @@
               <lucide-icon [name]="icons.RotateCcw" class="h-4 w-4"></lucide-icon>
               Reset
             </button>
+              </div>
+            </details>
             </div>
           }
         </div>
@@ -281,7 +260,7 @@
               </div>
             </div>
           } @else if (reportError()) {
-            <div class="px-6 py-16 text-center">
+            <div class="wq-empty">
               <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-rose-50 text-rose-700">
                 <lucide-icon [name]="icons.AlertTriangle" class="h-6 w-6"></lucide-icon>
               </div>
@@ -297,7 +276,7 @@
               </button>
             </div>
           } @else if (report(); as report) {
-            <div class="space-y-5 bg-slate-50/60 p-4 sm:p-5">
+            <div class="wq-report space-y-5">
               <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <article class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <div class="flex items-start justify-between gap-3">
@@ -420,7 +399,7 @@
                 </div>
 
                 @if (report.workload.length) {
-                  <div class="divide-y divide-slate-100">
+                  <div class="wq-items">
                     @for (row of report.workload; track row.assigneeId || 'unassigned') {
                       <div class="grid gap-3 px-4 py-4 sm:px-5 lg:grid-cols-[minmax(180px,0.9fr)_minmax(220px,1.4fr)_repeat(3,minmax(90px,0.45fr))] lg:items-center">
                         <div>
@@ -515,13 +494,13 @@
             </div>
           }
         } @else if (items().length) {
-          <div class="divide-y divide-slate-100">
+          <div class="wq-items wq-task-list">
             @for (item of items(); track trackItem($index, item)) {
               <article
-                class="group px-4 py-4 transition hover:bg-slate-50/80 sm:px-5"
+                class="wq-item group" [class.wq-closed]="isClosed(item)"
                 [ngClass]="isOverdue(item) ? 'border-l-4 border-l-rose-500' : 'border-l-4 border-l-transparent'"
               >
-                <div class="flex flex-col gap-4 2xl:flex-row 2xl:items-center">
+                <div class="wq-item-layout">
                   <div class="flex min-w-0 flex-1 items-start gap-3">
                     <div
                       class="mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
@@ -535,31 +514,25 @@
                         <h3 class="min-w-0 truncate text-sm font-semibold text-slate-950 sm:text-base">
                           {{ item.title }}
                         </h3>
-                        <span
-                          class="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em]"
-                          [ngClass]="priorityBadgeClass(item.priority)"
-                        >
-                          {{ priorityLabel(item.priority) }}
-                        </span>
-                        @if (item.status !== 'open') {
-                          <span class="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-slate-600">
-                            {{ statusLabel(item) }}
-                          </span>
-                        }
-                        @if (item.automatic) {
-                          <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-blue-700">
-                            Automatic
-                          </span>
+                        @if (isClosed(item)) {
+                          <span class="wq-status-text" [class.wq-status-dismissed]="item.status === 'dismissed'">{{ statusLabel(item) }}</span>
+                        } @else {
+                          @if (item.priority === 'urgent' || item.priority === 'high') {
+                            <span class="wq-priority-text" [ngClass]="priorityBadgeClass(item.priority)">{{ priorityLabel(item.priority) }}</span>
+                          }
+                          @if (item.status !== 'open') {
+                            <span class="wq-status-text">{{ statusLabel(item) }}</span>
+                          }
                         }
                       </div>
 
                       @if (item.description) {
-                        <p class="mt-1 line-clamp-2 text-sm leading-5 text-slate-500">
+                        <p class="wq-description text-slate-500" [title]="item.description">
                           {{ item.description }}
                         </p>
                       }
 
-                      <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-400">
+                      <div class="wq-item-meta flex flex-wrap items-center text-xs text-slate-400">
                         <span>{{ sourceLabel(item.sourceType) }}</span>
                         @if (item.customerName) {
                           <span class="h-1 w-1 rounded-full bg-slate-300"></span>
@@ -567,6 +540,7 @@
                         }
                         <span class="h-1 w-1 rounded-full bg-slate-300"></span>
                         <span [ngClass]="dueClass(item)">{{ dueLabel(item) }}</span>
+                        @if (item.automatic && !isClosed(item)) { <span class="wq-meta-source">· Automatic</span> }
                       </div>
 
                       @if (hasTrackedTime(item)) {
@@ -600,38 +574,43 @@
                     </div>
                   </div>
 
-                  <div class="grid gap-3 sm:grid-cols-2 2xl:w-[620px] 2xl:grid-cols-[180px_130px_minmax(0,1fr)]">
-                    <select
-                      class="cursor-pointer h-10 min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                  <div class="wq-item-controls">
+                    @if (isClosed(item)) {
+                      <div class="wq-readonly" title="Assigned technician">{{ item.assignedTo?.name || (item.assignedToUserId ? assigneeName(item.assignedToUserId) : 'Unassigned') }}</div>
+                      <div class="wq-readonly wq-readonly-priority" title="Original priority">{{ priorityLabel(item.priority) }}</div>
+                    } @else {
+                    <div class="ops-select-shell wq-select"><mat-select aria-label="Assigned technician"
+                      class="ops-mat-select" panelClass="ops-dark-select-panel"
                       [ngModel]="item.assignedToUserId || ''"
                       [disabled]="workingItemId() === item.id || activeView() === 'completed'"
                       (ngModelChange)="updateAssignment(item, $event)"
                     >
-                      <option value="">Unassigned</option>
+                      <mat-option value="">Unassigned</mat-option>
                       @for (user of assignees(); track user.id) {
-                        <option [value]="user.id">{{ user.name }}</option>
+                        <mat-option [value]="user.id">{{ user.name }}</mat-option>
                       }
-                    </select>
+                    </mat-select></div>
 
-                    <select
-                      class="cursor-pointer h-10 min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+                    <div class="ops-select-shell wq-select"><mat-select aria-label="Task priority"
+                      class="ops-mat-select" panelClass="ops-dark-select-panel"
                       [ngModel]="item.priority"
                       [disabled]="workingItemId() === item.id || activeView() === 'completed'"
                       (ngModelChange)="updatePriority(item, $event)"
                     >
-                      <option value="urgent">Urgent</option>
-                      <option value="high">High</option>
-                      <option value="normal">Normal</option>
-                      <option value="low">Low</option>
-                    </select>
+                      <mat-option value="urgent">Urgent</mat-option>
+                      <mat-option value="high">High</mat-option>
+                      <mat-option value="normal">Normal</mat-option>
+                      <mat-option value="low">Low</mat-option>
+                    </mat-select></div>
 
-                    <div class="flex flex-wrap items-center justify-start gap-2 sm:col-span-2 2xl:col-span-1 2xl:justify-end">
+                    }
+                    <div class="wq-item-actions">
                       @if (workingItemId() === item.id) {
                         <span class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-500">
                           <lucide-icon [name]="icons.Loader2" class="h-4 w-4 animate-spin"></lucide-icon>
                           Updating
                         </span>
-                      } @else if (activeView() === 'completed') {
+                      } @else if (isClosed(item)) {
                         <button
                           type="button"
                           class="cursor-pointer inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
@@ -651,15 +630,6 @@
                               <lucide-icon [name]="icons.CircleDot" class="h-4 w-4"></lucide-icon>
                               Start
                             </button>
-
-                            <button
-                              type="button"
-                              class="cursor-pointer inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                              (click)="openResolutionModal(item)"
-                            >
-                              <lucide-icon [name]="icons.Check" class="h-4 w-4"></lucide-icon>
-                              Complete
-                            </button>
                           } @else if (item.status === 'in_progress') {
                             <button
                               type="button"
@@ -678,15 +648,6 @@
                               <lucide-icon [name]="icons.RotateCcw" class="h-4 w-4"></lucide-icon>
                               Resume
                             </button>
-
-                            <button
-                              type="button"
-                              class="cursor-pointer inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                              (click)="openResolutionModal(item)"
-                            >
-                              <lucide-icon [name]="icons.Check" class="h-4 w-4"></lucide-icon>
-                              Complete
-                            </button>
                           }
                         } @else {
                           <button
@@ -699,72 +660,31 @@
                             {{ primaryActionLabel(item) }}
                           </button>
 
-                          @if (canAcknowledgeItem(item)) {
-                            <button
-                              type="button"
-                              class="cursor-pointer inline-flex h-10 items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50"
-                              (click)="openResolutionModal(item)"
-                            >
-                              <lucide-icon [name]="icons.Check" class="h-4 w-4"></lucide-icon>
-                              Done
-                            </button>
-                          }
-                        }
 
-                        @if (item.status !== 'snoozed') {
-                          <div class="relative">
-                            <button
-                              type="button"
-                              class="cursor-pointer inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                              (click)="toggleSnoozeMenu(item)"
-                            >
-                              <lucide-icon [name]="icons.Clock3" class="h-4 w-4"></lucide-icon>
-                              Snooze
-                            </button>
-
-                            @if (snoozeMenuItemId() === item.id) {
-                              <div class="absolute right-0 top-12 z-20 w-52 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                                <button
-                                  type="button"
-                                  class="cursor-pointer w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                  (click)="snoozeForHours(item, 3)"
-                                >
-                                  Later today
-                                </button>
-                                <button
-                                  type="button"
-                                  class="cursor-pointer w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                  (click)="snoozeUntilTomorrow(item)"
-                                >
-                                  Tomorrow at 9:00 AM
-                                </button>
-                                <button
-                                  type="button"
-                                  class="cursor-pointer w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
-                                  (click)="snoozeUntilNextWeek(item)"
-                                >
-                                  Next week
-                                </button>
-                              </div>
-                            }
-                          </div>
                         }
 
                         <div class="relative">
                           <button
                             type="button"
-                            class="cursor-pointer inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
-                            (click)="toggleActionMenu(item)"
+                            class="wq-more cursor-pointer inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                            [matMenuTriggerFor]="actionsMenu" aria-label="Task actions" title="Task actions"
                           >
-                            More
+                            <span aria-hidden="true" class="wq-ellipsis">···</span>
                           </button>
 
-                          @if (actionMenuItemId() === item.id) {
-                            <div class="absolute right-0 top-12 z-20 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl">
+                          <mat-menu #actionsMenu="matMenu" class="ops-dark-menu wq-menu">
+                              @if (item.status !== 'snoozed') {
+                                <button type="button" mat-menu-item [matMenuTriggerFor]="snoozeMenu">
+                                  <lucide-icon [name]="icons.Clock3" class="h-4 w-4"></lucide-icon> Snooze
+                                </button>
+                              }
+                              @if (isManualItem(item) && (item.status === 'open' || item.status === 'snoozed')) {
+                                <button type="button" mat-menu-item (click)="openResolutionModal(item)">Complete</button>
+                              } @else if (!isManualItem(item) && canAcknowledgeItem(item)) {
+                                <button type="button" mat-menu-item (click)="openResolutionModal(item)">Done</button>
+                              }
                               @if (isManualItem(item)) {
-                                <button
-                                  type="button"
-                                  class="cursor-pointer flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                                <button type="button" mat-menu-item
                                   (click)="openEditTask(item)"
                                 >
                                   <lucide-icon [name]="icons.Pencil" class="h-4 w-4"></lucide-icon>
@@ -772,9 +692,7 @@
                                 </button>
 
                                 @if (item.route) {
-                                  <button
-                                    type="button"
-                                    class="cursor-pointer flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                                  <button type="button" mat-menu-item
                                     (click)="openSource(item)"
                                   >
                                     <lucide-icon [name]="icons.ExternalLink" class="h-4 w-4"></lucide-icon>
@@ -783,25 +701,25 @@
                                 }
                               }
 
-                              <button
-                                type="button"
-                                class="cursor-pointer flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                              <button type="button" mat-menu-item
                                 (click)="openKnowledge(item)"
                               >
                                 <lucide-icon [name]="icons.BookOpen" class="h-4 w-4"></lucide-icon>
                                 Knowledge guidance
                               </button>
 
-                              <button
-                                type="button"
-                                class="cursor-pointer flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-700 transition hover:bg-rose-50"
+                              <button type="button" mat-menu-item
                                 (click)="dismissItem(item)"
                               >
                                 <lucide-icon [name]="icons.X" class="h-4 w-4"></lucide-icon>
                                 Dismiss
                               </button>
-                            </div>
-                          }
+                            </mat-menu>
+                            <mat-menu #snoozeMenu="matMenu" class="ops-dark-menu wq-menu">
+                              <button type="button" mat-menu-item (click)="snoozeForHours(item, 3)">Later today</button>
+                              <button type="button" mat-menu-item (click)="snoozeUntilTomorrow(item)">Tomorrow at 9:00 AM</button>
+                              <button type="button" mat-menu-item (click)="snoozeUntilNextWeek(item)">Next week</button>
+                            </mat-menu>
                         </div>
                       }
                     </div>
@@ -812,7 +730,7 @@
           </div>
 
           @if (nextCursor()) {
-            <div class="border-t border-slate-100 px-5 py-4 text-center">
+            <div class="wq-footer">
               <button
                 type="button"
                 class="cursor-pointer inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
@@ -827,7 +745,7 @@
             </div>
           }
         } @else {
-          <div class="px-6 py-16 text-center">
+          <div class="wq-empty">
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
               <lucide-icon [name]="icons.CheckCircle2" class="h-6 w-6"></lucide-icon>
             </div>
@@ -857,14 +775,13 @@
 </div>
 
 @if (taskModalOpen()) {
-  <div class="fixed inset-0 z-[80] grid place-items-center bg-slate-950/45 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+  <div class="wq-drawer-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="wq-drawer" role="dialog" aria-label="Manual task" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
       <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
         <div>
           <h2 class="text-lg font-semibold text-slate-950">
             {{ editingItem() ? 'Edit manual task' : 'Add manual task' }}
           </h2>
-          <p class="mt-1 text-sm text-slate-500">Create work that is not tied to an automatic workflow.</p>
         </div>
         <button
           type="button"
@@ -876,7 +793,7 @@
         </button>
       </div>
 
-      <div class="max-h-[70vh] space-y-4 overflow-y-auto px-5 py-5 sm:px-6">
+      <div class="wq-drawer-body space-y-3">
         <label class="block">
           <span class="text-sm font-semibold text-slate-700">Task title</span>
           <input
@@ -912,28 +829,28 @@
 
           <label class="block">
             <span class="text-sm font-semibold text-slate-700">Priority</span>
-            <select
-              class="cursor-pointer mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Priority"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [(ngModel)]="taskDraft.priority"
             >
-              <option value="urgent">Urgent</option>
-              <option value="high">High</option>
-              <option value="normal">Normal</option>
-              <option value="low">Low</option>
-            </select>
+              <mat-option value="urgent">Urgent</mat-option>
+              <mat-option value="high">High</mat-option>
+              <mat-option value="normal">Normal</mat-option>
+              <mat-option value="low">Low</mat-option>
+            </mat-select></div>
           </label>
 
           <label class="block">
             <span class="text-sm font-semibold text-slate-700">Assign to</span>
-            <select
-              class="cursor-pointer mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-slate-400 focus:ring-2 focus:ring-slate-200"
+            <div class="ops-select-shell wq-select"><mat-select aria-label="Assign to"
+              class="ops-mat-select" panelClass="ops-dark-select-panel"
               [(ngModel)]="taskDraft.assignedToUserId"
             >
-              <option value="">Unassigned</option>
+              <mat-option value="">Unassigned</mat-option>
               @for (user of assignees(); track user.id) {
-                <option [value]="user.id">{{ user.name }}</option>
+                <mat-option [value]="user.id">{{ user.name }}</mat-option>
               }
-            </select>
+            </mat-select></div>
           </label>
 
           <label class="block">

@@ -1,5 +1,7 @@
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { openNewCustomer } from './new-customer/open-new-customer';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Customer } from '../../core/customers/customer.model';
@@ -9,19 +11,23 @@ import { ToastService } from '../../core/toast/toast-service';
 import { AuthService } from '../../core/auth/auth.service';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
+import { OpsSearch } from '../../core/ui/ops-search/index';
+import { MatMenuModule } from '@angular/material/menu';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, PhonePipe, TablePagination, TablePageSize],
+  imports: [MatDialogModule, CommonModule, FormsModule, PhonePipe, TablePagination, OpsSearch, MatMenuModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './customers.html',
+  styleUrl: './customers.scss',
 })
 export class CustomerComponent implements OnInit {
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly store = inject(CustomersStore);
   private readonly router = inject(Router);
+  private readonly customerDialog = inject(MatDialog);
   private toast = inject(ToastService);
   private readonly auth = inject(AuthService);
 
@@ -87,7 +93,9 @@ export class CustomerComponent implements OnInit {
 
   protected createCustomer(): void {
     if (!this.canWrite()) return;
-    this.router.navigate(['/customers/create']);
+    openNewCustomer(this.customerDialog).afterClosed().subscribe(created => {
+      if (created) void this.load();
+    });
   }
 
   protected editCustomer(customer: Customer): void {

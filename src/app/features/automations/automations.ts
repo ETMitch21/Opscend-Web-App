@@ -1,5 +1,7 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -10,7 +12,7 @@ import {
   FlaskConical,
   History,
   LayoutTemplate,
-  LucideAngularModule,
+  OpscendIconComponent,
   Pause,
   Pencil,
   Play,
@@ -23,7 +25,7 @@ import {
   X,
   XCircle,
   Zap,
-} from 'lucide-angular';
+} from '../../core/ui/opscend-icon/index';
 
 import { ToastService } from '../../core/toast/toast-service';
 import { AutomationService } from '../../core/automations/service';
@@ -46,7 +48,9 @@ type PageTab = 'automations' | 'templates' | 'history';
 @Component({
   selector: 'app-automations',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, OpscendIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../tools-workspace.css',
   templateUrl: './automations.html',
 })
 export class Automations implements OnInit {

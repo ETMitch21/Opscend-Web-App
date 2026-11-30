@@ -1,5 +1,7 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -29,8 +31,8 @@ import {
   Search,
   RotateCcw,
   Loader2,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 
 import { CustomersStore } from '../../../core/customers/customers.store';
 import {
@@ -42,6 +44,7 @@ import {
   CustomerContactConflict,
 } from '../../../core/customers/customer.model';
 import { ToastService } from '../../../core/toast/toast-service';
+import { DocumentsService, type SavedDocumentRow } from '../../../core/documents/documents.service';
 import { CustomerDevicesStore } from '../../../core/customer-devices/customer-devices.store';
 import { CustomerDevice } from '../../../core/customer-devices/customer-device.model';
 import { ManageDevicesModalService } from '../../../components/modals/manage-devices-modal-component/manage-devices-modal-service';
@@ -76,6 +79,7 @@ type CustomerWorkspaceTab =
   | 'repairs'
   | 'quotes'
   | 'orders'
+  | 'documents'
   | 'devices'
   | 'addresses'
   | 'settings';
@@ -155,9 +159,12 @@ type AddressForm = FormGroup<{
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
-    LucideAngularModule,
+    MatMenuModule,
+    MatSelectModule,
+    OpscendIconComponent,
   ],
   templateUrl: './edit-customer.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './edit-customer.scss',
 })
 export class EditCustomer implements OnInit {
@@ -172,6 +179,37 @@ export class EditCustomer implements OnInit {
   private readonly repairsService = inject(RepairsService);
   private readonly bookingAdminService = inject(BookingAdminService);
   private readonly ordersService = inject(OrdersService);
+  private readonly documentsService = inject(DocumentsService);
+  public customerDocuments: SavedDocumentRow[] = [];
+  public documentsLoading = false;
+  public documentsError = '';
+  public documentsCursor: string | null = null;
+  private documentsLoadedFor: string | null = null;
+
+  async loadCustomerDocuments(reset = false): Promise<void> {
+    const customerId = this.customer?.id;
+    if (!customerId || this.documentsLoading) return;
+    if (reset || this.documentsLoadedFor !== customerId) {
+      this.customerDocuments = [];
+      this.documentsCursor = null;
+      this.documentsLoadedFor = customerId;
+    }
+    this.documentsLoading = true;
+    this.documentsError = '';
+    try {
+      const result = await this.documentsService.listArchive(undefined, this.documentsCursor ?? undefined, { customerId });
+      if (this.customer?.id !== customerId) return;
+      this.customerDocuments = [...this.customerDocuments, ...result.data];
+      this.documentsCursor = result.nextCursor;
+    } catch {
+      this.documentsError = 'Unable to load customer documents. Check your permissions.';
+    } finally { this.documentsLoading = false; }
+  }
+
+  async previewCustomerDocument(row: SavedDocumentRow): Promise<void> {
+    await this.documentsService.previewSaved(row);
+  }
+
   private readonly communicationService = inject(CommunicationService);
 
   public readonly leftChevronIcon = ArrowLeft;
@@ -363,9 +401,9 @@ export class EditCustomer implements OnInit {
     { key: 'repairs', label: 'Repairs', icon: this.repairIcon },
     { key: 'quotes', label: 'Quotes', icon: this.quoteIcon },
     { key: 'orders', label: 'Orders', icon: this.orderIcon },
+    { key: 'documents', label: 'Documents', icon: ReceiptText },
     { key: 'devices', label: 'Devices', icon: this.deviceIcon },
     { key: 'addresses', label: 'Addresses', icon: this.addressIcon },
-    { key: 'settings', label: 'Settings', icon: this.settingsIcon },
   ];
   public customerDevices: CustomerDevice[] = [];
   public addresses: CustomerAddress[] = [];
@@ -675,6 +713,7 @@ export class EditCustomer implements OnInit {
   openDuplicateCustomer(): void {
     const customer = this.duplicateCustomer();
     if (!customer) return;
+    this.closeCustomerEditor();
     void this.router.navigate(['/customers', customer.id]);
   }
 
@@ -708,6 +747,26 @@ export class EditCustomer implements OnInit {
     } finally {
       this.customerIdentityChecking = false;
     }
+  }
+
+  @ViewChild('customerEditDialog') private customerEditDialog?: ElementRef<HTMLDialogElement>;
+
+  openCustomerEditor(): void {
+    if (!this.customer || this.working) return;
+    this.syncCustomerEditorState(this.customer, false);
+    this.customerEditDialog?.nativeElement.showModal();
+    void this.checkCustomerIdentity();
+  }
+
+  closeCustomerEditor(): void {
+    if (this.working) return;
+    this.customerEditDialog?.nativeElement.close();
+    if (this.customer) this.syncCustomerEditorState(this.customer, false);
+  }
+
+  onCustomerEditCancel(event: Event): void {
+    event.preventDefault();
+    this.closeCustomerEditor();
   }
 
   async save(): Promise<void> {
@@ -746,6 +805,7 @@ export class EditCustomer implements OnInit {
       if (updatedCustomer) {
         this.applyUpdatedCustomer(updatedCustomer);
         this.toast.success('Customer Updated', `${name} was updated.`);
+        this.customerEditDialog?.nativeElement.close();
       }
     } catch (e: any) {
       this.toast.error(e);
@@ -1345,6 +1405,11 @@ export class EditCustomer implements OnInit {
 
     if (tab === 'quotes' && !this.quoteHistoryLoaded) {
       await this.loadQuoteHistory();
+      return;
+    }
+
+    if (tab === 'documents' && this.documentsLoadedFor !== this.customer.id) {
+      await this.loadCustomerDocuments(true);
       return;
     }
 

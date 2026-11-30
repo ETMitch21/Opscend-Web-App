@@ -1,22 +1,20 @@
-<div class="" (click)="closeActionMenu()">
+<div id="bui" class="catalog-v2 catalog-list-host">
+<div class="catalog-directory" (click)="closeActionMenu()">
     <!-- Top Header -->
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
+    <div class="catalog-header">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-900">Suppliers</h1>
-            <p class="mt-1 text-sm text-gray-500">
-                Manage supplier records used for inventory, purchasing, and supplier SKU mapping.
-            </p>
+            <h1 class="text-2xl font-semibold text-[#ececef]">Suppliers</h1>
         </div>
 
         <div class="flex items-center gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="refresh()">
                 Refresh
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 (click)="openCreate()">
                 Create Supplier
             </button>
@@ -24,41 +22,41 @@
     </div>
 
     <!-- Summary cards -->
-    <div class="grid gap-4 px-6 pb-4 sm:grid-cols-2 xl:grid-cols-4">
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Active</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ counts().active }}</p>
-            <p class="mt-1 text-sm text-gray-500">Ready for purchase orders</p>
+    <div class="catalog-stats">
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold text-[#a0a1aa]">Active</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ counts().active }}</p>
+
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Inactive</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ counts().inactive }}</p>
-            <p class="mt-1 text-sm text-gray-500">Temporarily disabled</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold text-[#a0a1aa]">Inactive</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ counts().inactive }}</p>
+
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Archived</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ counts().archived }}</p>
-            <p class="mt-1 text-sm text-gray-500">Hidden suppliers</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold text-[#a0a1aa]">Archived</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ counts().archived }}</p>
+
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Total</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ counts().all }}</p>
-            <p class="mt-1 text-sm text-gray-500">All supplier records</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold text-[#a0a1aa]">Total</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ counts().all }}</p>
+
         </section>
     </div>
 
     <!-- Tabs -->
-    <div class="px-6">
-        <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-gray-600">
+    <div class="px-4">
+        <nav class="catalog-tabs">
             <button (click)="setView('active')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeView() === 'active'" [class.text-brand]="activeView() === 'active'"
                 [class.border-transparent]="activeView() !== 'active'"
                 [class.hover:text-gray-900]="activeView() !== 'active'">
                 Active
-                <span class="ml-1 text-xs text-gray-400">{{ counts().active }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().active }}</span>
             </button>
 
             <button (click)="setView('inactive')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -66,7 +64,7 @@
                 [class.border-transparent]="activeView() !== 'inactive'"
                 [class.hover:text-gray-900]="activeView() !== 'inactive'">
                 Inactive
-                <span class="ml-1 text-xs text-gray-400">{{ counts().inactive }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().inactive }}</span>
             </button>
 
             <button (click)="setView('archived')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -74,7 +72,7 @@
                 [class.border-transparent]="activeView() !== 'archived'"
                 [class.hover:text-gray-900]="activeView() !== 'archived'">
                 Archived
-                <span class="ml-1 text-xs text-gray-400">{{ counts().archived }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().archived }}</span>
             </button>
 
             <button (click)="setView('all')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -82,60 +80,48 @@
                 [class.border-transparent]="activeView() !== 'all'"
                 [class.hover:text-gray-900]="activeView() !== 'all'">
                 All
-                <span class="ml-1 text-xs text-gray-400">{{ counts().all }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().all }}</span>
             </button>
         </nav>
     </div>
 
     <!-- Search -->
-    <div class="flex items-center justify-between gap-4 px-6 py-4">
-        <div class="relative w-80">
-            <input type="text" placeholder="Search suppliers..."
-                class="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 pl-10 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
+    <div class="catalog-toolbar">
+        <app-ops-search placeholder="Search suppliers..." [value]="searchTerm()" (valueChange)="setSearchTerm($event)"></app-ops-search>
 
-            <svg class="absolute left-3 top-2.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor"
-                stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-            </svg>
-        </div>
 
-        <app-table-page-size storageKey="suppliers" [totalItems]="filteredSuppliers().length"></app-table-page-size>
     </div>
-</div>
-
-<div class="px-6 pb-6">
-    <div class="rounded-2xl border border-gray-200 bg-white shadow-sm">
+<div class="catalog-table-region">
+    <div class="catalog-table-card">
         @if (loading()) {
-        <div class="flex items-center justify-center px-6 py-16">
-            <div class="text-sm text-gray-500">Loading suppliers...</div>
+        <div class="flex items-center justify-center px-4 py-16">
+            <div class="text-sm text-[#a0a1aa]">Loading suppliers...</div>
         </div>
         }
 
         @else if (error()) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <p class="text-sm font-medium text-red-600">{{ error() }}</p>
+        <div class="flex flex-col items-center justify-center px-4 py-16 text-center">
+            <p class="text-sm font-medium text-[#f49a9e]">{{ error() }}</p>
             <button (click)="refresh()"
-                class="mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                class="mt-4 rounded-md bg-[#303137] px-4 py-2 text-sm font-medium text-white hover:bg-[#303137]">
                 Try Again
             </button>
         </div>
         }
 
         @else if (filteredSuppliers().length === 0) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
+        <div class="flex flex-col items-center justify-center px-4 py-16 text-center">
+            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-[#202126] text-[#a0a1aa]">
                 <lucide-icon [name]="storeIcon" [size]="22"></lucide-icon>
             </div>
 
-            <h3 class="text-base font-semibold text-gray-900">No suppliers found</h3>
-            <p class="mt-1 max-w-md text-sm text-gray-500">
+            <h3 class="text-base font-semibold text-[#ececef]">No suppliers found</h3>
+            <p class="mt-1 max-w-md text-sm text-[#a0a1aa]">
                 Create suppliers to organize vendor SKUs, purchase orders, and receiving workflows.
             </p>
 
-            <button type="button"
-                class="mt-5 cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary mt-5"
                 (click)="openCreate()">
                 Create Supplier
             </button>
@@ -143,55 +129,30 @@
         }
 
         @else {
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50/80">
-                    <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Supplier
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Provider
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Status
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Contact
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Updated
-                        </th>
-                        <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            &nbsp;
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody class="divide-y divide-gray-200 bg-white">
-                    @for (supplier of tablePagination.slice('suppliers', filteredSuppliers()); track trackBySupplierId($index, supplier)) {
-                    <tr class="transition hover:bg-gray-50/70">
-                        <td class="px-6 py-4 align-top">
-                            <div class="flex flex-col gap-1">
-                                <div class="max-w-[320px] truncate text-sm font-semibold text-gray-900"
+        <div class="catalog-table-scroll">
+            <table mat-table [dataSource]="tablePagination.slice('suppliers', filteredSuppliers())" [trackBy]="trackBySupplierId" class="catalog-material-table">
+  <ng-container matColumnDef="supplier">
+    <th mat-header-cell *matHeaderCellDef>Supplier</th>
+    <td mat-cell *matCellDef="let supplier"><div class="flex flex-col gap-1">
+                                <div class="max-w-[320px] truncate text-sm font-semibold text-[#ececef]"
                                     [title]="supplier.name">
                                     {{ supplier.name }}
                                 </div>
 
-                                <div class="text-xs text-gray-500">
+                                <div class="text-xs text-[#a0a1aa]">
                                     {{ supplier.id }}
                                 </div>
 
                                 @if (supplier.notes) {
-                                <div class="mt-1 max-w-[340px] truncate text-xs text-gray-400" [title]="supplier.notes">
+                                <div class="mt-1 max-w-[340px] truncate text-xs text-[#a0a1aa]" [title]="supplier.notes">
                                     {{ supplier.notes }}
                                 </div>
                                 }
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4 align-top">
-                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="provider">
+    <th mat-header-cell *matHeaderCellDef>Provider</th>
+    <td mat-cell *matCellDef="let supplier"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
                                 [class.bg-blue-50]="providerTone(supplier.provider) === 'blue'"
                                 [class.text-blue-700]="providerTone(supplier.provider) === 'blue'"
                                 [class.bg-gray-100]="providerTone(supplier.provider) === 'gray'"
@@ -199,22 +160,22 @@
                                 [class.bg-purple-50]="providerTone(supplier.provider) === 'purple'"
                                 [class.text-purple-700]="providerTone(supplier.provider) === 'purple'">
                                 {{ providerLabel(supplier.provider) }}
-                            </span>
-                        </td>
-
-                        <td class="px-6 py-4 align-top">
-                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="status">
+    <th mat-header-cell *matHeaderCellDef>Status</th>
+    <td mat-cell *matCellDef="let supplier"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
                                 [class.bg-emerald-50]="!supplier.deletedAt && supplier.status === 'active'"
                                 [class.text-emerald-700]="!supplier.deletedAt && supplier.status === 'active'"
                                 [class.bg-gray-100]="!supplier.deletedAt && supplier.status === 'inactive'"
                                 [class.text-gray-700]="!supplier.deletedAt && supplier.status === 'inactive'"
                                 [class.bg-rose-50]="supplier.deletedAt" [class.text-rose-700]="supplier.deletedAt">
                                 {{ statusLabel(supplier) }}
-                            </span>
-                        </td>
-
-                        <td class="px-6 py-4 align-top">
-                            <div class="space-y-1 text-sm text-gray-700">
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="contact">
+    <th mat-header-cell *matHeaderCellDef>Contact</th>
+    <td mat-cell *matCellDef="let supplier"><div class="space-y-1 text-sm text-[#ececef]">
                                 @if (supplier.email) {
                                 <div>{{ supplier.email }}</div>
                                 }
@@ -225,115 +186,110 @@
 
                                 @if (supplier.website) {
                                 <a [href]="supplier.website" target="_blank" rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1 text-brand hover:underline">
+                                    class="inline-flex items-center gap-1 text-[#ff9554] hover:underline">
                                     Website
                                     <lucide-icon [name]="externalLinkIcon" [size]="13"></lucide-icon>
                                 </a>
                                 }
 
                                 @if (!supplier.email && !supplier.phone && !supplier.website) {
-                                <span class="text-gray-400">—</span>
+                                <span class="text-[#a0a1aa]">—</span>
                                 }
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4 align-top">
-                            <div class="text-sm text-gray-700">
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="updated">
+    <th mat-header-cell *matHeaderCellDef>Updated</th>
+    <td mat-cell *matCellDef="let supplier"><div class="text-sm text-[#ececef]">
                                 {{ supplier.updatedAt | date:'MMM d, y' }}
                             </div>
-                            <div class="mt-1 text-xs text-gray-500">
+                            <div class="mt-1 text-xs text-[#a0a1aa]">
                                 Created {{ supplier.createdAt | date:'MMM d, y' }}
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4 align-top text-right">
-                            <div class="relative flex items-center justify-end" (click)="$event.stopPropagation()">
-                                <button type="button"
-                                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
-                                    (click)="toggleActionMenu(supplier.id, $event)">
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef aria-label="Actions">&nbsp;</th>
+    <td mat-cell *matCellDef="let supplier"><div class="relative flex items-center justify-end" (click)="$event.stopPropagation()">
+                                <button matIconButton type="button"
+                                    class="catalog-more"
+                                    [matMenuTriggerFor]="rowActions" aria-label="Actions">
                                     <lucide-icon [name]="moreHorizontalIcon" [size]="18"></lucide-icon>
                                 </button>
 
-                                @if (openActionMenuForSupplierId() === supplier.id) {
-                                <div class="fixed z-[9999] w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white py-1 shadow-xl shadow-black/10 ring-1 ring-black/5"
-                                    [style.top.px]="actionMenuPosition()?.top"
-                                    [style.right.px]="actionMenuPosition()?.right">
+                                <mat-menu #rowActions="matMenu">
 
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                    <button mat-menu-item type="button"
                                         (click)="openEdit(supplier)">
                                         <lucide-icon [name]="pencilIcon" [size]="16"
-                                            class="text-gray-400"></lucide-icon>
+                                            class="text-[#a0a1aa]"></lucide-icon>
                                         <span>Edit supplier</span>
                                     </button>
 
                                     @if (supplier.deletedAt) {
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
+                                    <button mat-menu-item type="button"
                                         (click)="restoreSupplier(supplier)">
                                         <lucide-icon [name]="restoreIcon" [size]="16"
-                                            class="text-emerald-500"></lucide-icon>
+                                            class="text-[#86c9a6]"></lucide-icon>
                                         <span>Restore supplier</span>
                                     </button>
                                     } @else {
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
+                                    <button mat-menu-item type="button"
                                         (click)="archiveSupplier(supplier)">
                                         <lucide-icon [name]="archiveIcon" [size]="16"
-                                            class="text-rose-500"></lucide-icon>
+                                            class="text-[#f49a9e]"></lucide-icon>
                                         <span>Archive supplier</span>
                                     </button>
                                     }
-                                </div>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                    }
-                </tbody>
-            </table>
+                                </mat-menu>
+                            </div></td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="catalogColumns; sticky: true"></tr>
+  <tr mat-row *matRowDef="let row; columns: catalogColumns"></tr>
+</table>
         </div>
 
-        <app-table-pagination storageKey="suppliers" [totalItems]="filteredSuppliers().length" singularLabel="supplier" pluralLabel="suppliers" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+        <app-table-pagination [compactDark]="true" storageKey="suppliers" [totalItems]="filteredSuppliers().length" singularLabel="supplier" pluralLabel="suppliers" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
         }
     </div>
 </div>
 
+</div>
 <!-- Create Supplier Modal -->
 @if (createOpen()) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Create Supplier</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Create Supplier</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     Add a vendor for purchasing, supplier SKUs, and inventory organization.
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeCreate()">
                 Close
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
         @if (selectedError()) {
-        <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-sm text-rose-700">
+        <div class="mt-5 rounded-md border border-[#38262b] bg-[#38262b] px-4 py-4 text-sm text-[#f49a9e]">
             {{ selectedError() }}
         </div>
         }
 
         <ng-container *ngTemplateOutlet="supplierForm"></ng-container>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeCreate()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving() || !formName().trim()" (click)="submitCreate()">
                 {{ saving() ? 'Creating...' : 'Create Supplier' }}
             </button>
@@ -344,39 +300,41 @@
 
 <!-- Edit Supplier Modal -->
 @if (editOpen()) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Edit Supplier</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Edit Supplier</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     Update supplier details used for purchase orders and inventory.
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeEdit()">
                 Close
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
         @if (selectedError()) {
-        <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-sm text-rose-700">
+        <div class="mt-5 rounded-md border border-[#38262b] bg-[#38262b] px-4 py-4 text-sm text-[#f49a9e]">
             {{ selectedError() }}
         </div>
         }
 
         <ng-container *ngTemplateOutlet="supplierForm"></ng-container>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeEdit()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving() || !formName().trim()" (click)="submitEdit()">
                 {{ saving() ? 'Saving...' : 'Save Supplier' }}
             </button>
@@ -388,62 +346,63 @@
 <ng-template #supplierForm>
     <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="sm:col-span-2">
-            <label class="mb-2 block text-sm font-medium text-gray-700">Name</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Name</label>
             <input type="text"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="MobileSentrix, Injured Gadgets, Local Vendor..." [ngModel]="formName()"
                 (ngModelChange)="formName.set($event)" />
         </div>
 
         <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700">Provider</label>
-            <select
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Provider</label>
+            <mat-select panelClass="ops-select-panel"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 [ngModel]="formProvider()" (ngModelChange)="formProvider.set($event)">
-                <option value="manual">Manual</option>
-                <option value="mobilesentrix">MobileSentrix</option>
-                <option value="other">Other</option>
-            </select>
+                <mat-option value="manual">Manual</mat-option>
+                <mat-option value="mobilesentrix">MobileSentrix</mat-option>
+                <mat-option value="other">Other</mat-option>
+            </mat-select>
         </div>
 
         <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700">Status</label>
-            <select
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Status</label>
+            <mat-select panelClass="ops-select-panel"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 [ngModel]="formStatus()" (ngModelChange)="formStatus.set($event)">
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-            </select>
+                <mat-option value="active">Active</mat-option>
+                <mat-option value="inactive">Inactive</mat-option>
+            </mat-select>
         </div>
 
         <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700">Website</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Website</label>
             <input type="url"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="https://..." [ngModel]="formWebsite()" (ngModelChange)="formWebsite.set($event)" />
         </div>
 
         <div>
-            <label class="mb-2 block text-sm font-medium text-gray-700">Phone</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Phone</label>
             <input type="text"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="Optional" [ngModel]="formPhone()" (ngModelChange)="formPhone.set($event)" />
         </div>
 
         <div class="sm:col-span-2">
-            <label class="mb-2 block text-sm font-medium text-gray-700">Email</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Email</label>
             <input type="email"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="Optional" [ngModel]="formEmail()" (ngModelChange)="formEmail.set($event)" />
         </div>
 
         <div class="sm:col-span-2">
-            <label class="mb-2 block text-sm font-medium text-gray-700">Notes</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Notes</label>
             <textarea rows="3"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="Optional internal supplier notes" [ngModel]="formNotes()"
                 (ngModelChange)="formNotes.set($event)">
       </textarea>
         </div>
     </div>
 </ng-template>
+</div>

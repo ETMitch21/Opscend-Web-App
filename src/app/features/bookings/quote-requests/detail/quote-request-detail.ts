@@ -1,3 +1,5 @@
+import { MatMenuModule } from "@angular/material/menu";
+import { MatSelectModule } from "@angular/material/select";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,8 +24,10 @@ import {
   Plus,
   Trash2,
   House,
-  LucideAngularModule,
+  OpscendIconComponent,
   Mail,
+  Phone,
+  MoreHorizontalIcon,
   MapPin,
   MessageSquare,
   Search,
@@ -33,8 +37,9 @@ import {
   Wrench,
   X,
   ChevronLeftIcon,
-} from "lucide-angular";
+} from '../../../../core/ui/opscend-icon/index';
 
+import { DocumentsService } from "../../../../core/documents/documents.service";
 import { BookingAdminService } from "../../../../core/booking/service";
 import { PhonePipe } from "../../../../core/pipes/phone-pipe";
 import { ToastService } from "../../../../core/toast/toast-service";
@@ -79,15 +84,20 @@ interface QuoteLineItemDraft {
   imports: [
     CommonModule,
     RouterLink,
-    LucideAngularModule,
+    OpscendIconComponent,
     PhonePipe,
     ReactiveFormsModule,
+    MatSelectModule,
+    MatMenuModule,
   ],
   templateUrl: "./quote-request-detail.html",
   styleUrl: "./quote-request-detail.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteRequestDetail {
+  readonly workspaceTab = signal("overview");
+  readonly workspaceTabs = [ {id:"overview",label:"Overview"}, {id:"pricing",label:"Quote"}, {id:"customer",label:"Customer & device"}, {id:"notes",label:"Notes"} ];
+  private readonly documents = inject(DocumentsService);
   private readonly bookingApi = inject(BookingAdminService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -95,6 +105,49 @@ export class QuoteRequestDetail {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private pendingQuoteRequestId: string | null = null;
+
+  readonly signatureHistory = signal<Array<{ id: string; status: string; signedAt: string | null; signerName: string | null }>>([]);
+  readonly signatureHistoryVisible = signal(false);
+  async toggleQuoteSignatures(id: string): Promise<void> {
+    if (this.signatureHistoryVisible()) { this.signatureHistoryVisible.set(false); return; }
+    try {
+      const result = await this.documents.signatureHistory('quote', id);
+      this.signatureHistory.set(result.requests); this.signatureHistoryVisible.set(true);
+    } catch { this.toast.error('Could not load signatures'); }
+  }
+  async revokeQuoteSignature(id: string, quoteId: string): Promise<void> {
+    if (!window.confirm('Revoke this unsigned authorization link?')) return;
+    try { await this.documents.revokeSignature(id); this.signatureHistoryVisible.set(false); await this.toggleQuoteSignatures(quoteId); }
+    catch { this.toast.error('Unable to revoke signature link'); }
+  }
+
+  async requestQuoteSignature(id: string): Promise<void> {
+    if (this.quoteDirty()) { this.toast.error('Save changes first', 'Save the quote before requesting a signature.'); return; }
+    try {
+      const result = await this.documents.createSignature('quote', id);
+      const url = `${window.location.origin}/sign/${encodeURIComponent(result.token)}`;
+      await navigator.clipboard.writeText(url);
+      this.toast.success('Signing link copied', 'Share this link with the customer. Valid for 7 days.');
+    } catch { this.toast.error('Signature link failed', 'Could not create or copy the link.'); }
+  }
+
+  async emailQuote(id: string): Promise<void> {
+    if (this.quoteDirty()) { this.toast.error('Save changes first', 'Save your quote before sending a PDF.'); return; }
+    if (!window.confirm('Email the quote PDF to the customer?')) return;
+    try { const recipient = await this.documents.email('quote', id); this.toast.success('Document sent', `Emailed to ${recipient}`); }
+    catch { this.toast.error('Email failed', 'Check the customer email and try again.'); }
+  }
+
+  async archiveQuote(id: string): Promise<void> {
+    try { await this.documents.archive('quote', id); this.toast.success('Saved to library', 'The quote PDF was archived.'); }
+    catch { this.toast.error('Save failed', 'Could not archive the quote.'); }
+  }
+
+  async downloadQuote(id: string): Promise<void> {
+    if (this.quoteDirty()) { this.toast.error('Save changes first', 'Save your quote before exporting a PDF.'); return; }
+    try { await this.documents.previewLive('quote', id); }
+    catch { this.toast.error('PDF unavailable', 'Could not generate the quote.'); }
+  }
 
   readonly chevronDownIcon = ChevronDownIcon;
   readonly leftChevronIcon = ChevronLeftIcon;
@@ -107,6 +160,8 @@ export class QuoteRequestDetail {
   readonly trashIcon = Trash2;
   readonly houseIcon = House;
   readonly mailIcon = Mail;
+  readonly phoneIcon = Phone;
+  readonly moreIcon = MoreHorizontalIcon;
   readonly mapPinIcon = MapPin;
   readonly messageSquareIcon = MessageSquare;
   readonly searchIcon = Search;
@@ -862,69 +917,22 @@ export class QuoteRequestDetail {
   }
 
 
-  progressSteps(request: BookingQuoteRequest): QuoteTimelineItem[] {
+  progressSteps(request: BookingQuoteRequest): (QuoteTimelineItem & { current: boolean; skipped?: boolean })[] {
     const status = request.quoteStatus;
-    const isCanceled = request.requestStatus === "canceled" || status === "canceled";
-    const isDeclined = Boolean(request.declinedAt) || status === "declined";
-    const hasContacted = Boolean(request.contactedAt);
-    const hasSent = Boolean(request.quoteSentAt) || [
-      "sent",
-      "accepted",
-      "deposit_pending",
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasAccepted = Boolean(request.acceptedAt) || [
-      "accepted",
-      "deposit_pending",
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasDeposit = Boolean(request.depositPaidAt) || [
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasConverted = Boolean(request.convertedAt) || ["scheduled", "converted"].includes(status);
-
-    if (isCanceled) {
-      return [
-        { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-        { label: "Canceled", value: request.updatedAt, tone: "done" },
-      ];
-    }
-
-    if (isDeclined) {
-      return [
-        { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-        { label: "Sent", value: request.quoteSentAt, tone: hasSent ? "done" : "muted" },
-        { label: "Declined", value: request.declinedAt, tone: "done" },
-      ];
-    }
-
-    const steps: QuoteTimelineItem[] = [
-      { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-      { label: "Contacted", value: request.contactedAt, tone: hasContacted || hasSent ? "done" : "muted" },
-      { label: "Sent", value: request.quoteSentAt, tone: hasSent ? "done" : "muted" },
-      { label: "Accepted", value: request.acceptedAt, tone: hasAccepted ? "done" : "muted" },
+    const terminal = request.requestStatus === "canceled" ||
+      ["canceled", "declined", "expired"].includes(status) || Boolean(request.declinedAt || request.canceledAt);
+    const steps: (QuoteTimelineItem & { current: boolean; skipped?: boolean })[] = [
+      { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done", current: false },
+      { label: "Contacted", value: request.contactedAt, tone: request.contactedAt ? "done" : "muted", current: false },
+      { label: "Sent", value: request.quoteSentAt, tone: request.quoteSentAt || status === "sent" ? "done" : "muted", current: false },
+      { label: "Accepted", value: request.acceptedAt, tone: request.acceptedAt || ["accepted", "deposit_pending"].includes(status) ? "done" : "muted", current: false },
+      { label: "Deposit", value: request.depositPaidAt, tone: request.depositPaidAt || status === "deposit_paid" ? "done" : "muted", current: false, skipped: !request.depositRequired && !request.depositPaidAt && status !== "deposit_paid" },
+      { label: "Converted", value: request.convertedAt, tone: request.convertedAt || request.repairId || status === "converted" ? "done" : "muted", current: false },
     ];
-
-    if (request.depositRequired) {
-      steps.push({
-        label: "Deposit",
-        value: request.depositPaidAt,
-        tone: hasDeposit ? "done" : "muted",
-      });
+    if (!terminal && steps[5].tone !== "done") {
+      const current = status === "deposit_pending" && request.depositRequired ? steps[4] : [...steps].reverse().find(step => step.tone === "done");
+      if (current) current.current = true;
     }
-
-    steps.push({
-      label: "Converted",
-      value: request.convertedAt,
-      tone: hasConverted ? "done" : "muted",
-    });
-
     return steps;
   }
 

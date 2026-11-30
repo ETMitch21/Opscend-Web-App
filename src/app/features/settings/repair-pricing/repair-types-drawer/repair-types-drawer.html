@@ -1,5 +1,5 @@
-<div class="fixed inset-0 z-[1100] bg-black/45" (click)="close()"></div>
-<aside class="fixed inset-y-0 right-0 z-[1101] flex w-full max-w-[min(960px,96vw)] flex-col border-l border-app-border bg-app-surface shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="repair-types-drawer-title">
+<div class="fixed inset-0 z-[1100] bg-black/45" (click)="close()" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></div>
+<aside class="fixed inset-y-0 right-0 z-[1101] flex w-full max-w-[min(960px,96vw)] flex-col border-l border-app-border bg-app-surface shadow-2xl" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" role="dialog" aria-modal="true" aria-labelledby="repair-types-drawer-title">
   <header class="flex shrink-0 items-center justify-between gap-4 border-b border-app-border px-5 py-4">
     <div>
       <h2 id="repair-types-drawer-title" class="text-lg font-semibold">{{ editorOpen() ? (editingId() ? 'Edit repair type' : 'New repair type') : 'Repair types' }}</h2>

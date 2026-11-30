@@ -1,0 +1,95 @@
+@import '../../styles/builderkit/material/card.css';
+
+/* V2 Insights: shared card, control and semantic palette. Only these routes. */
+.ops-v2-main:has(app-analytics, app-technician-dashboard) {
+  background:#101113 !important; padding:0 !important; overflow-y:auto !important;
+  scrollbar-gutter:auto;
+}
+app-analytics, app-technician-dashboard { display:block; min-height:100%; }
+#bui.ops-insights {
+  color-scheme:dark; --scheme:dark; min-height:100%; background:#101113;
+  color:#ececef; padding:20px 24px; box-sizing:border-box;
+}
+.ops-insights .ins-layout { display:flex; flex-direction:column; gap:14px; width:100%; }
+.ops-insights .ins-title { font-size:24px; line-height:32px; font-weight:600; margin:0; color:#ececef; }
+.ops-insights .ins-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+#bui.ops-insights .ins-card, #bui.ops-insights .ins-metric {
+  --card-bg-color:#191a1e; --card-border-color:#303137; --card-text-color:#ececef;
+  --card-shadow-color:transparent; --card-border-radius:8px; --card-padding:0; --card-gap-y:0;
+  min-width:0; background:#191a1e !important; border:1px solid #303137 !important;
+  border-radius:8px !important; box-shadow:none !important; color:#ececef; padding:0;
+}
+#bui.ops-insights .ins-card::before, #bui.ops-insights .ins-metric::before { display:none; }
+#bui.ops-insights .ins-card-pad { padding:16px; }
+.ops-insights .ins-metrics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); border:1px solid #303137; background:#191a1e; border-radius:8px; overflow:hidden; }
+#bui.ops-insights .ins-metric { padding:12px; border:0 !important; border-right:1px solid #303137 !important; border-radius:0 !important; }
+#bui.ops-insights .ins-metric:last-child { border-right:0 !important; }
+.ops-insights .ins-metric .truncate { white-space:normal; overflow-wrap:anywhere; }
+.ops-insights .ins-metric .text-2xl { font-size:20px; line-height:28px; }
+.ops-insights .ins-ink { color:#ececef; }
+.ops-insights .ins-muted { color:#a0a1aa; }
+.ops-insights .ins-surface { background:#191a1e; }
+.ops-insights .ins-soft { background:#202126; }
+.ops-insights .ins-fill-neutral { background:#45464e; }
+.ops-insights .ins-border { border-color:#303137; --tw-ring-color:#303137; }
+.ops-insights .ins-divide > :not(:last-child) { border-bottom-color:#303137; }
+#bui.ops-insights button.ins-action { --button-border-radius:6px; --button-font-size:13px; --button-bg-color:#202126; --button-bg-color-hover:#303137; --button-border-color:#45464e; --button-text-color:#ececef; --button-icon-color:#a0a1aa; --button-shadow-color:transparent; --button-highlight-color:transparent; height:36px; min-height:36px; padding:0 12px; gap:8px; }
+#bui.ops-insights button.ins-action .mdc-button__label { gap:8px; }
+#bui.ops-insights button.ins-action.primary { --button-bg-color:#ff9554; --button-bg-color-hover:#ffa66f; --button-border-color:#ff9554; --button-text-color:#20140e; }
+#bui.ops-insights button.ins-action:disabled { opacity:.5; }
+.ops-insights button:not(:disabled):not(.mat-mdc-button-base):hover { background:#28292f; border-radius:6px; }
+.ops-insights button:focus-visible, .ops-insights input:focus-visible { outline:2px solid #ff9554; outline-offset:2px; }
+.ops-insights .ins-select { min-width:144px; height:36px; box-sizing:border-box; flex-shrink:0; }
+.ops-insights .ins-technician-select { min-width:200px; }
+#bui.ops-insights .ins-select .mat-mdc-select-trigger { min-height:34px; height:34px; }
+#bui.ops-insights .ins-select .mat-mdc-select-value { color:#ececef; font-size:13px; }
+.ops-insights input[type=date] { color-scheme:dark; color:#ececef; background:transparent; }
+@media(max-width:1200px){.ops-insights .ins-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.ops-insights .ins-metric{border-bottom:1px solid #303137!important}}
+@media(max-width:640px){#bui.ops-insights{padding:12px}.ops-insights .ins-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ops-insights .ins-green{color:#86c9a6}
+.ops-insights .ins-green-soft{background:#24352f}
+.ops-insights .ins-green-fill{background:#86c9a6}
+.ops-insights .ins-green-border{border-color:#24352f;--tw-ring-color:#24352f}
+.ops-insights .ins-blue{color:#a8b7db}
+.ops-insights .ins-blue-soft{background:#282e3b}
+.ops-insights .ins-blue-fill{background:#a8b7db}
+.ops-insights .ins-blue-border{border-color:#282e3b;--tw-ring-color:#282e3b}
+.ops-insights .ins-violet{color:#b9b0df}
+.ops-insights .ins-violet-soft{background:#302d3c}
+.ops-insights .ins-violet-fill{background:#b9b0df}
+.ops-insights .ins-violet-border{border-color:#302d3c;--tw-ring-color:#302d3c}
+.ops-insights .ins-amber{color:#e7b66c}
+.ops-insights .ins-amber-soft{background:#352d22}
+.ops-insights .ins-amber-fill{background:#e7b66c}
+.ops-insights .ins-amber-border{border-color:#352d22;--tw-ring-color:#352d22}
+.ops-insights .ins-red{color:#f49a9e}
+.ops-insights .ins-red-soft{background:#38282d}
+.ops-insights .ins-red-fill{background:#f49a9e}
+.ops-insights .ins-red-border{border-color:#38282d;--tw-ring-color:#38282d}
+
+.ops-insights .ins-health-item { border-bottom:1px solid #303137; }
+.ops-insights .ins-health-item:nth-last-child(-n+2) { border-bottom:0; }
+.ops-insights .ins-toolbar > div:has(input[type=date]) { height:36px; box-sizing:border-box; }
+.ops-insights .ins-toolbar > div:has(input[type=date]) > :is(label,button) { height:34px; }
+.ops-insights .ins-toolbar input[type=date] { border:0; padding:0; height:32px; min-height:0; box-shadow:none; }
+
+/* Explicit outlined toolbar variant, including BuilderKit's painted layer. */
+#bui.ops-insights .ins-toolbar button.ins-action {
+  --mdc-outlined-button-label-text-color:#ececef;
+  --mdc-outlined-button-outline-color:#45464e;
+  --mdc-outlined-button-container-height:36px;
+  --mdc-outlined-button-container-shape:6px;
+  --mat-outlined-button-state-layer-color:#ececef;
+  display:inline-flex; align-items:center; justify-content:center;
+  box-sizing:border-box; height:36px; min-height:36px;
+  border:1px solid #45464e !important; border-radius:6px;
+  background:#202126 !important; color:#ececef !important;
+  font-size:13px; font-weight:500; white-space:nowrap;
+}
+#bui.ops-insights .ins-toolbar button.ins-action::before { background:transparent !important; }
+#bui.ops-insights .ins-toolbar button.ins-action .mdc-button__label {
+  display:inline-flex; align-items:center; gap:8px; color:inherit;
+}
+#bui.ops-insights .ins-toolbar button.ins-action:not(:disabled):hover { background:#303137 !important; }
+#bui.ops-insights .ins-toolbar button.ins-action:disabled { opacity:.45; cursor:default; }
+#bui.ops-insights .ins-toolbar input[type=date]::-webkit-calendar-picker-indicator { cursor:pointer; opacity:.8; }

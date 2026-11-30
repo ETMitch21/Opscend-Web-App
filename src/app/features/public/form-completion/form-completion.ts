@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -10,8 +10,8 @@ import {
   ShieldCheck,
   Upload,
   XCircle,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 
 import { FormsService } from '../../../core/forms/service';
 import { FormField, PublicFormResponse } from '../../../core/forms/model';
@@ -22,7 +22,8 @@ import { FORM_PHOTO_MAX_BYTES, formImageFileToDataUrl } from '../../../core/form
 @Component({
   selector: 'app-form-completion',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, SignaturePadComponent],
+  imports: [CommonModule, FormsModule, OpscendIconComponent, SignaturePadComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-completion.html',
 })
 export class FormCompletion implements OnInit {

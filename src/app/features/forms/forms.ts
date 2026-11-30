@@ -1,5 +1,7 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
@@ -27,8 +29,8 @@ import {
   UserRound,
   X,
   type LucideIconData,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 
 import { ToastService } from '../../core/toast/toast-service';
 import { FormsService } from '../../core/forms/service';
@@ -61,7 +63,9 @@ type FieldTypeOption = {
 @Component({
   selector: 'app-forms',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, LucideAngularModule, SignaturePadComponent],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, DragDropModule, OpscendIconComponent, SignaturePadComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../tools-workspace.css',
   templateUrl: './forms.html',
 })
 export class FormsPage implements OnInit {

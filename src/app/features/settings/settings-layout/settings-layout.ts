@@ -1,7 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+
+import { Component, Input, OnDestroy, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
-import { ArrowLeftIcon, LucideAngularModule } from 'lucide-angular';
+import { ArrowLeftIcon, OpscendIconComponent } from '../../../core/ui/opscend-icon/index';
 import { filter, Subscription } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -13,7 +14,8 @@ import {
 @Component({
   selector: 'app-settings-layout',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [RouterLink, OpscendIconComponent, MatButtonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings-layout.html',
 })
 export class SettingsLayoutComponent implements OnDestroy {

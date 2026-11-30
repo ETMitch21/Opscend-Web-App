@@ -1,0 +1,50 @@
+
+/* Opscend V2 — global dropdown interaction states */
+.cdk-overlay-container {
+  .mat-mdc-menu-panel,
+  .mat-mdc-select-panel {
+    --mat-menu-item-hover-state-layer-color: #303137;
+    --mat-menu-item-focus-state-layer-color: #303137;
+    --mat-option-hover-state-layer-color: #303137;
+    --mat-option-focus-state-layer-color: #303137;
+  }
+
+  .mat-mdc-menu-item:not([disabled]):hover,
+  .mat-mdc-menu-item.cdk-keyboard-focused,
+  .mat-mdc-menu-item.mat-mdc-menu-item-highlighted,
+  .mat-mdc-option:not(.mdc-list-item--disabled):hover,
+  .mat-mdc-option.mat-mdc-option-active {
+    background-color: #303137 !important;
+    color: #ececef !important;
+  }
+
+  .mat-mdc-menu-item:not([disabled]),
+  .mat-mdc-option:not(.mdc-list-item--disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Opscend V2 — global dropdown interaction states */
+.cdk-overlay-container {
+  .mat-mdc-menu-panel,
+  .mat-mdc-select-panel {
+    --mat-menu-item-hover-state-layer-color: #303137;
+    --mat-menu-item-focus-state-layer-color: #303137;
+    --mat-option-hover-state-layer-color: #303137;
+    --mat-option-focus-state-layer-color: #303137;
+  }
+
+  .mat-mdc-menu-item:not([disabled]):hover,
+  .mat-mdc-menu-item.cdk-keyboard-focused,
+  .mat-mdc-menu-item.mat-mdc-menu-item-highlighted,
+  .mat-mdc-option:not(.mdc-list-item--disabled):hover,
+  .mat-mdc-option.mat-mdc-option-active {
+    background-color: #303137 !important;
+    color: #ececef !important;
+  }
+
+  .mat-mdc-menu-item:not([disabled]),
+  .mat-mdc-option:not(.mdc-list-item--disabled) {
+    cursor: pointer;
+  }
+}

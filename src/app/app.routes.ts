@@ -9,7 +9,6 @@ import { ResetComponent } from './features/auth/reset-component/reset-component'
 import { Repairs } from './features/repairs/repairs';
 import { RepairsOverview } from './features/repairs/repairs-overview/repairs-overview';
 import { CustomerComponent } from './features/customers/customers';
-import { NewCustomer } from './features/customers/new-customer/new-customer';
 import { EditCustomer } from './features/customers/edit-customer/edit-customer';
 import { NewRepair } from './features/repairs/new-repair/new-repair';
 import { RepairDetail } from './features/repairs/repair-detail/repair-detail';
@@ -32,6 +31,7 @@ import { Services } from './features/services/services.component';
 import { CommunicationsInbox } from './features/communications/communications-inbox';
 
 export const routes: Routes = [
+    { path: 'sign/:token', loadComponent: () => import('./features/public/document-signing/document-signing').then(m => m.DocumentSigning) },
     {
         path: 'business-enroll/:token',
         loadComponent: () =>
@@ -81,6 +81,7 @@ export const routes: Routes = [
         data: { permission: 'apps:read' }
     },
     { path: "dashboard", component: DashboardComponent, canActivate: [PermissionGuard], data: { permission: "repairs:read" } },
+    { path: 'design-lab', canActivate: [AuthGuard], loadComponent: () => import('./features/design-lab/design-lab').then(m => m.DesignLab) },
     {
         path: "crm",
         children: [
@@ -150,6 +151,11 @@ export const routes: Routes = [
         data: { permission: 'knowledge:read' }
     },
     {
+        path: "documents",
+        loadComponent: () => import('./features/documents/documents').then(m => m.DocumentsPage),
+        canActivate: [AuthGuard],
+    },
+    {
         path: "analytics",
         loadComponent: () =>
             import('./features/analytics/analytics').then((m) => m.Analytics),
@@ -195,6 +201,12 @@ export const routes: Routes = [
             {
                 path: 'shop',
                 children: [
+                    {
+                        path: 'documents',
+                        loadComponent: () => import('./features/documents/documents').then(m => m.DocumentsPage),
+                        canActivate: [PermissionGuard],
+                        data: { permission: 'shops:read', documentSettingsMode: true },
+                    },
                     {
                         path: 'general',
                         loadComponent: () =>
@@ -483,6 +495,12 @@ export const routes: Routes = [
                 component: QuoteRequestsOverview
             },
             {
+                path: 'create',
+                component: NewRepair,
+                canActivate: [PermissionGuard],
+                data: { permission: 'quotes:write', creationMode: 'quote' }
+            },
+            {
                 path: ':id',
                 component: QuoteRequestDetail
             }
@@ -525,18 +543,13 @@ export const routes: Routes = [
                 component: CustomerComponent
             },
             {
-                path: 'create',
-                component: NewCustomer,
-                canActivate: [PermissionGuard],
-                data: { permission: 'customers:write' }
-            },
-            {
                 path: ':id/edit',
                 redirectTo: ':id',
                 pathMatch: 'full'
             },
             {
-                path: ':id',
+                matcher: (segments) => segments.length === 1 && segments[0].path !== 'create'
+                    ? { consumed: segments, posParams: { id: segments[0] } } : null,
                 component: EditCustomer
             },
             {

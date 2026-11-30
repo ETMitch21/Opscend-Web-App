@@ -1,84 +1,12 @@
-<div class="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8">
-  <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-    <div>
-      <div class="flex items-center gap-2 text-sm font-semibold text-slate-500"><lucide-icon [name]="icons.CreditCard" class="h-4 w-4"></lucide-icon> Payments</div>
-      <h1 class="mt-1 text-2xl font-semibold tracking-tight text-slate-950">Payment Links</h1>
-      <p class="mt-1 text-sm text-slate-500">Create and share one-time checkout links through your connected Stripe account.</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <button type="button" class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50" [disabled]="loading()" (click)="load()"><lucide-icon [name]="loading() ? icons.Loader2 : icons.RefreshCw" class="h-4 w-4" [class.animate-spin]="loading()"></lucide-icon> Refresh</button>
-      <button type="button" class="cursor-pointer rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white" (click)="showCreate = true">New Payment Link</button>
-    </div>
-  </div>
-  @if(error()) { <div class="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{error()}}</div> }
-  <section class="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-    <article class="pl-stat"><div class="flex items-center justify-between"><div><p class="pl-stat-label">Total links</p><p class="pl-stat-value">{{visibleCount()}}</p></div><div class="pl-stat-icon bg-slate-100 text-slate-600"><lucide-icon [name]="icons.Link2" class="h-5 w-5"></lucide-icon></div></div><p class="mt-3 text-xs text-slate-500">Active and used payment links.</p></article>
-    <article class="pl-stat"><div class="flex items-center justify-between"><div><p class="pl-stat-label">Active</p><p class="pl-stat-value">{{activeCount()}}</p></div><div class="pl-stat-icon bg-blue-50 text-blue-700"><lucide-icon [name]="icons.CreditCard" class="h-5 w-5"></lucide-icon></div></div><p class="mt-3 text-xs text-slate-500">Ready to share with customers.</p></article>
-    <article class="pl-stat"><div class="flex items-center justify-between"><div><p class="pl-stat-label">Used</p><p class="pl-stat-value">{{usedCount()}}</p></div><div class="pl-stat-icon bg-emerald-50 text-emerald-700"><lucide-icon [name]="icons.CircleCheck" class="h-5 w-5"></lucide-icon></div></div><p class="mt-3 text-xs text-slate-500">Links with a completed checkout.</p></article>
-    <article class="pl-stat"><div class="flex items-center justify-between"><div><p class="pl-stat-label">Active link value</p><p class="pl-stat-value">{{money(activeValueCents())}}</p></div><div class="pl-stat-icon bg-amber-50 text-amber-700"><lucide-icon [name]="icons.Ban" class="h-5 w-5"></lucide-icon></div></div><p class="mt-3 text-xs text-slate-500">Total checkout amount for active links.</p></article>
-  </section>
-  @if(showCreate) {
-    <div class="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-labelledby="pl-drawer-title" (keydown.escape)="showCreate=false">
-      <button type="button" class="absolute inset-0 w-full cursor-pointer bg-slate-950/40" aria-label="Close drawer" (click)="showCreate=false"></button>
-      <aside class="absolute right-0 top-0 flex h-full w-full max-w-[520px] flex-col bg-white shadow-2xl">
-        <header class="flex shrink-0 items-center justify-between border-b border-slate-200 px-6 py-5">
-          <div>
-            <h2 id="pl-drawer-title" class="text-lg font-semibold text-slate-950">Create payment link</h2>
-            <p class="mt-1 text-sm text-slate-500">Add the items you want to collect payment for.</p>
-          </div>
-          <button type="button" class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Close drawer" (click)="showCreate=false"><lucide-icon [name]="icons.X" class="h-5 w-5"></lucide-icon></button>
-        </header>
-        <div class="min-h-0 flex-1 overflow-y-auto px-6 py-6">
-          @if(error()) { <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{{error()}}</div> }
-          <div class="mb-4 flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-900">Items</h3>
-            <span class="text-xs text-slate-400">USD</span>
-          </div>
-          <div class="divide-y divide-slate-100 border-y border-slate-200">
-            @for(item of items; track $index; let index=$index) {
-              <div class="py-4 first:pt-4 last:pb-4">
-                <div class="mb-3 flex items-center justify-between">
-                  <span class="text-xs font-semibold text-slate-500">Item {{index + 1}}</span>
-                  @if(items.length > 1) { <button type="button" class="inline-flex cursor-pointer items-center gap-1 text-xs text-slate-400 hover:text-rose-600" (click)="removeItem(index)"><lucide-icon [name]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon> Remove</button> }
-                </div>
-                <label class="pl-field">Description<input class="pl-input" placeholder="What are you selling?" [(ngModel)]="item.name" maxlength="180" /></label>
-                <div class="mt-4 grid grid-cols-[minmax(0,1fr)_112px] gap-3">
-                  <label class="pl-field">Unit price<input class="pl-input" type="number" min="0.5" step="0.01" placeholder="0.00" [(ngModel)]="item.price" /></label>
-                  <label class="pl-field">Qty<input class="pl-input" type="number" min="1" step="1" [(ngModel)]="item.quantity" /></label>
-                </div>
-              </div>
-            }
-          </div>
-          <button type="button" class="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-orange-600 hover:text-orange-700" (click)="addItem()"><lucide-icon [name]="icons.Plus" class="h-4 w-4"></lucide-icon>Add item</button>
-        </div>
-        <footer class="shrink-0 border-t border-slate-200 bg-white px-6 py-5">
-          <div class="mb-2 flex items-center justify-between"><span class="text-sm text-slate-500">Total</span><span class="text-2xl font-semibold text-slate-950">{{total | currency:'USD'}}</span></div>
-          <p class="mb-5 text-xs leading-relaxed text-slate-500">Stripe shows eligible payment methods, including financing where available.</p>
-          <div class="flex items-center gap-3">
-            <button type="button" class="h-11 cursor-pointer rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 hover:bg-slate-50" (click)="showCreate=false">Cancel</button>
-            <button type="button" class="h-11 flex-1 cursor-pointer rounded-xl bg-orange-500 px-4 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-50" [disabled]="saving()" (click)="create()">{{saving() ? 'Creating…' : 'Create & copy link'}}</button>
-          </div>
-        </footer>
-      </aside>
-    </div>
-  }
-  <section class="mt-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-    <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:px-5 lg:flex-row lg:items-center lg:justify-between">
-      <div class="pl-search w-full lg:max-w-md"><span class="pl-search-icon"><lucide-icon [name]="icons.Search" [size]="17"></lucide-icon></span><input type="search" aria-label="Search payment links or items" placeholder="Search payment links or items" [ngModel]="search()" (ngModelChange)="search.set($event)" /></div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" class="pl-filter" [class.pl-filter-selected]="filter()==='all'" (click)="filter.set('all')">All</button>
-        <button type="button" class="pl-filter" [class.pl-filter-selected]="filter()==='active'" (click)="filter.set('active')">Active</button>
-        <button type="button" class="pl-filter" [class.pl-filter-selected]="filter()==='used'" (click)="filter.set('used')">Used</button>
-        <app-table-page-size storageKey="payment-links" [totalItems]="filteredLinks().length"></app-table-page-size>
-      </div>
-    </div>
-    @if(loading()) { <div class="flex items-center justify-center gap-2 py-16 text-sm text-slate-500"><lucide-icon [name]="icons.Loader2" class="h-5 w-5 animate-spin"></lucide-icon> Loading payment links…</div> }
-    @else if (!filteredLinks().length) { <div class="px-5 py-16 text-center"><div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-600"><lucide-icon [name]="icons.Link2" class="h-6 w-6"></lucide-icon></div><h2 class="mt-4 font-semibold text-slate-950">No payment links found</h2><p class="mt-1 text-sm text-slate-500">{{visibleCount() ? 'Try another search or status.' : 'Create your first payment link to get started.'}}</p></div> }
-    @else {
-      <div class="overflow-x-auto"><table class="w-full min-w-[780px] border-collapse text-left"><thead class="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400"><tr><th class="px-5 py-3">Items</th><th class="px-4 py-3">Created</th><th class="px-4 py-3 text-right">Amount</th><th class="px-4 py-3">Status</th><th class="px-5 py-3 text-right">Actions</th></tr></thead><tbody class="divide-y divide-slate-100">
-        @for(link of tablePagination.slice('payment-links', filteredLinks()); track link.id) {<tr class="transition hover:bg-slate-50/70"><td class="px-5 py-4"><p class="max-w-[360px] truncate text-sm font-semibold text-slate-950" [title]="linkItemSummary(link)">{{linkItemSummary(link)}}</p><p class="mt-1 max-w-[300px] truncate text-xs text-slate-400">{{link.id}}</p></td><td class="px-4 py-4 text-sm text-slate-600">{{link.created * 1000 | date:'mediumDate'}}</td><td class="px-4 py-4 text-right text-sm font-semibold text-slate-950">{{money(linkTotalCents(link))}}</td><td class="px-4 py-4"><span class="inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset" [ngClass]="linkStatus(link)==='used' ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : linkStatus(link)==='active' ? 'bg-blue-50 text-blue-700 ring-blue-200' : 'bg-slate-100 text-slate-600 ring-slate-200'">{{linkStatus(link)==='used' ? 'Used' : linkStatus(link)==='active' ? 'Active' : 'Inactive'}}</span></td><td class="px-5 py-4"><div class="flex items-center justify-end gap-2"><button type="button" class="pl-action" (click)="copy(link.url)"><lucide-icon [name]="icons.Copy" class="h-4 w-4"></lucide-icon>Copy</button><a class="pl-action" [href]="link.url" target="_blank" rel="noopener noreferrer"><lucide-icon [name]="icons.ExternalLink" class="h-4 w-4"></lucide-icon>Open</a>@if(link.active){<button type="button" class="pl-action text-rose-600 hover:text-rose-700" (click)="deactivate(link)">Deactivate</button>}</div></td></tr>}
-      </tbody></table></div>
-      <app-table-pagination storageKey="payment-links" [totalItems]="filteredLinks().length" singularLabel="link" pluralLabel="links"></app-table-pagination>
-    }
-  </section>
-</div>
+<section id="bui" class="finance-workspace"><header class="finance-heading"><h1>Payment links</h1><button matButton type="button" class="finance-button secondary" [disabled]="loading()" (click)="load()"><lucide-icon [name]="icons.RefreshCw" [size]="16"></lucide-icon>Refresh</button><button matButton type="button" class="finance-button primary" (click)="showCreate = true"><lucide-icon [name]="icons.Plus" [size]="16"></lucide-icon>New payment link</button></header>
+@if(error()){<div class="finance-alert error" role="alert">{{error()}}</div>}
+<section class="finance-stats"><article class="finance-stat "><lucide-icon [name]="icons.Link2" [size]="20"></lucide-icon><div><small>Total links</small><strong>{{visibleCount()}}</strong></div></article><article class="finance-stat "><lucide-icon [name]="icons.CreditCard" [size]="20"></lucide-icon><div><small>Active</small><strong>{{activeCount()}}</strong></div></article><article class="finance-stat "><lucide-icon [name]="icons.CircleCheck" [size]="20"></lucide-icon><div><small>Used</small><strong>{{usedCount()}}</strong></div></article><article class="finance-stat "><lucide-icon [name]="icons.Link2" [size]="20"></lucide-icon><div><small>Active link value</small><strong>{{money(activeValueCents())}}</strong></div></article></section>
+<nav class="finance-tabs" aria-label="Filter records"><button type="button" [class.selected]="filter()==='all'" [attr.aria-pressed]="filter()==='all'" (click)="filter.set('all')">All</button><button type="button" [class.selected]="filter()==='active'" [attr.aria-pressed]="filter()==='active'" (click)="filter.set('active')">Active</button><button type="button" [class.selected]="filter()==='used'" [attr.aria-pressed]="filter()==='used'" (click)="filter.set('used')">Used</button></nav><div class="finance-toolbar"><app-ops-search placeholder="Search payment links..." [value]="search()" (valueChange)="search.set($event)"></app-ops-search></div><section class="finance-table"><div class="finance-scroll" tabindex="0" aria-label="Payment links"><table mat-table [dataSource]="pageLinks()" [trackBy]="trackLink">
+<ng-container matColumnDef="items"><th mat-header-cell *matHeaderCellDef class="">Items</th><td mat-cell *matCellDef="let row" class=""><span class="finance-name" [title]="linkItemSummary(row)">{{linkItemSummary(row)}}</span></td></ng-container>
+<ng-container matColumnDef="created"><th mat-header-cell *matHeaderCellDef class="">Created</th><td mat-cell *matCellDef="let row" class="">{{row.created * 1000 | date:'mediumDate'}}</td></ng-container>
+<ng-container matColumnDef="amount"><th mat-header-cell *matHeaderCellDef class="finance-number">Amount</th><td mat-cell *matCellDef="let row" class="finance-number">{{money(linkTotalCents(row))}}</td></ng-container>
+<ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef class="">Status</th><td mat-cell *matCellDef="let row" class=""><span class="finance-status" [class.good]="linkStatus(row)==='used'" [class.attention]="linkStatus(row)==='active'">{{linkStatus(row)==='used' ? 'Used' : 'Active'}}</span></td></ng-container>
+<ng-container matColumnDef="actions"><th mat-header-cell *matHeaderCellDef class="finance-actions"></th><td mat-cell *matCellDef="let row" class="finance-actions"><button matIconButton type="button" class="finance-more" [matMenuTriggerFor]="rowActions" [matMenuTriggerData]="{row: row}" aria-label="Record actions"><lucide-icon [name]="icons.MoreHorizontalIcon" [size]="18"></lucide-icon></button></td></ng-container>
+<tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr><tr mat-row *matRowDef="let row; columns: columns"></tr></table>
+<mat-menu #rowActions="matMenu" xPosition="before"><ng-template matMenuContent let-row="row"><button mat-menu-item (click)="copy(row.url)"><span class="finance-menu-label"><lucide-icon [name]="icons.Copy" [size]="16"></lucide-icon>Copy link</span></button><a mat-menu-item [href]="row.url" target="_blank" rel="noopener noreferrer"><span class="finance-menu-label"><lucide-icon [name]="icons.ExternalLink" [size]="16"></lucide-icon>Open checkout</span></a>@if(row.active){<button mat-menu-item (click)="deactivate(row)"><span class="finance-menu-label finance-danger"><lucide-icon [name]="icons.Ban" [size]="16"></lucide-icon>Deactivate</span></button>}</ng-template></mat-menu>@if(loading()){<div class="finance-state" role="status">Loading payment links…</div>} @else if(!filteredLinks().length){<div class="finance-state"><lucide-icon [name]="icons.Link2" [size]="24"></lucide-icon><strong>No payment links found</strong></div>}</div><app-table-pagination [compactDark]="true" storageKey="payment-links" [totalItems]="filteredLinks().length" singularLabel="link" pluralLabel="links"></app-table-pagination></section>
+@if(showCreate){<div class="pl-overlay" role="dialog" aria-modal="true" aria-labelledby="pl-drawer-title" (keydown.escape)="showCreate=false"><button type="button" class="pl-backdrop" aria-label="Close drawer" (click)="showCreate=false" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></button><aside class="pl-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave"><header class="pl-header"><h2 id="pl-drawer-title">New payment link</h2><button matIconButton type="button" class="finance-more" aria-label="Close drawer" (click)="showCreate=false"><lucide-icon [name]="icons.X" [size]="18"></lucide-icon></button></header><div class="pl-body">@if(error()){<div class="finance-alert error" role="alert">{{error()}}</div>}<div class="pl-section-heading"><strong>Items</strong><span class="finance-muted">USD</span></div>@for(item of items; track $index; let index=$index){<div class="pl-item"><div class="pl-section-heading"><span class="finance-muted">Item {{index+1}}</span>@if(items.length>1){<button matIconButton type="button" class="finance-more" aria-label="Remove item" (click)="removeItem(index)"><lucide-icon [name]="icons.Trash2" [size]="16"></lucide-icon></button>}</div><label class="pl-field">Description<input class="pl-input" placeholder="Item or service" [(ngModel)]="item.name" maxlength="180" /></label><div class="pl-field-row"><label class="pl-field">Unit price<input class="pl-input" type="number" min="0.5" step="0.01" placeholder="0.00" [(ngModel)]="item.price" /></label><label class="pl-field">Qty<input class="pl-input" type="number" min="1" step="1" [(ngModel)]="item.quantity" /></label></div></div>}<button matButton type="button" class="finance-button secondary" (click)="addItem()"><lucide-icon [name]="icons.Plus" [size]="16"></lucide-icon>Add item</button></div><footer class="pl-footer"><div class="pl-section-heading"><span class="finance-muted">Total</span><strong class="pl-total">{{total | currency:'USD'}}</strong></div><div class="pl-footer-actions"><button matButton type="button" class="finance-button secondary" (click)="showCreate=false">Cancel</button><button matButton type="button" class="finance-button primary" [disabled]="saving()" (click)="create()">{{saving() ? 'Creating…' : 'Create & copy link'}}</button></div></footer></aside></div>}</section>

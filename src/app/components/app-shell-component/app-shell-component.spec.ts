@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AppShellComponent } from './app-shell-component';
@@ -8,6 +9,7 @@ describe('AppShellComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [AppShellComponent]
     })
     .compileComponents();

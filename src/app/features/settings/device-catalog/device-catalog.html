@@ -58,7 +58,7 @@
   } @else {
   <div class="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4">
     <p class="text-sm font-semibold text-emerald-900">Catalog is up to date · Revision {{ syncStatus()?.lastSyncedRevision }}</p>
-    <p class="mt-1 text-sm text-emerald-700">Last updated {{ formatSyncDate(syncStatus()?.lastSyncedAt) }}</p>
+    <p class="mt-1 text-sm text-emerald-700">Last updated {{ formatSyncDate($safeNavigationMigration(syncStatus()?.lastSyncedAt)) }}</p>
   </div>
   }
 
@@ -451,9 +451,9 @@
 </div>
 
 @if (editorType()) {
-<div class="fixed inset-0 z-50 flex justify-end bg-black/30" (click)="closeEditor()">
+<div class="fixed inset-0 z-50 flex justify-end bg-black/30" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave" (click)="closeEditor()">
   <aside
-    class="h-full w-full max-w-lg overflow-y-auto bg-app-surface shadow-2xl"
+    class="h-full w-full max-w-lg overflow-y-auto bg-app-surface shadow-2xl" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave"
     (click)="$event.stopPropagation()"
   >
     <div class="sticky top-0 z-10 flex items-center justify-between border-b border-app-border bg-app-surface px-5 py-4">

@@ -1,6 +1,6 @@
 // reset-component.ts
-import { Component, OnInit, inject } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { Component, OnInit, inject, ChangeDetectionStrategy } from "@angular/core";
+
 import {
   AbstractControl,
   FormBuilder,
@@ -23,7 +23,8 @@ function passwordsMatch(group: AbstractControl): ValidationErrors | null {
   selector: "app-reset",
   standalone: true,
   templateUrl: "./reset-component.html",
-  imports: [CommonModule, ReactiveFormsModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ReactiveFormsModule, RouterModule],
 })
 export class ResetComponent implements OnInit {
   private fb = inject(FormBuilder);

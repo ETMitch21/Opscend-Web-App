@@ -1,5 +1,6 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { MatSelectModule } from '@angular/material/select';
+
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import {
@@ -13,8 +14,8 @@ import {
   ShieldCheck,
   UsersRound,
   X,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -31,8 +32,9 @@ import { ToastService } from '../../core/toast/toast-service';
 @Component({
   selector: 'app-business-accounts',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [MatSelectModule, FormsModule, RouterLink, OpscendIconComponent],
   templateUrl: './business-accounts.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './business-accounts.scss',
 })
 export class BusinessAccounts implements OnInit {

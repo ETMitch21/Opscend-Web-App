@@ -1,8 +1,11 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import { CommonModule, DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { LucideAngularModule, ChevronLeftIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from 'lucide-angular';
+import { OpscendIconComponent, ChevronLeftIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from '../../../core/ui/opscend-icon/index';
 
 import { PurchaseOrderStore } from '../../../core/purchase-orders/purchase-orders.store';
 import {
@@ -13,16 +16,18 @@ import {
 import { ProductsStore } from '../../../core/products/products-store';
 import { Product } from '../../../core/products/products-model';
 import { SupplierStore } from '../../../core/suppliers/suppliers.store';
+import { DocumentsService } from '../../../core/documents/documents.service';
 
 import { TablePagination } from '../../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../../shared/table-pagination/table-pagination-state.service';
 
 @Component({
   selector: 'app-purchase-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DatePipe, LucideAngularModule, TablePagination, TablePageSize],
+  imports: [MatMenuModule, MatSelectModule, MatButtonModule, CommonModule, FormsModule, RouterLink, DatePipe, OpscendIconComponent, TablePagination],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './purchase-order-detail.html',
+  styleUrl: './purchase-order-detail.scss',
 })
 export class PurchaseOrderDetail implements OnInit, OnDestroy {
   readonly tablePagination = inject(TablePaginationStateService);
@@ -30,6 +35,19 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
   private readonly purchaseOrderStore = inject(PurchaseOrderStore);
   private readonly productsStore = inject(ProductsStore);
   private readonly supplierStore = inject(SupplierStore);
+  private readonly documents = inject(DocumentsService);
+  readonly recentlyReceivedLabels = signal<Array<{ productId: string; copies: number }>>([]);
+  readonly labelMessage = signal('');
+  readonly receivingLabelBusy = signal(false);
+  async printReceivedLabels(): Promise<void> {
+    const items = this.recentlyReceivedLabels();
+    if (!items.length || this.receivingLabelBusy()) return;
+    this.receivingLabelBusy.set(true);
+    this.labelMessage.set('');
+    try { await this.documents.previewProductLabelBatch(items); }
+    catch { this.labelMessage.set('Could not generate labels. The inventory receipt is still saved.'); }
+    finally { this.receivingLabelBusy.set(false); }
+  }
 
   readonly leftChevronIcon = ChevronLeftIcon;
   readonly moreHorizontalIcon = MoreHorizontalIcon;
@@ -49,6 +67,20 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
 
   readonly products = this.productsStore.products;
   readonly productsLoading = this.productsStore.productsLoading;
+
+  readonly metaOpen = signal(false);
+  openMeta(): void {
+    const po = this.order();
+    if (!po || !this.canEditDraft()) return;
+    this.syncEditableFields(po);
+    this.metaOpen.set(true);
+  }
+  closeMeta(): void {
+    if (this.saving()) return;
+    const po = this.order();
+    if (po) this.syncEditableFields(po);
+    this.metaOpen.set(false);
+  }
 
   readonly addItemOpen = signal(false);
   readonly receiveOpen = signal(false);
@@ -302,7 +334,10 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
       notes: this.notesDraft().trim() || null,
     });
 
-    if (updated) this.syncEditableFields(updated);
+    if (updated) {
+      this.syncEditableFields(updated);
+      this.metaOpen.set(false);
+    }
   }
 
   openAddItem(): void {
@@ -467,6 +502,14 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
 
     if (!updated) return;
 
+    const byId = new Map<string, number>();
+    for (const received of items) {
+      const original = order.items?.find(item => item.id === received.itemId);
+      if (original?.productId) byId.set(original.productId, (byId.get(original.productId) ?? 0) + received.quantityReceived);
+    }
+    const labels = [...byId].map(([productId, copies]) => ({ productId, copies }));
+    this.recentlyReceivedLabels.set(labels.length <= 40 && labels.reduce((sum, item) => sum + item.copies, 0) <= 100 ? labels : []);
+    this.labelMessage.set(this.recentlyReceivedLabels().length ? 'Stock received. Labels are ready to preview.' : 'Stock received. This receipt exceeds the 40-product / 100-label limit; print smaller batches from Inventory.');
     this.closeReceive();
   }
 

@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ManageDevicesModalComponent } from './manage-devices-modal-component';
@@ -8,6 +9,7 @@ describe('ManageDevicesModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [ManageDevicesModalComponent]
     })
     .compileComponents();

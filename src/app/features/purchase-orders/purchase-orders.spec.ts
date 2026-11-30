@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PurchaseOrders } from './purchase-orders';
@@ -8,6 +9,7 @@ describe('PurchaseOders', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [PurchaseOrders]
     })
     .compileComponents();

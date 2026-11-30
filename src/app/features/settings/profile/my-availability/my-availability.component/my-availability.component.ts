@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { AvailabilityStore } from '../../../../../core/availability/availability-store';
 import { AuthService } from '../../../../../core/auth/auth.service';
 import type {
@@ -6,7 +6,7 @@ import type {
   AvailabilityRule,
   DayOfWeek,
 } from '../../../../../core/availability/availability-model';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ToastService } from '../../../../../core/toast/toast-service';
 import { SettingsLayoutComponent } from '../../../settings-layout/settings-layout';
@@ -25,10 +25,10 @@ type EditableDay = {
   standalone: true,
   imports: [
     SettingsLayoutComponent,
-    CommonModule,
     FormsModule,
     ReactiveFormsModule
-  ],
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './my-availability.component.html',
 })
 export class MyAvailabilityComponent implements OnInit {

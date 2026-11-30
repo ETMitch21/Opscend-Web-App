@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -8,14 +8,14 @@ import {
   Database,
   Download,
   Loader2,
-  LucideAngularModule,
+  OpscendIconComponent,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   Smartphone,
   X,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 
 import {
   DeviceCatalogBrandInput,
@@ -37,7 +37,8 @@ type EditorType = 'category' | 'brand' | 'model';
 @Component({
   selector: 'app-device-catalog-settings',
   standalone: true,
-  imports: [SettingsLayoutComponent, CommonModule, FormsModule, LucideAngularModule],
+  imports: [SettingsLayoutComponent, CommonModule, FormsModule, OpscendIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './device-catalog.html',
 })
 export class DeviceCatalogSettings implements OnInit {

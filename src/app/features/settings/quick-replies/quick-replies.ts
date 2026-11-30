@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   ArrowDownIcon,
@@ -13,8 +13,8 @@ import {
   Trash2Icon,
   XIcon,
   Zap,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { CommunicationService } from '../../../core/communications/service';
@@ -29,7 +29,8 @@ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 @Component({
   selector: 'app-quick-replies-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SettingsLayoutComponent, LucideAngularModule],
+  imports: [ReactiveFormsModule, SettingsLayoutComponent, OpscendIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './quick-replies.html',
 })
 export class QuickRepliesSettingsComponent implements OnInit {

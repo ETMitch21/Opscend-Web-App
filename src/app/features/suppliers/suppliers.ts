@@ -1,8 +1,13 @@
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../core/ui/ops-search';
 import { CommonModule, DatePipe, TitleCasePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
-  LucideAngularModule,
+  OpscendIconComponent,
   MoreHorizontalIcon,
   PlusIcon,
   RefreshCcwIcon,
@@ -11,7 +16,7 @@ import {
   PencilIcon,
   ArchiveIcon,
   RotateCcwIcon,
-} from 'lucide-angular';
+} from '../../core/ui/opscend-icon/index';
 
 import { SupplierStore } from '../../core/suppliers/suppliers.store';
 import {
@@ -23,7 +28,6 @@ import {
 } from '../../core/suppliers/suppliers.model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type SupplierView = 'active' | 'inactive' | 'archived' | 'all';
@@ -31,10 +35,12 @@ type SupplierView = 'active' | 'inactive' | 'archived' | 'all';
 @Component({
   selector: 'app-suppliers',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, LucideAngularModule, TablePagination, TablePageSize],
+  imports: [MatTableModule, MatMenuModule, MatSelectModule, MatButtonModule, OpsSearch, CommonModule, FormsModule, DatePipe, OpscendIconComponent, TablePagination],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './suppliers.html',
 })
 export class Suppliers implements OnInit {
+  readonly catalogColumns = ['supplier', 'provider', 'status', 'contact', 'updated', 'actions'];
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly supplierStore = inject(SupplierStore);
 

@@ -1,6 +1,7 @@
-import { CommonModule } from '@angular/common';
+import { MatSelectModule } from '@angular/material/select';
+
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -19,8 +20,8 @@ import {
   TrendingUp,
   UsersRound,
   X,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -31,8 +32,9 @@ import { ToastService } from '../../../core/toast/toast-service';
 @Component({
   selector: 'app-crm-overview',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, LucideAngularModule],
+  imports: [MatSelectModule, FormsModule, DragDropModule, OpscendIconComponent],
   templateUrl: './crm-overview.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './crm-overview.scss',
 })
 export class CrmOverviewComponent implements OnInit {
@@ -63,7 +65,7 @@ export class CrmOverviewComponent implements OnInit {
   readonly dragOverStage = signal<CrmOpportunityStage | null>(null);
   readonly overview = signal<CrmOverview | null>(null);
   readonly owners = signal<CrmOwner[]>([]);
-  readonly tab = signal<'pipeline' | 'companies' | 'reports' | 'admin'>('pipeline');
+  readonly tab = signal<'pipeline' | 'companies' | 'reports' | 'admin' | 'followups'>('pipeline');
   readonly pipelineStages = signal<CrmPipelineStage[]>([]);
   readonly insights = signal<CrmInsights | null>(null);
   readonly period = signal(new Date().toISOString().slice(0, 7));

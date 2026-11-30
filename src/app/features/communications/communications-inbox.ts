@@ -1,3 +1,7 @@
+import { OpsSearch } from '../../core/ui/ops-search/index';
+import { MatSelectModule } from '@angular/material/select';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { openNewCustomer } from '../customers/new-customer/open-new-customer';
 import { CommonModule, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +17,7 @@ import {
   ExternalLink,
   Inbox,
   Loader2,
-  LucideAngularModule,
+  OpscendIconComponent,
   Mail,
   MessageSquare,
   Phone,
@@ -38,7 +42,7 @@ import {
   Flag,
   Tags,
   Sparkles,
-} from 'lucide-angular';
+} from '../../core/ui/opscend-icon/index';
 
 import { CommunicationService } from '../../core/communications/service';
 import { AuthService } from '../../core/auth/auth.service';
@@ -60,8 +64,9 @@ type ComposerChannel = 'email' | 'sms' | 'web_chat' | 'repair_message' | 'note';
 @Component({
   selector: 'app-communications-inbox',
   standalone: true,
-  imports: [CommonModule, DatePipe, FormsModule, LucideAngularModule, RouterLink, PhonePipe],
+  imports: [OpsSearch, MatSelectModule, MatDialogModule, CommonModule, DatePipe, FormsModule, OpscendIconComponent, RouterLink, PhonePipe],
   templateUrl: './communications-inbox.html',
+  styleUrl: './communications-inbox.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CommunicationsInbox implements OnInit, OnDestroy {
@@ -70,6 +75,14 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
 
   private readonly communicationApi = inject(CommunicationService);
   private readonly auth = inject(AuthService);
+  private readonly customerDialog = inject(MatDialog);
+
+  createCustomerFromConversation(customer: { name?: string | null; email?: string | null; phone?: string | null }): void {
+    if (!this.auth.hasPermission('customers:write') || !this.auth.hasPermission('customers:read')) return;
+    openNewCustomer(this.customerDialog, customer).afterClosed().subscribe(created => {
+      if (created) void this.refresh();
+    });
+  }
   readonly usersStore = inject(UsersStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -111,6 +124,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
     Sparkles,
   };
 
+  readonly detailsOpen = signal(false);
   readonly conversations = signal<CommunicationConversation[]>([]);
   readonly selectedConversation = signal<CommunicationConversation | null>(null);
   readonly loading = signal(false);
@@ -1709,14 +1723,14 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
       item.direction === 'internal' ||
       item.tone === 'note'
     ) {
-      return 'bg-amber-50 text-amber-950 ring-amber-100';
+      return 'inbox-note-bubble';
     }
 
     if (item.direction === 'outbound') {
-      return 'bg-gray-900 text-white ring-gray-900';
+      return 'inbox-outbound-bubble';
     }
 
-    return 'bg-app-surface text-app-text ring-app-border';
+    return 'inbox-inbound-bubble';
   }
 
   timelineEventDetail(item: CommunicationTimelineItem): string | null {

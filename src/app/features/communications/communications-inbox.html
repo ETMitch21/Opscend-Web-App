@@ -1,10 +1,10 @@
-<div class="-m-4 flex h-[calc(100vh-4rem)] overflow-hidden bg-app-surface">
-  <aside class="flex w-full flex-col border-r border-app-border bg-app-surface lg:w-[19rem] lg:shrink-0">
-    <div class="border-b border-app-border px-3.5 py-3">
+<div class="inbox-workspace">
+  <aside class="inbox-list">
+    <div class="inbox-list-header">
       <div class="flex items-center justify-between gap-3">
         <div class="min-w-0 flex items-baseline gap-2">
-          <h1 class="text-lg font-semibold tracking-tight text-app-text">Inbox</h1>
-          <span class="text-[11px] font-semibold text-app-text-muted">{{ visibleConversationCount() }}</span>
+          <h1 class="text-lg font-semibold tracking-tight text-[var(--inbox-text)]">Inbox</h1>
+          <span class="text-[11px] font-semibold text-[var(--inbox-muted)]">{{ visibleConversationCount() }}</span>
           @if (totalUnreadCount() > 0) {
             <span class="rounded-full bg-brand px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">{{ totalUnreadCount() }}</span>
           }
@@ -12,7 +12,7 @@
 
         <button
           type="button"
-          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
           [disabled]="loading()"
           (click)="refresh()"
           aria-label="Refresh conversations"
@@ -21,156 +21,30 @@
         </button>
       </div>
 
-      <div class="mt-3">
-        <div class="relative min-w-0 flex-1">
-          <span class="pointer-events-none absolute inset-y-0 left-0 z-10 flex w-9 items-center justify-center text-app-text-muted" aria-hidden="true">
-            <lucide-icon [name]="icons.Search" [size]="15" class="block"></lucide-icon>
-          </span>
-          <input
-            type="text"
-            class="h-9 w-full rounded-lg border border-app-border bg-app-surface pl-9 pr-9 text-xs outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15"
-            placeholder="Search inbox"
-            [ngModel]="searchTerm()"
-            (ngModelChange)="setSearchTerm($event)"
-            (keydown.enter)="applySearch()"
-          />
-          @if (searchTerm().trim()) {
-            <button
-              type="button"
-              class="absolute inset-y-0 right-0 flex w-9 cursor-pointer items-center justify-center text-app-text-muted transition hover:text-app-text"
-              (click)="clearSearch()"
-              aria-label="Clear search"
-            >
-              <lucide-icon [name]="icons.X" class="h-3.5 w-3.5"></lucide-icon>
-            </button>
-          }
-        </div>
+      <div class="inbox-search-row">
+        <app-ops-search [value]="searchTerm()" placeholder="Search conversations" (valueChange)="setSearchTerm($event)" (keydown.enter)="applySearch()"></app-ops-search>
+        @if (searchTerm().trim()) {
+          <button type="button" class="inbox-icon-button" aria-label="Clear search" (click)="clearSearch()"><lucide-icon [name]="icons.X" [size]="16"></lucide-icon></button>
+        }
       </div>
-
-      <!-- Primary conversation status: icon-only tabs -->
-      <div class="mt-3 grid grid-cols-3 border-b border-app-border/70">
-        <button
-          type="button"
-          class="group relative flex h-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-          [ngClass]="conversationStatusFilter() === 'open'
-            ? 'text-brand after:absolute after:inset-x-5 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-brand'
-            : ''"
-          (click)="setConversationStatusFilter('open')"
-          aria-label="Open conversations"
-        >
-          <lucide-icon [name]="icons.MessageSquare" class="h-[18px] w-[18px]"></lucide-icon>
-          <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Open</span>
-        </button>
-
-        <button
-          type="button"
-          class="group relative flex h-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-          [ngClass]="conversationStatusFilter() === 'archived'
-            ? 'text-brand after:absolute after:inset-x-5 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-brand'
-            : ''"
-          (click)="setConversationStatusFilter('archived')"
-          aria-label="Archived conversations"
-        >
-          <lucide-icon [name]="icons.Archive" class="h-[18px] w-[18px]"></lucide-icon>
-          <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Archived</span>
-        </button>
-
-        <button
-          type="button"
-          class="group relative flex h-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-          [ngClass]="conversationStatusFilter() === 'all'
-            ? 'text-brand after:absolute after:inset-x-5 after:bottom-[-1px] after:h-0.5 after:rounded-full after:bg-brand'
-            : ''"
-          (click)="setConversationStatusFilter('all')"
-          aria-label="All conversations"
-        >
-          <lucide-icon [name]="icons.Inbox" class="h-[18px] w-[18px]"></lucide-icon>
-          <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">All conversations</span>
-        </button>
-      </div>
-
-      <!-- Secondary ownership + activity filters -->
-      <div class="mt-2 flex items-center justify-between border-b border-app-border/50 pb-2">
-        <div class="flex items-center gap-1">
-          <button
-            type="button"
-            class="group relative flex h-8 w-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-            [ngClass]="assignmentFilter() === 'all'
-              ? 'text-brand after:absolute after:inset-x-1 after:bottom-[-9px] after:h-0.5 after:rounded-full after:bg-brand'
-              : ''"
-            (click)="setAssignmentFilter('all')"
-            aria-label="All owners"
-          >
-            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <circle cx="8.5" cy="7" r="3.5"></circle>
-              <path d="M17 11a4 4 0 0 1 4 4v4"></path>
-              <path d="M16 3.3a3.5 3.5 0 0 1 0 6.4"></path>
-            </svg>
-            <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">All owners</span>
-          </button>
-
-          <button
-            type="button"
-            class="group relative flex h-8 w-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-            [ngClass]="assignmentFilter() === 'mine'
-              ? 'text-brand after:absolute after:inset-x-1 after:bottom-[-9px] after:h-0.5 after:rounded-full after:bg-brand'
-              : ''"
-            (click)="setAssignmentFilter('mine')"
-            aria-label="Assigned to me"
-          >
-            <lucide-icon [name]="icons.UserRound" class="h-[18px] w-[18px]"></lucide-icon>
-            <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Mine</span>
-          </button>
-
-          <button
-            type="button"
-            class="group relative flex h-8 w-9 cursor-pointer items-center justify-center text-app-text-muted transition-colors hover:text-app-text"
-            [ngClass]="assignmentFilter() === 'unassigned'
-              ? 'text-brand after:absolute after:inset-x-1 after:bottom-[-9px] after:h-0.5 after:rounded-full after:bg-brand'
-              : ''"
-            (click)="setAssignmentFilter('unassigned')"
-            aria-label="Unassigned conversations"
-          >
-            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="9" cy="7" r="4"></circle>
-              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-              <path d="m17 8 5 5"></path>
-              <path d="m22 8-5 5"></path>
-            </svg>
-            <span class="pointer-events-none absolute top-full z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">Unassigned</span>
-          </button>
-        </div>
-
-        <div class="mx-1 h-6 w-px bg-app-border/70"></div>
-
-        <div
-          class="group relative flex h-8 min-w-[52px] items-center justify-center gap-1 rounded-lg text-app-text-muted transition-colors hover:bg-app-surface-muted hover:text-app-text"
-          [ngClass]="snoozedFilter() !== 'exclude' ? 'text-brand' : ''"
-          aria-label="Activity filter"
-        >
-          <lucide-icon [name]="icons.Clock3" class="h-[17px] w-[17px]"></lucide-icon>
-          <lucide-icon [name]="icons.ChevronDown" class="h-3 w-3"></lucide-icon>
-          <select
-            class="absolute inset-0 cursor-pointer opacity-0"
-            [ngModel]="snoozedFilter()"
-            (ngModelChange)="setSnoozedFilter($event)"
-            aria-label="Activity filter"
-          >
-            <option value="exclude">Active conversations</option>
-            <option value="include">All activity</option>
-            <option value="only">Snoozed</option>
-          </select>
-          <span class="pointer-events-none absolute top-full right-0 z-30 mt-2 whitespace-nowrap rounded-lg bg-gray-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-            {{ snoozedFilter() === 'exclude' ? 'Active conversations' : snoozedFilter() === 'include' ? 'All activity' : 'Snoozed' }}
-          </span>
-        </div>
+      <nav class="inbox-tabs" aria-label="Conversation status">
+        <button type="button" [class.active]="conversationStatusFilter() === 'open'" (click)="setConversationStatusFilter('open')">Open</button>
+        <button type="button" [class.active]="conversationStatusFilter() === 'archived'" (click)="setConversationStatusFilter('archived')">Archived</button>
+        <button type="button" [class.active]="conversationStatusFilter() === 'all'" (click)="setConversationStatusFilter('all')">All</button>
+      </nav>
+      <div class="inbox-filter-row">
+        <mat-select panelClass="ops-select-panel" [ngModel]="assignmentFilter()" (ngModelChange)="setAssignmentFilter($event)" aria-label="Assigned to">
+          <mat-option value="all">All owners</mat-option><mat-option value="mine">Assigned to me</mat-option><mat-option value="unassigned">Unassigned</mat-option>
+        </mat-select>
+        <mat-select panelClass="ops-select-panel" [ngModel]="snoozedFilter()" (ngModelChange)="setSnoozedFilter($event)" aria-label="Activity filter">
+          <mat-option value="exclude">Active</mat-option><mat-option value="include">All activity</mat-option><mat-option value="only">Snoozed</mat-option>
+        </mat-select>
       </div>
 
       @if (selectedConversationCount() > 0) {
-        <div class="mt-3 rounded-2xl border border-brand/20 bg-brand/[0.04] p-3">
+        <div class="mt-3 rounded-lg border border-brand/20 bg-brand/[0.04] p-3">
           <div class="flex items-center justify-between gap-3">
-            <p class="text-xs font-bold text-app-text">
+            <p class="text-xs font-bold text-[var(--inbox-text)]">
               {{ selectedConversationCount() }} selected
             </p>
             <div class="flex items-center gap-2">
@@ -194,7 +68,7 @@
             @if (selectedUnreadCount() > 0) {
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border bg-app-surface px-2.5 py-1.5 text-xs font-semibold text-app-text-muted transition hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                 [disabled]="bulkActionRunning()"
                 (click)="bulkMarkRead()"
               >
@@ -206,7 +80,7 @@
             @if (selectedOpenCount() > 0) {
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border bg-app-surface px-2.5 py-1.5 text-xs font-semibold text-app-text-muted transition hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                 [disabled]="bulkActionRunning()"
                 (click)="bulkArchive()"
               >
@@ -218,7 +92,7 @@
             @if (selectedArchivedCount() > 0) {
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border bg-app-surface px-2.5 py-1.5 text-xs font-semibold text-app-text-muted transition hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-2.5 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                 [disabled]="bulkActionRunning()"
                 (click)="bulkReopen()"
               >
@@ -229,7 +103,7 @@
 
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-rose-200 bg-app-surface px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-rose-200 bg-[var(--inbox-surface)] px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
               [disabled]="bulkActionRunning()"
               (click)="bulkDelete()"
             >
@@ -243,31 +117,31 @@
 
     <div class="min-h-0 flex-1 overflow-y-auto">
       @if (loading()) {
-        <div class="flex items-center gap-2.5 p-4 text-xs text-app-text-muted">
+        <div class="flex items-center gap-2.5 p-4 text-xs text-[var(--inbox-muted)]">
           <lucide-icon [name]="icons.Loader2" class="h-4 w-4 animate-spin"></lucide-icon>
           Loading conversations...
         </div>
       } @else if (error() && conversations().length === 0) {
         <div class="p-4 text-xs font-medium text-rose-600">{{ error() }}</div>
       } @else if (conversations().length === 0) {
-        <div class="px-5 py-10 text-center">
-          <div class="mx-auto flex h-10 w-10 items-center justify-center rounded-xl bg-app-surface-muted text-app-text-muted">
+        <div class="inbox-empty inbox-empty-list">
+          <div class="inbox-empty-icon">
             <lucide-icon [name]="icons.Inbox" class="h-3.5 w-3.5"></lucide-icon>
           </div>
-          <p class="mt-3 text-xs font-semibold text-app-text">{{ conversationStatusFilter() === 'archived' ? 'No archived conversations' : conversationStatusFilter() === 'all' ? 'No conversations found' : 'No conversations yet' }}</p>
-          <p class="mt-1 text-xs leading-4 text-app-text-muted">{{ conversationStatusFilter() === 'archived' ? 'Archived conversations will show here.' : conversationStatusFilter() === 'all' ? 'Try changing the search or clearing filters.' : 'Quote and customer messages will show here.' }}</p>
+          <p class="mt-3 text-xs font-semibold text-[var(--inbox-text)]">{{ conversationStatusFilter() === 'archived' ? 'No archived conversations' : conversationStatusFilter() === 'all' ? 'No conversations found' : 'No conversations yet' }}</p>
+          <p class="mt-1 text-xs leading-4 text-[var(--inbox-muted)]">{{ conversationStatusFilter() === 'archived' ? 'Archived conversations will show here.' : conversationStatusFilter() === 'all' ? 'Try changing the search or clearing filters.' : 'Quote and customer messages will show here.' }}</p>
         </div>
       } @else {
-        <div class="space-y-0.5 p-1.5">
+        <div class="inbox-conversation-list">
           @for (conversation of conversations(); track conversation.id) {
             <div
-              class="group relative rounded-xl px-2 py-2 transition-colors hover:bg-app-surface-muted/70"
+              class="inbox-conversation group relative"
               [ngClass]="selectedConversation()?.id === conversation.id
-                ? 'bg-brand/[0.07] ring-1 ring-brand/10'
+                ? 'inbox-conversation-selected'
                 : isConversationBulkSelected(conversation.id)
-                  ? 'bg-brand/[0.05]'
+                  ? 'inbox-conversation-checked'
                   : conversation.unreadForShopCount > 0
-                    ? 'bg-brand/[0.025]'
+                    ? 'inbox-conversation-unread'
                     : ''"
             >
               <div
@@ -276,7 +150,7 @@
               >
                 <input
                   type="checkbox"
-                  class="h-3.5 w-3.5 cursor-pointer rounded border-app-border bg-app-surface text-brand shadow-sm focus:ring-brand/30"
+                  class="h-3.5 w-3.5 cursor-pointer rounded border-[var(--inbox-border)] bg-[var(--inbox-surface)] text-brand shadow-sm focus:ring-brand/30"
                   [checked]="isConversationBulkSelected(conversation.id)"
                   [disabled]="bulkActionRunning()"
                   [attr.aria-label]="'Select ' + conversationTitle(conversation)"
@@ -291,13 +165,13 @@
               >
                 <div class="relative shrink-0">
                   <div
-                    class="flex h-9 w-9 items-center justify-center rounded-full text-[13px] font-bold"
-                    [ngClass]="conversation.unreadForShopCount > 0 ? 'bg-brand/12 text-brand' : 'bg-app-surface-muted text-app-text-muted'"
+                    class="flex h-9 w-9 items-center justify-center rounded-md text-[13px] font-semibold"
+                    [ngClass]="conversation.unreadForShopCount > 0 ? 'bg-brand/12 text-brand' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)]'"
                   >
                     {{ conversationTitle(conversation).slice(0, 1).toUpperCase() }}
                   </div>
                   @if (conversation.lastMessageChannel) {
-                    <span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-app-surface text-app-text-muted ring-2 ring-app-surface">
+                    <span class="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--inbox-surface)] text-[var(--inbox-muted)] ring-2 ring-[var(--inbox-surface)]">
                       <lucide-icon
                         [name]="conversation.lastMessageChannel === 'email' ? icons.Mail : conversation.lastMessageChannel === 'sms' ? icons.Phone : icons.MessageSquare"
                         class="h-2.5 w-2.5"
@@ -309,7 +183,7 @@
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <p
-                      class="min-w-0 flex-1 truncate text-[12.5px] text-app-text"
+                      class="min-w-0 flex-1 truncate text-[12.5px] text-[var(--inbox-text)]"
                       [class.font-bold]="conversation.unreadForShopCount > 0"
                       [class.font-semibold]="conversation.unreadForShopCount === 0"
                     >
@@ -325,7 +199,7 @@
                     @if (conversation.snoozedUntil) {
                       <lucide-icon [name]="icons.Clock3" class="h-3 w-3 shrink-0 text-sky-600" title="Snoozed"></lucide-icon>
                     }
-                    <span class="shrink-0 text-[10px] font-medium text-app-text-muted">
+                    <span class="shrink-0 text-[10px] font-medium text-[var(--inbox-muted)]">
                       {{ formatConversationDate(conversation.lastMessageAt || conversation.updatedAt) }}
                     </span>
                   </div>
@@ -334,12 +208,12 @@
                     @if (conversation.lastMessagePreview) {
                       <p
                         class="min-w-0 flex-1 truncate text-[11.5px] leading-4"
-                        [ngClass]="conversation.unreadForShopCount > 0 ? 'font-medium text-app-text' : 'text-app-text-muted'"
+                        [ngClass]="conversation.unreadForShopCount > 0 ? 'font-medium text-[var(--inbox-text)]' : 'text-[var(--inbox-muted)]'"
                       >
                         {{ conversation.lastMessageDirection === 'outbound' ? 'You: ' : '' }}{{ conversation.lastMessagePreview }}
                       </p>
                     } @else {
-                      <p class="min-w-0 flex-1 truncate text-[11.5px] leading-4 text-app-text-muted">
+                      <p class="min-w-0 flex-1 truncate text-[11.5px] leading-4 text-[var(--inbox-muted)]">
                         {{ conversationSubtitle(conversation) }}
                       </p>
                     }
@@ -359,29 +233,29 @@
     </div>
   </aside>
 
-  <section class="hidden min-h-0 min-w-0 flex-1 overflow-hidden bg-[#f8f9fb] lg:grid lg:grid-cols-[minmax(0,1fr)_330px]">
+  <section class="inbox-thread" [class.inbox-details-open]="detailsOpen()">
     @if (threadLoading()) {
-      <div class="col-span-2 flex h-full items-center justify-center text-sm text-app-text-muted">
+      <div class="col-span-2 flex h-full items-center justify-center text-sm text-[var(--inbox-muted)]">
         <lucide-icon [name]="icons.Loader2" class="mr-2 h-4 w-4 animate-spin"></lucide-icon>
         Loading thread...
       </div>
     } @else if (selectedConversation(); as conversation) {
       <div class="flex h-full min-h-0 min-w-0 flex-col overflow-hidden">
-        <header class="border-b border-app-border bg-app-surface/95 px-5 py-3.5 backdrop-blur">
-          <div class="flex items-start justify-between gap-4">
+        <header class="inbox-header border-b border-[var(--inbox-border)]">
+          <div class="flex items-center justify-between gap-4">
             <div class="min-w-0">
               <div class="flex items-center gap-3">
                 <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-900 text-sm font-semibold text-white">
                   {{ conversationTitle(conversation).slice(0, 1) }}
                 </div>
                 <div class="min-w-0">
-                  <h2 class="truncate text-lg font-semibold tracking-tight text-app-text">{{ conversationTitle(conversation) }}</h2>
-                  <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-app-text-muted">
+                  <h2 class="truncate text-lg font-semibold tracking-tight text-[var(--inbox-text)]">{{ conversationTitle(conversation) }}</h2>
+                  <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--inbox-muted)]">
                     @if (conversation.customerPhone) {
                       <span>{{ conversation.customerPhone | phone }}</span>
                     }
                     @if (conversation.customerPhone && conversation.customerEmail) {
-                      <span class="text-app-border">·</span>
+                      <span class="text-[var(--inbox-border)]">·</span>
                     }
                     @if (conversation.customerEmail) {
                       <span>{{ conversation.customerEmail }}</span>
@@ -395,11 +269,14 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
+              <button type="button" class="inbox-icon-button" (click)="detailsOpen.set(!detailsOpen())" [attr.aria-expanded]="detailsOpen()" title="Conversation details" aria-label="Conversation details">
+                <lucide-icon [name]="icons.UserRound" [size]="18"></lucide-icon>
+              </button>
               @if (conversation.status === 'archived') {
-                <span class="hidden rounded-full bg-app-surface-muted px-2.5 py-1 text-[11px] font-semibold text-app-text-muted xl:inline-flex">Archived</span>
+                <span class="hidden rounded-full bg-[var(--inbox-muted-surface)] px-2.5 py-1 text-[11px] font-semibold text-[var(--inbox-muted)] xl:inline-flex">Archived</span>
                 <button
                   type="button"
-                  class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-app-border bg-app-surface px-3 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                  class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-3 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                   [disabled]="conversationActionRunning()"
                   (click)="reopenSelectedConversation()"
                 >
@@ -413,7 +290,7 @@
               } @else {
                 <button
                   type="button"
-                  class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-app-border bg-app-surface text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                  class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                   [disabled]="conversationActionRunning()"
                   (click)="archiveSelectedConversation()"
                   title="Archive conversation"
@@ -428,7 +305,7 @@
               }
               <button
                 type="button"
-                class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-app-border bg-app-surface text-app-text-muted transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
+                class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] text-[var(--inbox-muted)] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
                 [disabled]="conversationActionRunning()"
                 (click)="deleteSelectedConversation()"
                 title="Delete conversation"
@@ -438,11 +315,11 @@
               </button>
             </div>
           </div>
-          <div class="mt-2 flex flex-wrap items-center gap-1.5 pl-[3.25rem] text-[11px] font-semibold text-app-text-muted">
+          <div class="mt-2 flex flex-wrap items-center gap-1.5 pl-[3.25rem] text-[11px] font-semibold text-[var(--inbox-muted)]">
             @if (conversation.lastMessageChannel) {
-              <span class="rounded-full bg-app-surface-muted px-2 py-0.5">{{ channelLabel(conversation.lastMessageChannel) }}</span>
+              <span class="rounded-full bg-[var(--inbox-muted-surface)] px-2 py-0.5">{{ channelLabel(conversation.lastMessageChannel) }}</span>
             }
-            <span class="rounded-full bg-app-surface-muted px-2 py-0.5">{{ conversation.assignedUser?.name || 'Unassigned' }}</span>
+            <span class="rounded-full bg-[var(--inbox-muted-surface)] px-2 py-0.5">{{ conversation.assignedUser?.name || 'Unassigned' }}</span>
             @if (conversation.priority === 'high' || conversation.priority === 'urgent') {
               <span class="rounded-full px-2 py-0.5" [ngClass]="conversation.priority === 'urgent' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'">{{ conversation.priority }}</span>
             }
@@ -461,32 +338,32 @@
         @if (conversation.aiSummary || conversation.webChatContext?.state === 'human_requested') {
           <div class="border-b border-indigo-100 bg-indigo-50/70 px-6 py-3">
             <div class="flex items-start gap-3">
-              <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700"><lucide-icon [name]="icons.Sparkles" class="h-4 w-4"></lucide-icon></div>
+              <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-indigo-100 text-indigo-700"><lucide-icon [name]="icons.Sparkles" class="h-4 w-4"></lucide-icon></div>
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2"><p class="text-xs font-bold uppercase tracking-[0.12em] text-indigo-700">AI handoff brief</p>@if (conversation.intent) {<span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-indigo-700 ring-1 ring-indigo-100">{{ conversation.intent }}</span>}</div>
-                <p class="mt-1 text-sm leading-5 text-app-text">{{ conversation.aiSummary || 'The customer asked for a teammate. Generate a brief before replying.' }}</p>
+                <p class="mt-1 text-sm leading-5 text-[var(--inbox-text)]">{{ conversation.aiSummary || 'The customer asked for a teammate. Generate a brief before replying.' }}</p>
                 <div class="mt-2 flex flex-wrap gap-2">
-                  <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="refreshAiSummary()"><lucide-icon [name]="icons.Sparkles" class="h-3.5 w-3.5"></lucide-icon>{{ aiAssistLoading() ? 'Thinking…' : 'Refresh brief' }}</button>
+                  <button type="button" class="inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-200 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="refreshAiSummary()"><lucide-icon [name]="icons.Sparkles" class="h-3.5 w-3.5"></lucide-icon>{{ aiAssistLoading() ? 'Thinking…' : 'Refresh brief' }}</button>
                   <span class="self-center text-[11px] font-semibold text-indigo-600/80">Staff tools are always available in AI Assist →</span>
                 </div>
                 @if (knowledgeSuggestions().length) {
                   <div class="mt-3 grid gap-2 sm:grid-cols-2">
                     @for (article of knowledgeSuggestions(); track article.id) {
-                      <a routerLink="/knowledge-base" class="cursor-pointer rounded-xl border border-indigo-100 bg-white p-2.5 transition hover:border-indigo-300 hover:bg-indigo-50">
-                        <div class="flex items-center gap-2"><span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase text-indigo-600">{{ article.visibility }}</span><span class="truncate text-xs font-bold text-app-text">{{ article.title }}</span></div>
-                        @if (article.summary) { <p class="mt-1 line-clamp-2 text-[11px] leading-4 text-app-text-muted">{{ article.summary }}</p> }
+                      <a routerLink="/knowledge-base" class="cursor-pointer rounded-md border border-indigo-100 bg-white p-2.5 transition hover:border-indigo-300 hover:bg-indigo-50">
+                        <div class="flex items-center gap-2"><span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[9px] font-bold uppercase text-indigo-600">{{ article.visibility }}</span><span class="truncate text-xs font-bold text-[var(--inbox-text)]">{{ article.title }}</span></div>
+                        @if (article.summary) { <p class="mt-1 line-clamp-2 text-[11px] leading-4 text-[var(--inbox-muted)]">{{ article.summary }}</p> }
                       </a>
                     }
                   </div>
                 }
                 @if (quoteIdentityMissing().length) {
-                  <div class="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Collect {{ quoteIdentityMissing().join(', ') }} before a teammate-created quote can be sent.</div>
+                  <div class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Collect {{ quoteIdentityMissing().join(', ') }} before a teammate-created quote can be sent.</div>
                 }
                 @if (quoteOptions().length) {
                   <div class="mt-3 space-y-2">
                     @for (option of quoteOptions(); track option.templateId + option.serviceMode) {
-                      <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-white p-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-50" [disabled]="quoteCreating()" (click)="createQuoteFromConversation(option)">
-                        <span class="min-w-0"><span class="block truncate text-xs font-bold text-app-text">{{ option.deviceLabel }} · {{ option.repairLabel }}</span><span class="mt-0.5 block text-[11px] text-app-text-muted">{{ option.variantName }} · {{ option.serviceMode === 'on_site' ? 'On-site' : 'In-shop' }}@if (option.partInStock === true) { · In stock }</span></span>
+                      <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-indigo-100 bg-white p-3 text-left transition hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-50" [disabled]="quoteCreating()" (click)="createQuoteFromConversation(option)">
+                        <span class="min-w-0"><span class="block truncate text-xs font-bold text-[var(--inbox-text)]">{{ option.deviceLabel }} · {{ option.repairLabel }}</span><span class="mt-0.5 block text-[11px] text-[var(--inbox-muted)]">{{ option.variantName }} · {{ option.serviceMode === 'on_site' ? 'On-site' : 'In-shop' }}@if (option.partInStock === true) { · In stock }</span></span>
                         <span class="shrink-0 text-sm font-extrabold text-indigo-700">{{ money(option.totalCents) }}</span>
                       </button>
                     }
@@ -509,29 +386,29 @@
           </div>
         }
 
-        <div #messageScrollContainer class="min-h-0 flex-1 overflow-y-auto px-5 py-5 pb-6 xl:px-7">
+        <div #messageScrollContainer class="inbox-messages min-h-0 flex-1 overflow-y-auto">
           @if (selectedTimeline().length === 0) {
             <div class="flex h-full items-center justify-center text-center">
               <div>
-                <div class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-app-surface text-app-text-muted ring-1 ring-app-border">
+                <div class="inbox-empty-icon">
                   <lucide-icon [name]="icons.MessageSquare" class="h-5 w-5"></lucide-icon>
                 </div>
-                <p class="mt-3 text-sm font-semibold text-app-text">No messages yet</p>
-                <p class="mt-1 max-w-sm text-sm text-app-text-muted">{{ conversation.status === 'archived' ? 'This archived conversation has no message history.' : 'Send a message or add an internal note to start the conversation.' }}</p>
+                <p class="mt-3 text-sm font-semibold text-[var(--inbox-text)]">No messages yet</p>
+                <p class="mt-1 max-w-sm text-sm text-[var(--inbox-muted)]">{{ conversation.status === 'archived' ? 'This archived conversation has no message history.' : 'Send a message or add an internal note to start the conversation.' }}</p>
               </div>
             </div>
           } @else {
-            <div class="space-y-4">
+            <div class="inbox-message-stack">
               @for (item of selectedTimeline(); track item.id) {
                 @if (timelineIsBubble(item)) {
-                  <div class="flex items-end gap-2" [class.justify-end]="timelineIsOutbound(item)" [class.justify-start]="!timelineIsOutbound(item)">
+                  <div [class.inbox-outgoing]="timelineIsOutbound(item)" class="inbox-message-row">
                     @if (item.channel === 'web_chat' && !timelineIsOutbound(item)) {
-                      <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-app-surface-muted text-[10px] font-extrabold text-app-text-muted ring-1 ring-app-border">
+                      <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--inbox-muted-surface)] text-[10px] font-extrabold text-[var(--inbox-muted)] ring-1 ring-[var(--inbox-border)]">
                         {{ teammateInitials(item) }}
                       </div>
                     }
                     <div
-                      class="max-w-[76%] rounded-2xl px-4 py-3 ring-1"
+                      class="inbox-bubble"
                       [ngClass]="timelineBubbleClass(item)"
                     >
                       <div class="mb-1 flex items-center gap-2 text-[11px] font-bold uppercase tracking-wide opacity-75">
@@ -548,17 +425,17 @@
                         <p class="mb-2 text-sm font-semibold">{{ item.subject }}</p>
                       }
                       @if (item.body) {
-                        <p class="whitespace-pre-line text-sm leading-6">{{ item.body }}</p>
+                        <p class="inbox-message-body whitespace-pre-line text-sm">{{ item.body }}</p>
                       }
                       @if (item.attachments?.length) {
                         <div class="mt-2 grid gap-2" [class.grid-cols-2]="(item.attachments?.length || 0) > 1">
                           @for (attachment of item.attachments; track attachment.id) {
                             @if (isImageAttachment(attachment.contentType)) {
-                              <a [href]="attachment.url" target="_blank" rel="noopener" class="block overflow-hidden rounded-2xl bg-black/5 ring-1 ring-black/10">
+                              <a [href]="attachment.url" target="_blank" rel="noopener" class="block overflow-hidden rounded-lg bg-black/5 ring-1 ring-black/10">
                                 <img [src]="attachment.thumbnailUrl || attachment.url" [alt]="attachment.fileName" class="max-h-56 w-full object-cover" />
                               </a>
                             } @else {
-                              <a [href]="attachment.url" target="_blank" rel="noopener" class="flex min-w-0 items-center gap-2 rounded-2xl bg-white/15 px-3 py-2 text-xs ring-1 ring-black/10">
+                              <a [href]="attachment.url" target="_blank" rel="noopener" class="flex min-w-0 items-center gap-2 rounded-lg bg-white/15 px-3 py-2 text-xs ring-1 ring-black/10">
                                 <lucide-icon [name]="icons.FileText" class="h-4 w-4 shrink-0"></lucide-icon>
                                 <span class="min-w-0 flex-1 truncate font-semibold">{{ attachment.fileName }}</span>
                                 <span class="shrink-0 opacity-70">{{ formatAttachmentSize(attachment.sizeBytes) }}</span>
@@ -568,7 +445,7 @@
                         </div>
                       }
                       @if (timelineHasDeliveryProblem(item)) {
-                        <p class="mt-2 rounded-2xl bg-white/70 px-3 py-2 text-xs font-semibold text-rose-700 ring-1 ring-rose-100">
+                        <p class="mt-2 rounded-lg bg-white/70 px-3 py-2 text-xs font-semibold text-rose-700 ring-1 ring-rose-100">
                           {{ item.status === 'delayed' ? 'Delivery is delayed. SES may still retry.' : 'This email may not have reached the customer.' }}
                         </p>
                       }
@@ -587,13 +464,13 @@
                   </div>
                 } @else {
                   <div class="flex justify-center">
-                    <div class="inline-flex max-w-[82%] items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[12px] text-app-text-muted ring-1 ring-app-border">
+                    <div class="inline-flex max-w-[82%] items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[12px] text-[var(--inbox-muted)] ring-1 ring-[var(--inbox-border)]">
                       <span class="h-1.5 w-1.5 shrink-0 rounded-full" [ngClass]="timelineEventDotClass(item)"></span>
-                      <span class="truncate font-semibold text-app-text">{{ timelineTitle(item) }}</span>
+                      <span class="truncate font-semibold text-[var(--inbox-text)]">{{ timelineTitle(item) }}</span>
                       @if (timelineEventDetail(item); as detail) {
                         <span class="hidden min-w-0 truncate sm:inline">· {{ detail }}</span>
                       }
-                      <span class="shrink-0 text-app-text-muted/80">· {{ item.occurredAt | date:'MMM d, h:mm a' }}</span>
+                      <span class="shrink-0 text-[var(--inbox-muted)]">· {{ item.occurredAt | date:'MMM d, h:mm a' }}</span>
                     </div>
                   </div>
                 }
@@ -603,15 +480,15 @@
         </div>
 
         @if (conversation.status === 'archived') {
-          <footer class="shrink-0 border-t border-app-border bg-app-surface px-5 py-3">
-            <div class="flex items-center justify-between gap-4 rounded-xl bg-app-surface-muted/70 px-4 py-3">
+          <footer class="inbox-composer shrink-0 border-t border-[var(--inbox-border)]">
+            <div class="flex items-center justify-between gap-4 rounded-md bg-[var(--inbox-muted-surface)] px-4 py-3">
               <div class="min-w-0">
-                <p class="text-sm font-semibold text-app-text">This conversation is archived</p>
-                <p class="mt-0.5 text-xs text-app-text-muted">Reopen it to send a reply or add an internal note.</p>
+                <p class="text-sm font-semibold text-[var(--inbox-text)]">This conversation is archived</p>
+                <p class="mt-0.5 text-xs text-[var(--inbox-muted)]">Reopen it to send a reply or add an internal note.</p>
               </div>
               <button
                 type="button"
-                class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl bg-gray-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
+                class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md bg-gray-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-gray-800 disabled:opacity-50"
                 [disabled]="conversationActionRunning()"
                 (click)="reopenSelectedConversation()"
               >
@@ -621,19 +498,19 @@
             </div>
           </footer>
         } @else {
-        <footer class="shrink-0 border-t border-app-border bg-app-surface px-5 py-3">
+        <footer class="inbox-composer shrink-0 border-t border-[var(--inbox-border)]">
           @if (error()) {
-            <div class="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-100">
+            <div class="mb-3 rounded-md bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-100">
               {{ error() }}
             </div>
           }
 
-          <div class="mb-3 flex flex-wrap items-center gap-2">
+          <div class="inbox-channels flex flex-wrap items-center gap-2">
             @if (conversation.webChatEnabled) {
               <button
                 type="button"
                 class="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                [ngClass]="activeChannel() === 'web_chat' ? 'bg-gray-900 text-white' : 'bg-app-surface-muted text-app-text-muted hover:text-app-text'"
+                [ngClass]="activeChannel() === 'web_chat' ? 'bg-gray-900 text-white' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)] hover:text-[var(--inbox-text)]'"
                 [disabled]="!canSendWebChat(conversation)"
                 (click)="setChannel('web_chat')"
               >
@@ -645,7 +522,7 @@
               <button
                 type="button"
                 class="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition"
-                [ngClass]="activeChannel() === 'repair_message' ? 'bg-gray-900 text-white' : 'bg-app-surface-muted text-app-text-muted hover:text-app-text'"
+                [ngClass]="activeChannel() === 'repair_message' ? 'bg-gray-900 text-white' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)] hover:text-[var(--inbox-text)]'"
                 (click)="setChannel('repair_message')"
               >
                 <lucide-icon [name]="icons.Wrench" class="h-4 w-4"></lucide-icon>
@@ -655,7 +532,7 @@
             <button
               type="button"
               class="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-              [ngClass]="activeChannel() === 'sms' ? 'bg-gray-900 text-white' : 'bg-app-surface-muted text-app-text-muted hover:text-app-text'"
+              [ngClass]="activeChannel() === 'sms' ? 'bg-gray-900 text-white' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)] hover:text-[var(--inbox-text)]'"
               [disabled]="!canSendSms(conversation)"
               [title]="!canSendSms(conversation) ? smsUnavailableText(conversation) : ''"
               (click)="setChannel('sms')"
@@ -666,7 +543,7 @@
             <button
               type="button"
               class="inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-              [ngClass]="activeChannel() === 'email' ? 'bg-gray-900 text-white' : 'bg-app-surface-muted text-app-text-muted hover:text-app-text'"
+              [ngClass]="activeChannel() === 'email' ? 'bg-gray-900 text-white' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)] hover:text-[var(--inbox-text)]'"
               [disabled]="!canSendEmail(conversation)"
               (click)="setChannel('email')"
             >
@@ -684,17 +561,17 @@
             </button>
 
             @if (activeChannel() === 'repair_message') {
-              <select
-                class="h-8 cursor-pointer rounded-full border border-app-border bg-app-surface px-3 text-xs font-semibold text-app-text-muted outline-none focus:border-brand"
+              <mat-select panelClass="ops-select-panel"
+                class="inbox-visibility-select"
                 [ngModel]="repairMessageVisibility()"
                 (ngModelChange)="repairMessageVisibility.set($any($event))"
                 title="Who should see this repair-thread message"
               >
-                <option value="customer_shop">Customer ↔ Shop</option>
-                <option value="customer_contractor">Customer ↔ Repair Partner</option>
-                <option value="contractor_shop">Repair Partner ↔ Shop</option>
-              </select>
-              <span class="text-xs font-medium text-app-text-muted">Stays attached to this repair and appears on the customer tracker when customer-visible.</span>
+                <mat-option value="customer_shop">Customer ↔ Shop</mat-option>
+                <mat-option value="customer_contractor">Customer ↔ Repair Partner</mat-option>
+                <mat-option value="contractor_shop">Repair Partner ↔ Shop</mat-option>
+              </mat-select>
+
             }
             @if (activeChannel() === 'sms' && !canSendSms(conversation)) {
               <span class="text-xs font-medium text-amber-700">{{ smsUnavailableText(conversation) }}</span>
@@ -713,49 +590,49 @@
           @if (activeChannel() === 'email') {
             <input
               type="text"
-              class="mb-2 w-full rounded-2xl border border-app-border bg-app-surface px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+              class="mb-2 w-full rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-4 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
               placeholder="Email subject"
               [ngModel]="composeSubject()"
               (ngModelChange)="composeSubject.set($event)"
             />
           }
 
-          <div class="mb-2 flex min-h-7 items-center justify-between gap-3">
+          <div class="inbox-compose-tools flex items-center justify-between gap-2">
             <div class="flex items-center gap-1">
               @if (activeChannel() !== 'note') {
                 <div class="relative">
                   <button
                     type="button"
-                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
+                    class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
                     (click)="toggleQuickReplies()"
                     title="Quick replies (/)"
                   >
                     <lucide-icon [name]="icons.Zap" class="h-3.5 w-3.5"></lucide-icon>
                     Quick replies
-                    <span class="rounded bg-app-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-app-text-muted">/</span>
+                    <span class="rounded bg-[var(--inbox-muted-surface)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--inbox-muted)]">/</span>
                   </button>
 
                   @if (quickRepliesOpen()) {
-                    <div class="absolute bottom-full left-0 z-30 mb-2 w-[min(30rem,calc(100vw-3rem))] overflow-hidden rounded-2xl border border-app-border bg-app-surface p-2 shadow-xl">
+                    <div class="inbox-quick-replies">
                       <div class="flex items-center justify-between gap-3 px-2 pb-1.5 pt-1">
-                        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-app-text-muted">Quick replies</div>
+                        <div class="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--inbox-muted)]">Quick replies</div>
                         <a routerLink="/settings/shop/quick-replies" class="text-xs font-semibold text-brand hover:underline" (click)="quickRepliesOpen.set(false)">Manage</a>
                       </div>
                       <div class="max-h-72 overflow-y-auto">
                         @for (reply of availableQuickReplies(); track reply.id) {
                           <button
                             type="button"
-                            class="block w-full cursor-pointer rounded-xl px-3 py-2.5 text-left transition hover:bg-app-surface-muted"
+                            class="block w-full cursor-pointer rounded-md px-3 py-2.5 text-left transition hover:bg-[var(--inbox-muted-surface)]"
                             (click)="useQuickReply(reply)"
                           >
-                            <div class="text-xs font-bold text-app-text">{{ reply.title }}</div>
-                            <div class="mt-0.5 line-clamp-2 text-xs leading-5 text-app-text-muted">{{ reply.body }}</div>
+                            <div class="text-xs font-bold text-[var(--inbox-text)]">{{ reply.title }}</div>
+                            <div class="mt-0.5 line-clamp-2 text-xs leading-5 text-[var(--inbox-muted)]">{{ reply.body }}</div>
                           </button>
                         } @empty {
-                          <div class="px-3 py-4 text-sm text-app-text-muted">No quick replies are enabled for this channel.</div>
+                          <div class="px-3 py-4 text-sm text-[var(--inbox-muted)]">No quick replies are enabled for this channel.</div>
                         }
                       </div>
-                      <a routerLink="/settings/shop/quick-replies" class="mt-1 flex items-center gap-2 rounded-xl border-t border-app-border px-3 py-2.5 text-xs font-semibold text-app-text-muted hover:bg-app-surface-muted hover:text-app-text" (click)="quickRepliesOpen.set(false)">
+                      <a routerLink="/settings/shop/quick-replies" class="mt-1 flex items-center gap-2 rounded-md border-t border-[var(--inbox-border)] px-3 py-2.5 text-xs font-semibold text-[var(--inbox-muted)] hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]" (click)="quickRepliesOpen.set(false)">
                         <lucide-icon [name]="icons.PlusCircle" class="h-3.5 w-3.5"></lucide-icon>
                         Add or edit quick replies
                       </a>
@@ -768,7 +645,7 @@
                 <input #attachmentInput type="file" class="hidden" multiple (change)="onAttachmentFilesSelected($event)" />
                 <button
                   type="button"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text disabled:cursor-not-allowed disabled:opacity-50"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)] disabled:cursor-not-allowed disabled:opacity-50"
                   [disabled]="sending() || uploadingAttachments() || !canSendActiveChannel(conversation)"
                   (click)="attachmentInput.click()"
                   title="Attach photo or file"
@@ -794,10 +671,10 @@
           @if (activeChannel() === 'web_chat' && pendingAttachments().length) {
             <div class="mb-2 flex flex-wrap gap-2">
               @for (file of pendingAttachments(); track file.name + file.size; let i = $index) {
-                <div class="inline-flex max-w-64 items-center gap-2 rounded-xl bg-app-surface-muted px-3 py-2 text-xs text-app-text ring-1 ring-app-border">
-                  <lucide-icon [name]="file.type.startsWith('image/') ? icons.Image : icons.FileText" class="h-4 w-4 shrink-0 text-app-text-muted"></lucide-icon>
+                <div class="inline-flex max-w-64 items-center gap-2 rounded-md bg-[var(--inbox-muted-surface)] px-3 py-2 text-xs text-[var(--inbox-text)] ring-1 ring-[var(--inbox-border)]">
+                  <lucide-icon [name]="file.type.startsWith('image/') ? icons.Image : icons.FileText" class="h-4 w-4 shrink-0 text-[var(--inbox-muted)]"></lucide-icon>
                   <span class="min-w-0 flex-1 truncate font-semibold">{{ file.name }}</span>
-                  <button type="button" class="cursor-pointer rounded-md p-0.5 text-app-text-muted hover:bg-white hover:text-app-text" (click)="removePendingAttachment(i)" aria-label="Remove attachment">
+                  <button type="button" class="cursor-pointer rounded-md p-0.5 text-[var(--inbox-muted)] hover:bg-white hover:text-[var(--inbox-text)]" (click)="removePendingAttachment(i)" aria-label="Remove attachment">
                     <lucide-icon [name]="icons.X" class="h-3.5 w-3.5"></lucide-icon>
                   </button>
                 </div>
@@ -805,11 +682,11 @@
             </div>
           }
 
-          <div class="flex items-end gap-3">
+          <div class="inbox-compose-box">
             <textarea
-              rows="2"
-              class="min-h-16 flex-1 resize-none rounded-xl border px-4 py-3 text-sm leading-6 outline-none focus:ring-2"
-              [ngClass]="activeChannel() === 'note' ? 'border-amber-100 bg-amber-50/70 text-amber-950 placeholder:text-amber-700/50 focus:border-amber-300 focus:ring-amber-200' : 'border-app-border bg-app-surface focus:border-brand focus:ring-brand/20'"
+              rows="1"
+              class="inbox-compose-input resize-none text-sm outline-none"
+              [ngClass]="activeChannel() === 'note' ? 'border-amber-100 bg-amber-50/70 text-amber-950 placeholder:text-amber-700/50 focus:border-amber-300 focus:ring-amber-200' : 'border-[var(--inbox-border)] bg-[var(--inbox-surface)] focus:border-brand focus:ring-brand/20'"
               [placeholder]="composePlaceholder(conversation)"
               [disabled]="!canSendActiveChannel(conversation)"
               [ngModel]="composeBody()"
@@ -818,7 +695,7 @@
             ></textarea>
             <button
               type="button"
-              class="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              class="inbox-send inline-flex h-9 cursor-pointer items-center gap-2 rounded-md px-3 text-sm font-semibold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               [ngClass]="activeChannel() === 'note' ? 'bg-amber-900 hover:bg-amber-800' : 'bg-brand'"
               [disabled]="sending() || uploadingAttachments() || addingInternalNote() || (!composeBody().trim() && !(activeChannel() === 'web_chat' && pendingAttachments().length > 0)) || !canSendActiveChannel(conversation)"
               (click)="sendMessage()"
@@ -836,44 +713,48 @@
         }
       </div>
 
-      <aside class="h-full min-h-0 overflow-y-auto overscroll-contain border-l border-app-border bg-[#fbfbfc] px-4 py-4">
-        <div class="mb-3 rounded-2xl border border-indigo-100 bg-app-surface p-4">
+      <aside class="inbox-details h-full min-h-0 overflow-y-auto overscroll-contain border-l border-[var(--inbox-border)] px-3 py-3" [class.hidden]="!detailsOpen()">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-semibold text-[var(--inbox-text)]">Conversation details</h3>
+          <button type="button" class="inbox-icon-button" (click)="detailsOpen.set(false)" aria-label="Close conversation details"><lucide-icon [name]="icons.X" [size]="16"></lucide-icon></button>
+        </div>
+        <div class="mb-3 rounded-lg border border-indigo-100 bg-[var(--inbox-surface)] p-4">
           <div class="flex items-start gap-3">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700"><lucide-icon [name]="icons.Sparkles" class="h-5 w-5"></lucide-icon></div>
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700"><lucide-icon [name]="icons.Sparkles" class="h-5 w-5"></lucide-icon></div>
             <div class="min-w-0 flex-1">
               <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-indigo-700">AI Assist</p>
-              <p class="mt-1 text-xs leading-5 text-app-text-muted">Use Opscend AI while you handle the conversation. Nothing sends until you choose to send it.</p>
+              <p class="mt-1 text-xs leading-5 text-[var(--inbox-muted)]">Use Opscend AI while you handle the conversation. Nothing sends until you choose to send it.</p>
             </div>
           </div>
           <div class="mt-3 grid grid-cols-2 gap-2">
-            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="refreshAiSummary()"><lucide-icon [name]="icons.Sparkles" class="h-3.5 w-3.5"></lucide-icon>{{ conversation.aiSummary ? 'Refresh summary' : 'Summarize' }}</button>
-            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="insertSuggestedReply()"><lucide-icon [name]="icons.MessageSquare" class="h-3.5 w-3.5"></lucide-icon>Suggest reply</button>
-            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="findKnowledgeSuggestions()"><lucide-icon [name]="icons.FileText" class="h-3.5 w-3.5"></lucide-icon>Find knowledge</button>
-            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="!conversation.webChatContext || quoteOptionsLoading() || quoteCreating()" (click)="loadQuoteOptionsFromConversation()"><lucide-icon [name]="icons.Wrench" class="h-3.5 w-3.5"></lucide-icon>{{ quoteOptionsLoading() ? 'Finding…' : 'Create quote' }}</button>
+            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="refreshAiSummary()"><lucide-icon [name]="icons.Sparkles" class="h-3.5 w-3.5"></lucide-icon>{{ conversation.aiSummary ? 'Refresh summary' : 'Summarize' }}</button>
+            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="insertSuggestedReply()"><lucide-icon [name]="icons.MessageSquare" class="h-3.5 w-3.5"></lucide-icon>Suggest reply</button>
+            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="aiAssistLoading()" (click)="findKnowledgeSuggestions()"><lucide-icon [name]="icons.FileText" class="h-3.5 w-3.5"></lucide-icon>Find knowledge</button>
+            <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50" [disabled]="!conversation.webChatContext || quoteOptionsLoading() || quoteCreating()" (click)="loadQuoteOptionsFromConversation()"><lucide-icon [name]="icons.Wrench" class="h-3.5 w-3.5"></lucide-icon>{{ quoteOptionsLoading() ? 'Finding…' : 'Create quote' }}</button>
           </div>
           @if (conversation.aiSummary) {
-            <div class="mt-3 rounded-2xl border border-indigo-100 bg-white/80 p-3"><p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Conversation summary</p><p class="mt-1 text-xs leading-5 text-app-text">{{ conversation.aiSummary }}</p></div>
+            <div class="mt-3 rounded-lg border border-indigo-100 bg-white/80 p-3"><p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Conversation summary</p><p class="mt-1 text-xs leading-5 text-[var(--inbox-text)]">{{ conversation.aiSummary }}</p></div>
           }
           @if (suggestedReply()) {
-            <div class="mt-3 rounded-2xl border border-indigo-100 bg-white/80 p-3"><p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Suggested reply</p><p class="mt-1 text-xs leading-5 text-app-text">{{ suggestedReply() }}</p></div>
+            <div class="mt-3 rounded-lg border border-indigo-100 bg-white/80 p-3"><p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Suggested reply</p><p class="mt-1 text-xs leading-5 text-[var(--inbox-text)]">{{ suggestedReply() }}</p></div>
           }
           @if (knowledgeSuggestions().length) {
             <div class="mt-3 space-y-2">
               <p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Relevant knowledge</p>
               @for (article of knowledgeSuggestions(); track article.id) {
-                <a routerLink="/knowledge-base" class="block cursor-pointer rounded-xl border border-indigo-100 bg-white p-2.5 hover:border-indigo-300 hover:bg-indigo-50"><p class="truncate text-xs font-bold text-app-text">{{ article.title }}</p>@if (article.summary) {<p class="mt-1 line-clamp-2 text-[11px] leading-4 text-app-text-muted">{{ article.summary }}</p>}</a>
+                <a routerLink="/knowledge-base" class="block cursor-pointer rounded-md border border-indigo-100 bg-white p-2.5 hover:border-indigo-300 hover:bg-indigo-50"><p class="truncate text-xs font-bold text-[var(--inbox-text)]">{{ article.title }}</p>@if (article.summary) {<p class="mt-1 line-clamp-2 text-[11px] leading-4 text-[var(--inbox-muted)]">{{ article.summary }}</p>}</a>
               }
             </div>
           }
           @if (quoteIdentityMissing().length) {
-            <div class="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Collect {{ quoteIdentityMissing().join(', ') }} before creating a quote.</div>
+            <div class="mt-3 rounded-md bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">Collect {{ quoteIdentityMissing().join(', ') }} before creating a quote.</div>
           }
           @if (quoteOptions().length) {
             <div class="mt-3 space-y-2">
               <p class="text-[10px] font-bold uppercase tracking-wide text-indigo-600">Matching pricing</p>
               @for (option of quoteOptions(); track option.templateId + option.serviceMode) {
-                <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-white p-3 text-left hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-50" [disabled]="quoteCreating()" (click)="createQuoteFromConversation(option)">
-                  <span class="min-w-0"><span class="block truncate text-xs font-bold text-app-text">{{ option.deviceLabel }} · {{ option.repairLabel }}</span><span class="mt-0.5 block text-[11px] text-app-text-muted">{{ option.variantName }} · {{ option.serviceMode === 'on_site' ? 'On-site' : 'In-shop' }}@if (option.partInStock === true) { · In stock }</span></span>
+                <button type="button" class="flex w-full cursor-pointer items-center justify-between gap-3 rounded-md border border-indigo-100 bg-white p-3 text-left hover:border-indigo-300 hover:bg-indigo-50 disabled:opacity-50" [disabled]="quoteCreating()" (click)="createQuoteFromConversation(option)">
+                  <span class="min-w-0"><span class="block truncate text-xs font-bold text-[var(--inbox-text)]">{{ option.deviceLabel }} · {{ option.repairLabel }}</span><span class="mt-0.5 block text-[11px] text-[var(--inbox-muted)]">{{ option.variantName }} · {{ option.serviceMode === 'on_site' ? 'On-site' : 'In-shop' }}@if (option.partInStock === true) { · In stock }</span></span>
                   <span class="shrink-0 text-sm font-extrabold text-indigo-700">{{ money(option.totalCents) }}</span>
                 </button>
               }
@@ -881,47 +762,47 @@
           }
         </div>
 
-        <section class="mb-3 rounded-2xl border border-app-border bg-app-surface p-4">
-          <div class="flex items-center justify-between gap-3"><div><p class="text-[11px] font-bold uppercase tracking-[0.14em] text-app-text-muted">Workflow</p><p class="mt-1 text-sm font-semibold text-app-text">{{ conversation.assignedUser?.name || 'Unassigned' }}</p></div><span class="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase" [ngClass]="conversation.priority === 'urgent' ? 'bg-rose-100 text-rose-700' : conversation.priority === 'high' ? 'bg-amber-100 text-amber-700' : 'bg-app-surface-muted text-app-text-muted'">{{ conversation.priority || 'normal' }}</span></div>
+        <section class="mb-3 rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-4">
+          <div class="flex items-center justify-between gap-3"><div><p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Workflow</p><p class="mt-1 text-sm font-semibold text-[var(--inbox-text)]">{{ conversation.assignedUser?.name || 'Unassigned' }}</p></div><span class="rounded-full px-2.5 py-1 text-[10px] font-bold uppercase" [ngClass]="conversation.priority === 'urgent' ? 'bg-rose-100 text-rose-700' : conversation.priority === 'high' ? 'bg-amber-100 text-amber-700' : 'bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)]'">{{ conversation.priority || 'normal' }}</span></div>
           <div class="mt-3 grid gap-2">
             @if (!conversation.assignedUserId) {
-              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50" [disabled]="workflowSaving()" (click)="takeConversation()"><lucide-icon [name]="icons.UserPlus" class="h-3.5 w-3.5"></lucide-icon>Take conversation</button>
+              <button type="button" class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md bg-gray-900 px-3 py-2 text-xs font-semibold text-white hover:bg-gray-800 disabled:opacity-50" [disabled]="workflowSaving()" (click)="takeConversation()"><lucide-icon [name]="icons.UserPlus" class="h-3.5 w-3.5"></lucide-icon>Take conversation</button>
             }
-            <label class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Assigned to<select class="mt-1 w-full cursor-pointer rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs font-semibold text-app-text outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="conversation.assignedUserId || ''" (ngModelChange)="assignConversation($event || null)"><option value="">Unassigned</option>@for (user of teammates(); track user.id) {<option [value]="user.id">{{ user.name }}</option>}</select></label>
+            <label class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Assigned to<mat-select panelClass="ops-select-panel" class="mt-1 w-full cursor-pointer rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-3 py-2 text-xs font-semibold text-[var(--inbox-text)] outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="conversation.assignedUserId || ''" (ngModelChange)="assignConversation($event || null)"><mat-option value="">Unassigned</mat-option>@for (user of teammates(); track user.id) {<mat-option [value]="user.id">{{ user.name }}</mat-option>}</mat-select></label>
             <div class="grid grid-cols-2 gap-2">
-              <label class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Priority<select class="mt-1 w-full cursor-pointer rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs font-semibold text-app-text outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="conversation.priority || 'normal'" (ngModelChange)="setConversationPriority($event)"><option value="low">Low</option><option value="normal">Normal</option><option value="high">High</option><option value="urgent">Urgent</option></select></label>
-              <label class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Snooze<select class="mt-1 w-full cursor-pointer rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs font-semibold text-app-text outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="''" (ngModelChange)="$event && snoozeConversation($event)"><option value="">Choose…</option><option value="hour">1 hour</option><option value="tomorrow">Tomorrow</option><option value="week">1 week</option>@if (conversation.snoozedUntil) {<option value="clear">Unsnooze</option>}</select></label>
+              <label class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Priority<mat-select panelClass="ops-select-panel" class="mt-1 w-full cursor-pointer rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-3 py-2 text-xs font-semibold text-[var(--inbox-text)] outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="conversation.priority || 'normal'" (ngModelChange)="setConversationPriority($event)"><mat-option value="low">Low</mat-option><mat-option value="normal">Normal</mat-option><mat-option value="high">High</mat-option><mat-option value="urgent">Urgent</mat-option></mat-select></label>
+              <label class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Snooze<mat-select panelClass="ops-select-panel" class="mt-1 w-full cursor-pointer rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-3 py-2 text-xs font-semibold text-[var(--inbox-text)] outline-none focus:border-brand" [disabled]="workflowSaving()" [ngModel]="''" (ngModelChange)="$event && snoozeConversation($event)"><mat-option value="">Choose…</mat-option><mat-option value="hour">1 hour</mat-option><mat-option value="tomorrow">Tomorrow</mat-option><mat-option value="week">1 week</mat-option>@if (conversation.snoozedUntil) {<mat-option value="clear">Unsnooze</mat-option>}</mat-select></label>
             </div>
           </div>
-          @if (conversation.snoozedUntil) {<div class="mt-3 flex items-center gap-2 rounded-xl bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700"><lucide-icon [name]="icons.Clock3" class="h-3.5 w-3.5"></lucide-icon>Snoozed until {{ conversation.snoozedUntil | date:'MMM d, h:mm a' }}</div>}
+          @if (conversation.snoozedUntil) {<div class="mt-3 flex items-center gap-2 rounded-md bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700"><lucide-icon [name]="icons.Clock3" class="h-3.5 w-3.5"></lucide-icon>Snoozed until {{ conversation.snoozedUntil | date:'MMM d, h:mm a' }}</div>}
         </section>
         <div class="space-y-3">
-          <section class="rounded-2xl border border-app-border bg-app-surface p-4">
+          <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-4">
             <div class="flex items-start gap-3">
-              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-app-surface-muted text-app-text-muted">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)]">
                 <lucide-icon [name]="icons.UserRound" class="h-5 w-5"></lucide-icon>
               </div>
               <div class="min-w-0 flex-1">
-                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-app-text-muted">Customer</p>
+                <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Customer</p>
                 @if (selectedCustomerProfile(); as customer) {
-                  <p class="mt-1 truncate text-sm font-semibold text-app-text">{{ customer.name || conversationTitle(conversation) }}</p>
+                  <p class="mt-1 truncate text-sm font-semibold text-[var(--inbox-text)]">{{ customer.name || conversationTitle(conversation) }}</p>
                   @if (customer.phone) {
-                    <p class="mt-1 text-sm text-app-text-muted">{{ customer.phone | phone }}</p>
+                    <p class="mt-1 text-sm text-[var(--inbox-muted)]">{{ customer.phone | phone }}</p>
                   }
                   @if (customer.email) {
-                    <p class="truncate text-sm text-app-text-muted">{{ customer.email }}</p>
+                    <p class="truncate text-sm text-[var(--inbox-muted)]">{{ customer.email }}</p>
                   }
                   <div class="mt-3 flex flex-wrap gap-2">
                     @if (customer.id) {
                       <a
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] px-3 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
                         [routerLink]="['/customers', customer.id]"
                       >
                         Open profile
                         <lucide-icon [name]="icons.ExternalLink" class="h-3.5 w-3.5"></lucide-icon>
                       </a>
                       <a
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] px-3 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
                         [routerLink]="['/repairs/create']"
                         [queryParams]="{ customerId: customer.id, conversationId: conversation.id }"
                       >
@@ -929,61 +810,60 @@
                         <lucide-icon [name]="icons.PlusCircle" class="h-3.5 w-3.5"></lucide-icon>
                       </a>
                     } @else {
-                      <a
-                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
-                        [routerLink]="['/customers/create']"
-                        [queryParams]="{ email: customer.email, phone: customer.phone, name: customer.name }"
+                      <button type="button"
+                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] px-3 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
+                        (click)="createCustomerFromConversation(customer)"
                       >
                         Create customer
                         <lucide-icon [name]="icons.PlusCircle" class="h-3.5 w-3.5"></lucide-icon>
-                      </a>
+                      </button>
                     }
                   </div>
                 } @else {
-                  <p class="mt-1 text-sm text-app-text-muted">No saved customer profile yet.</p>
+                  <p class="mt-1 text-sm text-[var(--inbox-muted)]">No saved customer profile yet.</p>
                 }
               </div>
             </div>
           </section>
 
-          <section class="rounded-2xl border border-app-border bg-app-surface p-4">
+          <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-4">
             <div class="flex items-center justify-between gap-3">
-              <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-app-text-muted">Details</p>
+              <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Details</p>
               <button type="button" class="cursor-pointer text-[11px] font-semibold text-brand hover:underline" [disabled]="aiAssistLoading()" (click)="refreshAiSummary()">Classify with AI</button>
             </div>
             @if (conversation.intent) {
               <div class="mt-3">
-                <p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Intent</p>
-                <p class="mt-1 text-xs font-semibold text-app-text">{{ conversation.intent }}</p>
+                <p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Intent</p>
+                <p class="mt-1 text-xs font-semibold text-[var(--inbox-text)]">{{ conversation.intent }}</p>
               </div>
             }
             <div class="mt-3">
-              <p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Tags</p>
+              <p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Tags</p>
               <div class="mt-2 flex flex-wrap gap-1.5">
                 @for (tag of conversation.tags || []; track tag) {
-                  <button type="button" class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-app-surface-muted px-2 py-1 text-[11px] font-semibold text-app-text-muted hover:text-rose-700" (click)="removeConversationTag(tag)">{{ tag }} <span aria-hidden="true">×</span></button>
+                  <button type="button" class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--inbox-muted-surface)] px-2 py-1 text-[11px] font-semibold text-[var(--inbox-muted)] hover:text-rose-700" (click)="removeConversationTag(tag)">{{ tag }} <span aria-hidden="true">×</span></button>
                 } @empty {
-                  <span class="text-xs text-app-text-muted">No tags yet</span>
+                  <span class="text-xs text-[var(--inbox-muted)]">No tags yet</span>
                 }
               </div>
-              <div class="mt-2 flex gap-2"><input class="min-w-0 flex-1 rounded-xl border border-app-border bg-app-surface px-3 py-2 text-xs outline-none focus:border-brand" placeholder="Add tag" [ngModel]="newTag()" (ngModelChange)="newTag.set($event)" (keydown.enter)="$event.preventDefault(); addConversationTag()"/><button type="button" class="cursor-pointer rounded-xl border border-app-border px-2.5 py-2 text-xs font-bold text-app-text-muted hover:bg-app-surface-muted" (click)="addConversationTag()">Add</button></div>
+              <div class="mt-2 flex gap-2"><input class="min-w-0 flex-1 rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] px-3 py-2 text-xs outline-none focus:border-brand" placeholder="Add tag" [ngModel]="newTag()" (ngModelChange)="newTag.set($event)" (keydown.enter)="$event.preventDefault(); addConversationTag()"/><button type="button" class="cursor-pointer rounded-md border border-[var(--inbox-border)] px-2.5 py-2 text-xs font-bold text-[var(--inbox-muted)] hover:bg-[var(--inbox-muted-surface)]" (click)="addConversationTag()">Add</button></div>
             </div>
             @if (conversation.csatRating) {
-              <div class="mt-4 border-t border-app-border pt-3"><p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Customer satisfaction</p><p class="mt-2 text-sm font-bold text-app-text">{{ conversation.csatRating }}/5 <span class="text-amber-500">★</span></p>@if (conversation.csatComment) {<p class="mt-1 text-xs leading-5 text-app-text-muted">“{{ conversation.csatComment }}”</p>}</div>
+              <div class="mt-4 border-t border-[var(--inbox-border)] pt-3"><p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Customer satisfaction</p><p class="mt-2 text-sm font-bold text-[var(--inbox-text)]">{{ conversation.csatRating }}/5 <span class="text-amber-500">★</span></p>@if (conversation.csatComment) {<p class="mt-1 text-xs leading-5 text-[var(--inbox-muted)]">“{{ conversation.csatComment }}”</p>}</div>
             }
           </section>
 
           @if (conversation.webChatContext; as web) {
-            <section class="rounded-2xl border border-app-border bg-app-surface p-4">
+            <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-4">
               <div class="flex items-start gap-3">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 ring-1 ring-sky-100">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-sky-700 ring-1 ring-sky-100">
                   <lucide-icon [name]="icons.Globe2" class="h-5 w-5"></lucide-icon>
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-start justify-between gap-2">
                     <div>
-                      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-app-text-muted">Website visitor</p>
-                      <p class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-app-text">{{ webChatPageLabel(web.pageTitle, web.pageUrl) }}</p>
+                      <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Website visitor</p>
+                      <p class="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-[var(--inbox-text)]">{{ webChatPageLabel(web.pageTitle, web.pageUrl) }}</p>
                     </div>
                     <span class="shrink-0 rounded-full px-2 py-1 text-[10px] font-bold ring-1" [ngClass]="webChatStateClass(web.state)">
                       {{ webChatStateLabel(web.state) }}
@@ -1001,24 +881,24 @@
                       <lucide-icon [name]="icons.ExternalLink" class="h-3.5 w-3.5 shrink-0"></lucide-icon>
                     </a>
                   } @else if (web.origin) {
-                    <p class="mt-2 truncate text-xs font-semibold text-app-text-muted">{{ webChatHost(web.origin) }}</p>
+                    <p class="mt-2 truncate text-xs font-semibold text-[var(--inbox-muted)]">{{ webChatHost(web.origin) }}</p>
                   }
 
                   <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
-                    <div class="rounded-2xl bg-app-surface-muted/70 px-3 py-2">
-                      <p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Started</p>
-                      <p class="mt-1 font-semibold text-app-text">{{ web.startedAt ? (web.startedAt | date:'MMM d, h:mm a') : '—' }}</p>
+                    <div class="rounded-lg bg-[var(--inbox-muted-surface)] px-3 py-2">
+                      <p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Started</p>
+                      <p class="mt-1 font-semibold text-[var(--inbox-text)]">{{ web.startedAt ? (web.startedAt | date:'MMM d, h:mm a') : '—' }}</p>
                     </div>
-                    <div class="rounded-2xl bg-app-surface-muted/70 px-3 py-2">
-                      <p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Last active</p>
-                      <p class="mt-1 font-semibold text-app-text">{{ web.lastSeenAt ? (web.lastSeenAt | date:'MMM d, h:mm a') : '—' }}</p>
+                    <div class="rounded-lg bg-[var(--inbox-muted-surface)] px-3 py-2">
+                      <p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Last active</p>
+                      <p class="mt-1 font-semibold text-[var(--inbox-text)]">{{ web.lastSeenAt ? (web.lastSeenAt | date:'MMM d, h:mm a') : '—' }}</p>
                     </div>
                   </div>
 
                   @if (web.referrer) {
-                    <div class="mt-3 border-t border-app-border pt-3">
-                      <p class="text-[10px] font-bold uppercase tracking-wide text-app-text-muted">Arrived from</p>
-                      <p class="mt-1 truncate text-xs text-app-text-muted" [title]="web.referrer">{{ webChatHost(web.referrer) }}</p>
+                    <div class="mt-3 border-t border-[var(--inbox-border)] pt-3">
+                      <p class="text-[10px] font-bold uppercase tracking-wide text-[var(--inbox-muted)]">Arrived from</p>
+                      <p class="mt-1 truncate text-xs text-[var(--inbox-muted)]" [title]="web.referrer">{{ webChatHost(web.referrer) }}</p>
                     </div>
                   }
                 </div>
@@ -1026,80 +906,80 @@
             </section>
           }
 
-          <section class="rounded-2xl border border-app-border bg-app-surface">
+          <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)]">
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-app-surface-muted/70"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[var(--inbox-muted-surface)]"
               (click)="toggleRelatedDevices()"
               [attr.aria-expanded]="relatedDevicesOpen()"
             >
               <div class="min-w-0">
-                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-app-text-muted">Devices</h3>
+                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Devices</h3>
               </div>
               <div class="flex shrink-0 items-center gap-2">
-                <span class="rounded-full bg-app-surface-muted px-2 py-0.5 text-xs font-semibold text-app-text-muted">{{ selectedRelatedDevices().length }}</span>
-                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-app-text-muted transition-transform" [class.rotate-180]="relatedDevicesOpen()"></lucide-icon>
+                <span class="rounded-full bg-[var(--inbox-muted-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--inbox-muted)]">{{ selectedRelatedDevices().length }}</span>
+                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-[var(--inbox-muted)] transition-transform" [class.rotate-180]="relatedDevicesOpen()"></lucide-icon>
               </div>
             </button>
 
             @if (relatedDevicesOpen()) {
               <div class="space-y-2 px-3 pb-3">
                 @for (device of selectedRelatedDevices(); track device.id) {
-                  <div class="rounded-xl border border-app-border bg-app-surface p-3">
+                  <div class="rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-3">
                     <div class="flex items-start gap-3">
-                      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-app-surface-muted text-app-text-muted">
+                      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)]">
                         <lucide-icon [name]="icons.SmartphoneIcon" class="h-4 w-4"></lucide-icon>
                       </div>
                       <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-app-text">{{ deviceLabel(device) }}</p>
+                        <p class="truncate text-sm font-semibold text-[var(--inbox-text)]">{{ deviceLabel(device) }}</p>
                         @if (deviceMetaLabel(device); as metaLabel) {
-                          <p class="mt-0.5 truncate text-xs text-app-text-muted">{{ metaLabel }}</p>
+                          <p class="mt-0.5 truncate text-xs text-[var(--inbox-muted)]">{{ metaLabel }}</p>
                         }
                       </div>
                     </div>
                   </div>
                 } @empty {
-                  <div class="rounded-2xl border border-dashed border-app-border p-4 text-sm text-app-text-muted">No devices linked yet.</div>
+                  <div class="rounded-lg border border-dashed border-[var(--inbox-border)] p-4 text-sm text-[var(--inbox-muted)]">No devices linked yet.</div>
                 }
               </div>
             }
           </section>
 
-          <section class="rounded-2xl border border-app-border bg-app-surface">
+          <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)]">
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-app-surface-muted/70"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[var(--inbox-muted-surface)]"
               (click)="toggleRelatedQuotes()"
               [attr.aria-expanded]="relatedQuotesOpen()"
             >
               <div class="min-w-0">
-                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-app-text-muted">Quotes</h3>
+                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Quotes</h3>
               </div>
               <div class="flex shrink-0 items-center gap-2">
-                <span class="rounded-full bg-app-surface-muted px-2 py-0.5 text-xs font-semibold text-app-text-muted">{{ selectedRelatedQuotes().length }}</span>
-                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-app-text-muted transition-transform" [class.rotate-180]="relatedQuotesOpen()"></lucide-icon>
+                <span class="rounded-full bg-[var(--inbox-muted-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--inbox-muted)]">{{ selectedRelatedQuotes().length }}</span>
+                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-[var(--inbox-muted)] transition-transform" [class.rotate-180]="relatedQuotesOpen()"></lucide-icon>
               </div>
             </button>
 
             @if (relatedQuotesOpen()) {
               <div class="space-y-2 px-3 pb-3">
                 @for (quote of selectedRelatedQuotes(); track quote.id) {
-                  <div class="rounded-xl border border-app-border bg-app-surface p-3">
+                  <div class="rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-3">
                     <div class="flex items-start justify-between gap-3">
                       <div class="min-w-0">
-                        <p class="truncate text-sm font-semibold text-app-text">{{ quote.repairLabel }}</p>
-                        <p class="mt-0.5 truncate text-xs text-app-text-muted">{{ quote.deviceLabel }}</p>
-                        <p class="mt-1 text-xs text-app-text-muted">{{ statusLabel(quote.status) }}</p>
+                        <p class="truncate text-sm font-semibold text-[var(--inbox-text)]">{{ quote.repairLabel }}</p>
+                        <p class="mt-0.5 truncate text-xs text-[var(--inbox-muted)]">{{ quote.deviceLabel }}</p>
+                        <p class="mt-1 text-xs text-[var(--inbox-muted)]">{{ statusLabel(quote.status) }}</p>
                       </div>
                       <div class="shrink-0 text-right">
-                        <p class="text-sm font-semibold text-app-text">{{ money(quote.estimatedTotalCents) }}</p>
+                        <p class="text-sm font-semibold text-[var(--inbox-text)]">{{ money(quote.estimatedTotalCents) }}</p>
                         @if (quoteDepositLabel(quote); as depositLabel) {
                           <p class="mt-0.5 text-[11px] font-semibold" [class.text-emerald-700]="quote.depositPaidAt" [class.text-amber-700]="!quote.depositPaidAt">{{ depositLabel }}</p>
                         }
                       </div>
                     </div>
                     <a
-                      class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
+                      class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] px-3 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
                       [routerLink]="['/quote-requests']"
                       [queryParams]="{ quoteRequestId: quote.id }"
                     >
@@ -1108,46 +988,46 @@
                     </a>
                   </div>
                 } @empty {
-                  <div class="rounded-2xl border border-dashed border-app-border p-4 text-sm text-app-text-muted">No quotes linked yet.</div>
+                  <div class="rounded-lg border border-dashed border-[var(--inbox-border)] p-4 text-sm text-[var(--inbox-muted)]">No quotes linked yet.</div>
                 }
               </div>
             }
           </section>
 
-          <section class="rounded-2xl border border-app-border bg-app-surface">
+          <section class="rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)]">
             <button
               type="button"
-              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-app-surface-muted/70"
+              class="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[var(--inbox-muted-surface)]"
               (click)="toggleRelatedRepairs()"
               [attr.aria-expanded]="relatedRepairsOpen()"
             >
               <div class="min-w-0">
-                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-app-text-muted">Repairs</h3>
+                <h3 class="text-xs font-bold uppercase tracking-[0.14em] text-[var(--inbox-muted)]">Repairs</h3>
               </div>
               <div class="flex shrink-0 items-center gap-2">
-                <span class="rounded-full bg-app-surface-muted px-2 py-0.5 text-xs font-semibold text-app-text-muted">{{ selectedRelatedRepairs().length }}</span>
-                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-app-text-muted transition-transform" [class.rotate-180]="relatedRepairsOpen()"></lucide-icon>
+                <span class="rounded-full bg-[var(--inbox-muted-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--inbox-muted)]">{{ selectedRelatedRepairs().length }}</span>
+                <lucide-icon [name]="icons.ChevronDown" class="h-4 w-4 text-[var(--inbox-muted)] transition-transform" [class.rotate-180]="relatedRepairsOpen()"></lucide-icon>
               </div>
             </button>
 
             @if (relatedRepairsOpen()) {
               <div class="space-y-2 px-3 pb-3">
                 @for (repair of selectedRelatedRepairs(); track repair.id) {
-                  <div class="rounded-xl border border-app-border bg-app-surface p-3">
+                  <div class="rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-3">
                     <div class="flex items-start gap-3">
-                      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-app-surface-muted text-app-text-muted">
+                      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--inbox-muted-surface)] text-[var(--inbox-muted)]">
                         <lucide-icon [name]="icons.Wrench" class="h-4 w-4"></lucide-icon>
                       </div>
                       <div class="min-w-0 flex-1">
-                        <p class="line-clamp-2 text-sm font-semibold text-app-text">{{ repairLabel(repair) }}</p>
+                        <p class="line-clamp-2 text-sm font-semibold text-[var(--inbox-text)]">{{ repairLabel(repair) }}</p>
                         @if (repair.deviceLabel) {
-                          <p class="mt-0.5 truncate text-xs text-app-text-muted">{{ repair.deviceLabel }}</p>
+                          <p class="mt-0.5 truncate text-xs text-[var(--inbox-muted)]">{{ repair.deviceLabel }}</p>
                         }
-                        <p class="mt-1 text-xs text-app-text-muted">{{ statusLabel(repair.status) }}</p>
+                        <p class="mt-1 text-xs text-[var(--inbox-muted)]">{{ statusLabel(repair.status) }}</p>
                       </div>
                     </div>
                     <a
-                      class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-app-border px-3 py-1.5 text-xs font-semibold text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text"
+                      class="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[var(--inbox-border)] px-3 py-1.5 text-xs font-semibold text-[var(--inbox-muted)] transition hover:bg-[var(--inbox-muted-surface)] hover:text-[var(--inbox-text)]"
                       [routerLink]="['/repairs/detail', repair.id]"
                     >
                       Open repair
@@ -1155,7 +1035,7 @@
                     </a>
                   </div>
                 } @empty {
-                  <div class="rounded-2xl border border-dashed border-app-border p-4 text-sm text-app-text-muted">No repairs linked yet.</div>
+                  <div class="rounded-lg border border-dashed border-[var(--inbox-border)] p-4 text-sm text-[var(--inbox-muted)]">No repairs linked yet.</div>
                 }
               </div>
             }
@@ -1163,13 +1043,13 @@
         </div>
       </aside>
     } @else {
-      <div class="col-span-2 flex h-full items-center justify-center text-center">
+      <div class="inbox-empty inbox-empty-thread">
         <div>
-          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-app-surface text-app-text-muted shadow-sm ring-1 ring-app-border">
+          <div class="inbox-empty-icon">
             <lucide-icon [name]="icons.Inbox" class="h-6 w-6"></lucide-icon>
           </div>
-          <h2 class="mt-5 text-base font-semibold text-app-text">Select a conversation</h2>
-          <p class="mt-1 text-sm text-app-text-muted">Choose a customer thread from the left to view messages.</p>
+          <h2 class="mt-5 text-base font-semibold text-[var(--inbox-text)]">Select a conversation</h2>
+          <p class="mt-1 text-sm text-[var(--inbox-muted)]">Choose a customer thread from the left to view messages.</p>
         </div>
       </div>
     }
@@ -1177,8 +1057,8 @@
 
 <!-- Mobile selected-thread placeholder -->
 @if (selectedConversation(); as mobileConversation) {
-  <section class="mt-4 rounded-3xl border border-app-border bg-app-surface p-4 lg:hidden">
-    <p class="text-sm font-semibold text-app-text">{{ conversationTitle(mobileConversation) }}</p>
-    <p class="mt-1 text-sm text-app-text-muted">Thread view is optimized for desktop in this first inbox pass.</p>
+  <section class="mt-4 rounded-lg border border-[var(--inbox-border)] bg-[var(--inbox-surface)] p-4 lg:hidden">
+    <p class="text-sm font-semibold text-[var(--inbox-text)]">{{ conversationTitle(mobileConversation) }}</p>
+    <p class="mt-1 text-sm text-[var(--inbox-muted)]">Thread view is optimized for desktop in this first inbox pass.</p>
   </section>
 }

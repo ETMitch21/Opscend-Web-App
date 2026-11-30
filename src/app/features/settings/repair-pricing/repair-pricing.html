@@ -1,108 +1,135 @@
-<app-settings-layout pageDescription="Edit and paste prices directly. Changes save automatically.">
-  <section class="overflow-hidden rounded-lg border border-app-border bg-app-surface">
-    <div class="flex flex-wrap items-center gap-2 border-b border-app-border px-3 py-2">
+<div id="bui" class="catalog-v2 catalog-detail-host">
+<app-settings-layout pageDescription="Manage repair prices. Changes to table fields save automatically.">
+  <section class="overflow-hidden rounded-md border border-[#303137] bg-[#191a1e]">
+    <div class="flex flex-wrap items-center gap-2 border-b border-[#303137] px-3 py-2">
       <strong class="text-sm">Repair pricing</strong>
-      <span class="text-xs text-app-text-muted">{{ sheetOptions().length }} prices</span>
+      <span class="text-xs text-[#a0a1aa]">{{ sheetOptions().length }} prices</span>
       <span class="flex-1"></span>
-      <button type="button" class="cursor-pointer rounded border border-app-border px-3 py-1.5 text-xs hover:bg-app-surface-muted" (click)="repairTypesDrawerOpen.set(true)">Repair types</button>
-      <button type="button" class="cursor-pointer rounded border border-app-border px-3 py-1.5 text-xs hover:bg-app-surface-muted" (click)="exportSheetCsv()">Export CSV</button>
-      <label class="cursor-pointer rounded border border-app-border px-3 py-1.5 text-xs hover:bg-app-surface-muted">
+      <button type="button" class="cursor-pointer rounded border border-[#303137] px-3 py-1.5 text-xs hover:bg-[#202126]" (click)="repairTypesDrawerOpen.set(true)">Repair types</button>
+      <button type="button" class="cursor-pointer rounded border border-[#303137] px-3 py-1.5 text-xs hover:bg-[#202126]" (click)="exportSheetCsv()">Export CSV</button>
+      <label class="cursor-pointer rounded border border-[#303137] px-3 py-1.5 text-xs hover:bg-[#202126]">
         Import CSV
         <input class="sr-only" type="file" accept=".csv,text/csv" (change)="handleCsvImport($event)" />
       </label>
     </div>
-    @if (error()) { <p class="p-3 text-sm text-red-600">{{ error() }}</p> }
-    <div class="flex items-center justify-between border-b border-app-border px-3 py-1.5 text-xs">
-      <span class="text-app-text-muted">{{ gridBusy() ? 'Saving changes…' : gridSaveError() ? 'Save failed' : 'Changes save automatically' }}</span>
+    @if (error()) { <p class="p-3 text-sm text-[#f49a9e]">{{ error() }}</p> }
+    <div class="flex items-center justify-between border-b border-[#303137] px-3 py-1.5 text-xs">
+      <span class="text-[#a0a1aa]">{{ gridBusy() ? 'Saving changes…' : gridSaveError() ? 'Save failed' : 'Changes save automatically' }}</span>
       @if (gridSaveError()) {
-        <span class="text-red-600">{{ gridSaveError() }}</span>
-        <button type="button" class="rounded border border-app-border px-2 py-1" (click)="retryGridSave()">Retry save</button>
+        <span class="text-[#f49a9e]">{{ gridSaveError() }}</span>
+        <button type="button" class="rounded border border-[#303137] px-2 py-1" (click)="retryGridSave()">Retry save</button>
       }
     </div>
-    @if (initialLoading() || listLoading()) { <p class="p-4 text-xs text-app-text-muted">Loading prices…</p> }
-    <revo-grid class="block w-full" style="height: min(72vh, 760px)" theme="compact"
-      [columns]="gridColumns" [source]="gridRows()" [editors]="gridEditors" [filter]="true" [range]="true" [readonly]="false"
-      [resize]="true" [rowHeaders]="true"
-      (beforeedit)="onGridEdit($event)" (beforepasteapply)="onGridPaste($event)" (beforecellfocus)="onGridFocus($event)"
-      (afterfilterapply)="clearGridFocus()" (aftersortingapply)="clearGridFocus()">
-    </revo-grid>
-    <div class="flex justify-between gap-2 border-t border-app-border px-3 py-2 text-xs text-app-text-muted">
-      <span>Edit cells directly · ⌘/Ctrl+C/V · Tab · Arrow keys · Changes save automatically</span>
-      <span>Select Device and Repair in a blank row to create a private draft</span>
+    @if (initialLoading() || listLoading()) { <p class="p-4 text-xs text-[#a0a1aa]">Loading prices…</p> }
+    <div class="flex flex-wrap items-center gap-2 border-b border-[#303137] p-3">
+      <input aria-label="Search pricing" placeholder="Search device, repair, option or SKU" class="min-w-64 rounded border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm" [ngModel]="pricingSearch()" (ngModelChange)="onPricingSearch($event); nativeRowLimit.set(100)" />
+      <mat-select panelClass="ops-select-panel" aria-label="Filter prices" class="rounded border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm" [ngModel]="sheetFilter()" (ngModelChange)="sheetFilter.set($event); nativeRowLimit.set(100)">
+        <mat-option value="all">All prices</mat-option><mat-option value="active">Active</mat-option><mat-option value="unpriced">Unpriced</mat-option>
+      </mat-select>
+      <button matButton="filled" type="button" class="primary catalog-primary ml-auto" (click)="newOption()">New repair</button>
+    </div>
+    <div class="overflow-auto" style="max-height: min(72vh, 760px)">
+      <table class="w-full whitespace-nowrap text-left text-sm">
+        <thead class="sticky top-0 z-10 bg-[#202126]"><tr>
+          @for (column of gridColumns; track column.prop) { <th scope="col" class="border-b border-[#303137] px-3 py-3 font-medium">{{ column.name }}</th> }
+        </tr></thead>
+        <tbody>
+          @for (row of gridRows().slice(0, sheetOptions().length).slice(0, nativeRowLimit()); track row.id) {
+            <tr class="border-b border-[#303137]">
+              <td class="px-3 py-2">{{ row.device }}</td>
+              <td class="px-3 py-2">{{ row.repair }}</td>
+              <td class="px-3 py-2"><input aria-label="Option" class="w-28 rounded border border-[#303137] bg-[#191a1e] px-2 py-1.5" [value]="row.variant" (change)="editNativeCell(row.id, 'variant', $any($event.target).value)" /></td>
+              @for (field of ['part', 'labor', 'price']; track field) {
+                <td class="px-3 py-2"><input [attr.aria-label]="field" inputmode="decimal" class="w-24 rounded border border-[#303137] bg-[#191a1e] px-2 py-1.5" [value]="$any(row)[field]" [disabled]="field === 'price' && row.mode === 'Automatic'" (change)="editNativeCell(row.id, field, $any($event.target).value)" /></td>
+              }
+              @for (field of ['mode', 'visibility', 'status']; track field) {
+                <td class="px-3 py-2"><select [attr.aria-label]="field" class="rounded border border-[#303137] bg-[#191a1e] px-2 py-1.5" [value]="$any(row)[field]" (change)="editNativeCell(row.id, field, $any($event.target).value)">
+                  @for (choice of $any(gridChoices())[field]; track choice) { <option [value]="choice" [selected]="choice === $any(row)[field]">{{ choice }}</option> }
+                </select></td>
+              }
+              <td class="px-3 py-2"><div class="flex gap-2"><button type="button" class="rounded border border-[#303137] px-2 py-1" (click)="openGridDrawer(row.id)">Details</button><button type="button" class="rounded border border-[#303137] px-2 py-1" (click)="resetGridRow(row.id)">Reset</button><button type="button" class="rounded border border-[#303137] px-2 py-1 text-[#f49a9e]" (click)="deleteGridRow(row.id)">Delete</button></div></td>
+            </tr>
+          } @empty { <tr><td colspan="10" class="p-4 text-center text-[#a0a1aa]">No matching prices.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <div class="flex items-center justify-between gap-2 p-3 text-xs text-[#a0a1aa]">
+      <span>Showing {{ nativeRowLimit() < sheetOptions().length ? nativeRowLimit() : sheetOptions().length }} of {{ sheetOptions().length }} prices. Use CSV for bulk changes.</span>
+      @if (nativeRowLimit() < sheetOptions().length) { <button type="button" class="rounded border border-[#303137] px-3 py-2" (click)="nativeRowLimit.set(nativeRowLimit() + 100)">Show more</button> }
     </div>
   </section>
 </app-settings-layout>
 
 @if (gridDrawerId()) {
-  <div class="fixed inset-0 z-[1050] bg-black/45" (click)="closeGridDrawer()"></div>
-  <aside class="fixed inset-y-0 right-0 z-[1051] flex w-full max-w-[min(980px,96vw)] flex-col border-l border-app-border bg-app-surface shadow-2xl" role="dialog" aria-modal="true" aria-labelledby="pricing-drawer-title">
-    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-app-border bg-app-surface px-6 py-4">
+  <div class="fixed inset-0 z-[1050] bg-black/45" (click)="closeGridDrawer()" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></div>
+  <aside class="fixed inset-y-0 right-0 z-[1051] flex w-full max-w-[min(980px,96vw)] flex-col border-l border-[#303137] bg-[#191a1e]" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" role="dialog" aria-modal="true" aria-labelledby="pricing-drawer-title">
+    <header class="flex shrink-0 items-start justify-between gap-4 border-b border-[#303137] bg-[#191a1e] px-4 py-4">
       <div class="min-w-0 space-y-1">
         <div class="flex items-center gap-2">
           <h2 id="pricing-drawer-title" class="text-lg font-semibold tracking-tight">Repair details</h2>
-          <span class="rounded-full border border-app-border px-2 py-0.5 text-[11px] text-app-text-muted">{{ gridDrawerOption()?.variantName }}</span>
+          <span class="rounded-full border border-[#303137] px-2 py-0.5 text-[11px] text-[#a0a1aa]">{{ gridDrawerOption()?.variantName }}</span>
         </div>
-        <p class="text-sm text-app-text-muted">{{ gridDrawerOption()?.model?.name }} · {{ gridDrawerOption()?.repairType?.label }}</p>
+        <p class="text-sm text-[#a0a1aa]">{{ gridDrawerOption()?.model?.name }} · {{ gridDrawerOption()?.repairType?.label }}</p>
       </div>
-      <button class="cursor-pointer inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-app-border hover:bg-app-surface-muted" type="button" aria-label="Close details" (click)="closeGridDrawer()"><lucide-angular [img]="icons.X" [size]="18" /></button>
+      <button matButton="outlined" class="catalog-more shrink-0" type="button" aria-label="Close details" (click)="closeGridDrawer()"><lucide-angular [img]="icons.X" [size]="18" /></button>
     </header>
-    <nav class="flex shrink-0 gap-1 overflow-x-auto border-b border-app-border bg-app-surface px-5" role="tablist" aria-label="Repair configuration tabs">
+    <nav class="flex shrink-0 gap-1 overflow-x-auto border-b border-[#303137] bg-[#191a1e] px-5" role="tablist" aria-label="Repair configuration tabs">
       @for (tab of gridDrawerTabs; track tab.id) {
         <button type="button" role="tab" [id]="'pricing-tab-' + tab.id" [attr.aria-controls]="'pricing-panel-' + tab.id" [attr.aria-selected]="gridDrawerPanel() === tab.id" class="cursor-pointer shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition-colors" [class.border-orange-500]="gridDrawerPanel() === tab.id" [class.text-app-text]="gridDrawerPanel() === tab.id" [class.border-transparent]="gridDrawerPanel() !== tab.id" [class.text-app-text-muted]="gridDrawerPanel() !== tab.id" (click)="gridDrawerPanel.set(tab.id)">{{ tab.label }}</button>
       }
     </nav>
-    <div class="min-h-0 flex-1 overflow-y-auto bg-app-surface px-5 py-4">
-      @if (gridDrawerError()) { <div role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{{ gridDrawerError() }}</div> }
+    <div class="min-h-0 flex-1 overflow-y-auto bg-[#191a1e] px-5 py-4">
+      @if (gridDrawerError()) { <div role="alert" class="mb-4 rounded-md border border-[#38262b] bg-[#38262b] p-3 text-sm text-[#f49a9e]">{{ gridDrawerError() }}</div> }
       @if (gridDrawerPanel() === 'repair') {
-        <div role="tabpanel" id="pricing-panel-repair" aria-labelledby="pricing-tab-repair" class="w-full space-y-6">
+        <div role="tabpanel" id="pricing-panel-repair" aria-labelledby="pricing-tab-repair" class="w-full space-y-3">
           <section class="space-y-3">
             <h3 class="text-sm font-semibold">Price configuration</h3>
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Pricing mode</span>
-                <select class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().useDynamicPricing ? 'automatic' : 'manual'" (ngModelChange)="updateGridDrawerField('useDynamicPricing', $event === 'automatic')">
-                  <option value="manual">Manual price</option><option value="automatic">Automatic price</option>
-                </select>
+              <label class="space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Pricing mode</span>
+                <mat-select panelClass="ops-select-panel" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().useDynamicPricing ? 'automatic' : 'manual'" (ngModelChange)="updateGridDrawerField('useDynamicPricing', $event === 'automatic')">
+                  <mat-option value="manual">Manual price</mat-option><mat-option value="automatic">Automatic price</mat-option>
+                </mat-select>
               </label>
-              <label class="space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Labor ($)</span>
-                <input type="number" min="0" step="0.01" class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().laborCents)" (ngModelChange)="updateGridDrawerField('laborCents', gridCents($event))" />
+              <label class="space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Labor ($)</span>
+                <input type="number" min="0" step="0.01" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().laborCents)" (ngModelChange)="updateGridDrawerField('laborCents', gridCents($event))" />
               </label>
               @if (!gridDrawerForm().useDynamicPricing) {
-                <label class="space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Selling price ($)</span>
-                  <input type="number" min="0" step="0.01" class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().fixedPriceCents)" (ngModelChange)="updateGridDrawerField('fixedPriceCents', gridCents($event))" />
+                <label class="space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Selling price ($)</span>
+                  <input type="number" min="0" step="0.01" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().fixedPriceCents)" (ngModelChange)="updateGridDrawerField('fixedPriceCents', gridCents($event))" />
                 </label>
               } @else {
-                <div class="space-y-1"><span class="block text-xs font-medium text-app-text-muted">Selling price</span><p class="rounded-lg border border-app-border bg-app-surface-muted px-3 py-2.5 text-sm">Calculated by your pricing rules</p></div>
+                <div class="space-y-1"><span class="block text-xs font-medium text-[#a0a1aa]">Selling price</span><p class="rounded-md border border-[#303137] bg-[#202126] px-3 py-2.5 text-sm">Calculated by your pricing rules</p></div>
               }
-              <div class="space-y-1"><span class="block text-xs font-medium text-app-text-muted">Current part cost</span><p class="rounded-lg border border-app-border bg-app-surface-muted px-3 py-2.5 text-sm">{{ gridDrawerPartCostCents() === null ? 'Not available' : '$' + (gridDrawerPartCostCents()! / 100).toFixed(2) }}</p></div>
+              <div class="space-y-1"><span class="block text-xs font-medium text-[#a0a1aa]">Current part cost</span><p class="rounded-md border border-[#303137] bg-[#202126] px-3 py-2.5 text-sm">{{ gridDrawerPartCostCents() === null ? 'Not available' : '$' + (gridDrawerPartCostCents()! / 100).toFixed(2) }}</p></div>
             </div>
-            <p class="text-xs text-app-text-muted">Supplier prices are managed in Parts & suppliers. Manual costs can also be edited directly in the worksheet.</p>
+            <p class="text-xs text-[#a0a1aa]">Supplier prices are managed in Parts & suppliers. Manual costs can also be edited directly in the worksheet.</p>
           </section>
-          <section class="space-y-3 border-t border-app-border pt-4">
+          <section class="space-y-3 border-t border-[#303137] pt-4">
             <h3 class="text-sm font-semibold">Service & duration</h3>
-            <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Linked service</span>
-              <select class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().serviceId || ''" (ngModelChange)="updateGridDrawerField('serviceId', $event || null)">
-                <option value="">No linked service</option>
-                @if (gridDrawerOption()?.service) { <option [value]="gridDrawerOption()!.serviceId">{{ gridDrawerOption()!.service!.name }}</option> }
-                @for (service of gridDrawerServices(); track service.id) { <option [value]="service.id">{{ service.name }}</option> }
-              </select>
+            <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Linked service</span>
+              <mat-select panelClass="ops-select-panel" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().serviceId || ''" (ngModelChange)="updateGridDrawerField('serviceId', $event || null)">
+                <mat-option value="">No linked service</mat-option>
+                @if (gridDrawerOption()?.service) { <mat-option [value]="gridDrawerOption()!.serviceId">{{ gridDrawerOption()!.service!.name }}</mat-option> }
+                @for (service of gridDrawerServices(); track service.id) { <mat-option [value]="service.id">{{ service.name }}</mat-option> }
+              </mat-select>
             </label>
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Estimated duration (minutes)</span>
-                <input class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" type="number" min="0" [ngModel]="gridDrawerForm().durationMins" (ngModelChange)="updateGridDrawerField('durationMins', $event === '' ? null : +$event)" />
+              <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Estimated duration (minutes)</span>
+                <input class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" type="number" min="0" [ngModel]="gridDrawerForm().durationMins" (ngModelChange)="updateGridDrawerField('durationMins', $event === '' ? null : +$event)" />
               </label>
             </div>
-            <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Customer-facing repair description</span>
-              <textarea class="block w-full resize-y rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" rows="3" placeholder="Optional description…" [ngModel]="gridDrawerForm().description || ''" (ngModelChange)="updateGridDrawerField('description', $event)"></textarea>
+            <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Customer-facing repair description</span>
+              <textarea class="block w-full resize-y rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" rows="3" placeholder="Optional description…" [ngModel]="gridDrawerForm().description || ''" (ngModelChange)="updateGridDrawerField('description', $event)"></textarea>
             </label>
           </section>
           @if (gridDrawerAttributeKeys().length) {
-            <section class="space-y-3 border-t border-app-border pt-4">
+            <section class="space-y-3 border-t border-[#303137] pt-4">
               <h3 class="text-sm font-semibold">Repair attributes</h3>
-              <p class="text-xs text-app-text-muted">Required for this repair option and its part compatibility.</p>
+              <p class="text-xs text-[#a0a1aa]">Required for this repair option and its part compatibility.</p>
               <div class="grid gap-3 sm:grid-cols-2">
                 @for (key of gridDrawerAttributeKeys(); track key) {
                   <label class="block space-y-1.5"><span class="text-xs font-medium">{{ gridAttributeLabel(key) }} *</span>
-                    <input class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [placeholder]="'Enter ' + gridAttributeLabel(key).toLowerCase()" [ngModel]="gridDrawerForm().attributeValues?.[key] || ''" (ngModelChange)="updateGridDrawerAttribute(key, $event)" />
+                    <input class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [placeholder]="'Enter ' + gridAttributeLabel(key).toLowerCase()" [ngModel]="gridDrawerForm().attributeValues?.[key] || ''" (ngModelChange)="updateGridDrawerAttribute(key, $event)" />
                   </label>
                 }
               </div>
@@ -113,19 +140,19 @@
       @if (gridDrawerPanel() === 'parts') {
         <div role="tabpanel" id="pricing-panel-parts" aria-labelledby="pricing-tab-parts" class="w-full space-y-4">
           <section class="space-y-4">
-          <div><h3 class="text-base font-semibold">Part selection</h3><p class="text-xs text-app-text-muted">Choose an inventory product, then the supplier listing that should be used for this repair.</p></div>
+          <div><h3 class="text-base font-semibold">Part selection</h3><p class="text-xs text-[#a0a1aa]">Choose an inventory product, then the supplier listing that should be used for this repair.</p></div>
           <div class="space-y-2">
             <label for="part-catalog-search" class="block text-xs font-medium">Find a part in inventory</label>
-            <input id="part-catalog-search" class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm outline-none focus:border-orange-400" placeholder="Search product name or SKU…" [ngModel]="gridDrawerProductSearch()" (ngModelChange)="searchGridDrawerProducts($event)" />
+            <input id="part-catalog-search" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm outline-none focus:border-orange-400" placeholder="Search product name or SKU…" [ngModel]="gridDrawerProductSearch()" (ngModelChange)="searchGridDrawerProducts($event)" />
             @if (gridDrawerProductSearch().trim()) {
-              <div class="max-h-64 space-y-1 overflow-auto rounded-lg border border-app-border bg-app-surface p-1" role="listbox" aria-label="Matching inventory parts">
-                @if (gridDrawerSearchBusy()) { <p class="p-3 text-xs text-app-text-muted">Searching inventory…</p> }
-                @else if (gridDrawerSearchError()) { <p class="p-3 text-xs text-red-600">Could not search inventory. Try again.</p> }
-                @else if (!gridDrawerProducts().length) { <p class="p-3 text-xs text-app-text-muted">No matching inventory products found.</p> }
+              <div class="max-h-64 space-y-1 overflow-auto rounded-md border border-[#303137] bg-[#191a1e] p-1" role="listbox" aria-label="Matching inventory parts">
+                @if (gridDrawerSearchBusy()) { <p class="p-3 text-xs text-[#a0a1aa]">Searching inventory…</p> }
+                @else if (gridDrawerSearchError()) { <p class="p-3 text-xs text-[#f49a9e]">Could not search inventory. Try again.</p> }
+                @else if (!gridDrawerProducts().length) { <p class="p-3 text-xs text-[#a0a1aa]">No matching inventory products found.</p> }
                 @else {
                   @for (product of gridDrawerProducts(); track product.id) {
-                    <button type="button" role="option" [attr.aria-selected]="gridDrawerForm().productId === product.id" class="cursor-pointer flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-app-surface-muted" (click)="selectGridDrawerProduct(product.id)">
-                      <span class="min-w-0"><span class="block truncate font-medium">{{ product.name }}</span><span class="block text-xs text-app-text-muted">{{ product.sku || 'No SKU' }} · {{ product.supplierLinks?.length || 0 }} supplier links</span></span>
+                    <button type="button" role="option" [attr.aria-selected]="gridDrawerForm().productId === product.id" class="cursor-pointer flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-[#202126]" (click)="selectGridDrawerProduct(product.id)">
+                      <span class="min-w-0"><span class="block truncate font-medium">{{ product.name }}</span><span class="block text-xs text-[#a0a1aa]">{{ product.sku || 'No SKU' }} · {{ product.supplierLinks?.length || 0 }} supplier links</span></span>
                       @if (gridDrawerForm().productId === product.id) { <lucide-angular [img]="icons.Check" [size]="17" /> }
                     </button>
                   }
@@ -134,36 +161,36 @@
             }
           </div>
           @if (gridDrawerForm().productId) {
-            <div class="flex items-start justify-between gap-3 rounded-lg border border-app-border bg-app-surface-muted p-3">
-              <div class="min-w-0"><p class="text-xs font-medium text-app-text-muted">Linked inventory product</p><p class="mt-1 truncate text-sm font-semibold">{{ gridDrawerSelectedProduct()?.name || gridDrawerOption()?.product?.name || 'Previously linked product' }}</p>
-                <p class="mt-0.5 text-xs text-app-text-muted">{{ gridDrawerSelectedProduct()?.sku || gridDrawerOption()?.product?.sku || 'SKU unavailable' }}</p>
+            <div class="flex items-start justify-between gap-3 rounded-md border border-[#303137] bg-[#202126] p-3">
+              <div class="min-w-0"><p class="text-xs font-medium text-[#a0a1aa]">Linked inventory product</p><p class="mt-1 truncate text-sm font-semibold">{{ gridDrawerSelectedProduct()?.name || gridDrawerOption()?.product?.name || 'Previously linked product' }}</p>
+                <p class="mt-0.5 text-xs text-[#a0a1aa]">{{ gridDrawerSelectedProduct()?.sku || gridDrawerOption()?.product?.sku || 'SKU unavailable' }}</p>
               </div>
-              <button type="button" class="cursor-pointer shrink-0 rounded-md border border-app-border bg-app-surface px-3 py-1.5 text-xs hover:bg-app-surface" (click)="selectGridDrawerProduct('')">Unlink</button>
+              <button matButton="outlined" type="button" class="secondary catalog-secondary shrink-0" (click)="selectGridDrawerProduct('')">Unlink</button>
             </div>
-          } @else { <p class="rounded-lg border border-dashed border-app-border p-3 text-xs text-app-text-muted">No inventory part linked. Search above to associate one, or leave this repair without a part.</p> }
-          <label class="flex items-center gap-3 rounded-lg bg-app-surface-muted px-3 py-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().requiresProduct ?? false" (ngModelChange)="updateGridDrawerField('requiresProduct', $event)"/>Require a part for this repair</label>
-          <div class="space-y-2 border-t border-app-border pt-4">
+          } @else { <p class="rounded-md border border-dashed border-[#303137] p-3 text-xs text-[#a0a1aa]">No inventory part linked. Search above to associate one, or leave this repair without a part.</p> }
+          <label class="flex items-center gap-3 rounded-md bg-[#202126] px-3 py-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().requiresProduct ?? false" (ngModelChange)="updateGridDrawerField('requiresProduct', $event)"/>Require a part for this repair</label>
+          <div class="space-y-2 border-t border-[#303137] pt-4">
             <h4 class="font-semibold text-sm">Supplier source</h4>
             @if (gridDrawerSupplierLinks().length) {
               <div class="space-y-2" role="radiogroup" aria-label="Supplier listing">
                 @for (link of gridDrawerSupplierLinks(); track link.id) {
-                  <button type="button" role="radio" [attr.aria-checked]="gridDrawerForm().productSupplierId === link.id" class="cursor-pointer flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors" [class.border-orange-500]="gridDrawerForm().productSupplierId === link.id" [class.bg-orange-50]="gridDrawerForm().productSupplierId === link.id" [class.border-app-border]="gridDrawerForm().productSupplierId !== link.id" (click)="updateGridDrawerField('productSupplierId', link.id)">
+                  <button type="button" role="radio" [attr.aria-checked]="gridDrawerForm().productSupplierId === link.id" class="cursor-pointer flex w-full items-start gap-3 rounded-md border p-3 text-left transition-colors" [class.border-orange-500]="gridDrawerForm().productSupplierId === link.id" [class.bg-orange-50]="gridDrawerForm().productSupplierId === link.id" [class.border-app-border]="gridDrawerForm().productSupplierId !== link.id" (click)="updateGridDrawerField('productSupplierId', link.id)">
                     <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border" [class.border-orange-500]="gridDrawerForm().productSupplierId === link.id">
                       @if (gridDrawerForm().productSupplierId === link.id) { <span class="h-2 w-2 rounded-full bg-orange-500"></span> }
                     </span>
-                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ link.supplierName || 'Supplier' }} @if (link.isPreferred) { <span class="text-xs font-normal text-app-text-muted">· Preferred</span> }</span>
-                      <span class="mt-0.5 block break-all text-xs text-app-text-muted">SKU: {{ link.supplierSku }}</span>
-                      <span class="mt-1 block text-xs text-app-text-muted">{{ link.lastSyncedAt ? 'Last synced ' + (link.lastSyncedAt | date:'short') : 'Not synchronized yet' }}</span>
+                    <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{{ link.supplierName || 'Supplier' }} @if (link.isPreferred) { <span class="text-xs font-normal text-[#a0a1aa]">· Preferred</span> }</span>
+                      <span class="mt-0.5 block break-all text-xs text-[#a0a1aa]">SKU: {{ link.supplierSku }}</span>
+                      <span class="mt-1 block text-xs text-[#a0a1aa]">{{ link.lastSyncedAt ? 'Last synced ' + (link.lastSyncedAt | date:'short') : 'Not synchronized yet' }}</span>
                     </span>
                     <span class="shrink-0 text-right"><span class="block text-sm font-semibold">{{ link.lastKnownCostCents === null ? 'Cost unknown' : '$' + (link.lastKnownCostCents / 100).toFixed(2) }}</span>
                       <span class="mt-1 block text-xs" [class.text-green-700]="link.lastKnownInStock === true" [class.text-red-600]="link.lastKnownInStock === false">{{ link.lastKnownInStock === null ? 'Stock unknown' : link.lastKnownInStock ? 'In stock' : 'Out of stock' }}</span>
                     </span>
                   </button>
                 }
-                <button type="button" class="cursor-pointer text-xs text-app-text-muted underline underline-offset-2 hover:text-app-text" (click)="updateGridDrawerField('productSupplierId', null)">Use product without a supplier link</button>
+                <button type="button" class="cursor-pointer text-xs text-[#a0a1aa] underline underline-offset-2 hover:text-[#ececef]" (click)="updateGridDrawerField('productSupplierId', null)">Use product without a supplier link</button>
               </div>
             } @else {
-              <p class="rounded-lg border border-dashed border-app-border px-3 py-4 text-xs text-app-text-muted">{{ gridDrawerForm().productId ? 'No supplier links were returned for this product. You can still use the product without a supplier association.' : 'Select an inventory product to see its supplier listings.' }}</p>
+              <p class="rounded-md border border-dashed border-[#303137] px-3 py-4 text-xs text-[#a0a1aa]">{{ gridDrawerForm().productId ? 'No supplier links were returned for this product. You can still use the product without a supplier association.' : 'Select an inventory product to see its supplier listings.' }}</p>
             }
           </div>
         </section>
@@ -171,26 +198,26 @@
         <section class="space-y-4">
           <div class="mb-2 flex items-center justify-between gap-3">
             <h3 class="text-sm font-semibold">Search connected supplier</h3>
-            <span class="text-xs text-app-text-muted">MobileSentrix</span>
+            <span class="text-xs text-[#a0a1aa]">MobileSentrix</span>
           </div>
-          <p class="mb-3 text-xs text-app-text-muted">Can't find the part in inventory? Search the supplier catalog and import it here without leaving the drawer.</p>
+          <p class="mb-3 text-xs text-[#a0a1aa]">Can't find the part in inventory? Search the supplier catalog and import it here without leaving the drawer.</p>
           <form class="flex gap-2" (submit)="$event.preventDefault(); searchGridDrawerSupplier()">
-            <input class="min-w-0 flex-1 rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm outline-none focus:border-orange-400" placeholder="Search supplier part or SKU…" [ngModel]="gridDrawerSupplierQuery()" (ngModelChange)="gridDrawerSupplierQuery.set($event)" name="supplierQuery" />
-            <button type="submit" class="cursor-pointer rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="gridDrawerSupplierBusy() || gridDrawerSupplierQuery().trim().length < 2">{{ gridDrawerSupplierBusy() ? 'Searching…' : 'Search' }}</button>
+            <input class="min-w-0 flex-1 rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm outline-none focus:border-orange-400" placeholder="Search supplier part or SKU…" [ngModel]="gridDrawerSupplierQuery()" (ngModelChange)="gridDrawerSupplierQuery.set($event)" name="supplierQuery" />
+            <button matButton="filled" type="submit" class="primary catalog-primary" [disabled]="gridDrawerSupplierBusy() || gridDrawerSupplierQuery().trim().length < 2">{{ gridDrawerSupplierBusy() ? 'Searching…' : 'Search' }}</button>
           </form>
-          @if (gridDrawerSupplierError()) { <p role="alert" class="mt-2 text-xs text-amber-700">{{ gridDrawerSupplierError() }}</p> }
+          @if (gridDrawerSupplierError()) { <p role="alert" class="mt-2 text-xs text-[#e7b66c]">{{ gridDrawerSupplierError() }}</p> }
           @if (gridDrawerSupplierSource() === 'cache' || gridDrawerSupplierSource() === 'linked_products') {
-            <p class="mt-2 text-xs text-amber-700">Results may be cached. Confirm cost and availability before ordering.</p>
+            <p class="mt-2 text-xs text-[#e7b66c]">Results may be cached. Confirm cost and availability before ordering.</p>
           }
           @if (gridDrawerSupplierResults().length) {
             <div class="mt-3 max-h-80 space-y-2 overflow-y-auto" aria-label="Supplier search results">
               @for (result of gridDrawerSupplierResults(); track result.id) {
-                <div class="flex items-center gap-3 rounded-lg border border-app-border p-3">
+                <div class="flex items-center gap-3 rounded-md border border-[#303137] p-3">
                   <div class="min-w-0 flex-1">
                     <p class="text-sm font-medium">{{ result.title }}</p>
-                    <p class="mt-1 text-xs text-app-text-muted">{{ result.sku || 'No SKU' }} · {{ result.inStock ? 'In stock' : 'Out of stock' }} · {{ result.costCents === null ? 'Cost unavailable' : '$' + (result.costCents / 100).toFixed(2) }}</p>
+                    <p class="mt-1 text-xs text-[#a0a1aa]">{{ result.sku || 'No SKU' }} · {{ result.inStock ? 'In stock' : 'Out of stock' }} · {{ result.costCents === null ? 'Cost unavailable' : '$' + (result.costCents / 100).toFixed(2) }}</p>
                   </div>
-                  <button type="button" class="cursor-pointer shrink-0 rounded-lg border border-app-border px-3 py-2 text-xs font-semibold hover:bg-app-surface-muted disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!result.sku || !!gridDrawerImporting()" (click)="importGridDrawerSupplier(result)">{{ gridDrawerImporting() === result.id ? 'Importing…' : 'Use part' }}</button>
+                  <button matButton="outlined" type="button" class="secondary catalog-secondary shrink-0" [disabled]="!result.sku || !!gridDrawerImporting()" (click)="importGridDrawerSupplier(result)">{{ gridDrawerImporting() === result.id ? 'Importing…' : 'Use part' }}</button>
                 </div>
               }
             </div>
@@ -199,32 +226,32 @@
         </div>
       }
       @if (gridDrawerPanel() === 'checkout') {
-        <div role="tabpanel" id="pricing-panel-checkout" aria-labelledby="pricing-tab-checkout" class="w-full space-y-6">
+        <div role="tabpanel" id="pricing-panel-checkout" aria-labelledby="pricing-tab-checkout" class="w-full space-y-3">
           <section class="space-y-3">
             <h3 class="text-sm font-semibold">Deposits</h3>
-            <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Deposit policy</span>
-              <select class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().depositMode || 'inherit'" (ngModelChange)="updateGridDrawerField('depositMode', $event)">
-                <option value="inherit">Use shop default</option><option value="none">No deposit</option><option value="custom">Fixed deposit</option><option value="cost_recovery">Cost recovery</option><option value="product_cost">Product cost</option>
-              </select>
+            <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Deposit policy</span>
+              <mat-select panelClass="ops-select-panel" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDrawerForm().depositMode || 'inherit'" (ngModelChange)="updateGridDrawerField('depositMode', $event)">
+                <mat-option value="inherit">Use shop default</mat-option><mat-option value="none">No deposit</mat-option><mat-option value="custom">Fixed deposit</mat-option><mat-option value="cost_recovery">Cost recovery</mat-option><mat-option value="product_cost">Product cost</mat-option>
+              </mat-select>
             </label>
             @if (gridDrawerForm().depositMode === 'custom') {
-              <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Deposit amount ($)</span><input type="number" min="0" step="0.01" class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().depositAmountCents)" (ngModelChange)="updateGridDrawerField('depositAmountCents', gridCents($event))" /></label>
+              <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Deposit amount ($)</span><input type="number" min="0" step="0.01" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().depositAmountCents)" (ngModelChange)="updateGridDrawerField('depositAmountCents', gridCents($event))" /></label>
             }
             @if (gridDrawerForm().depositMode === 'cost_recovery') {
-              <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Shipping allowance ($)</span><input type="number" min="0" step="0.01" class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().depositShippingCents)" (ngModelChange)="updateGridDrawerField('depositShippingCents', gridCents($event))" /></label>
+              <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Shipping allowance ($)</span><input type="number" min="0" step="0.01" class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" [ngModel]="gridDollars(gridDrawerForm().depositShippingCents)" (ngModelChange)="updateGridDrawerField('depositShippingCents', gridCents($event))" /></label>
               <label class="flex items-center gap-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().depositIncludeProcessingFees ?? false" (ngModelChange)="updateGridDrawerField('depositIncludeProcessingFees', $event)"/>Include payment processing fees</label>
               <label class="flex items-center gap-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().depositIncludeInstantPayoutFee ?? false" (ngModelChange)="updateGridDrawerField('depositIncludeInstantPayoutFee', $event)"/>Include instant payout fee</label>
             }
-            <p class="text-xs text-app-text-muted">The final deposit is calculated by Opscend when the option is saved and quoted.</p>
+            <p class="text-xs text-[#a0a1aa]">The final deposit is calculated by Opscend when the option is saved and quoted.</p>
           </section>
-          <section class="space-y-3 border-t border-app-border pt-4">
+          <section class="space-y-3 border-t border-[#303137] pt-4">
             <h3 class="text-sm font-semibold">Customer presentation</h3>
             <div class="grid gap-3 sm:grid-cols-2">
-              <label class="block space-y-1.5"><span class="block text-xs font-medium text-app-text-muted">Public badge</span><input class="block w-full rounded-lg border border-app-border bg-app-surface px-3 py-2.5 text-sm" placeholder="e.g. Best value" [ngModel]="gridDrawerForm().publicBadgeText || ''" (ngModelChange)="updateGridDrawerField('publicBadgeText', $event || null)" /></label>
+              <label class="block space-y-1.5"><span class="block text-xs font-medium text-[#a0a1aa]">Public badge</span><input class="block w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2.5 text-sm" placeholder="e.g. Best value" [ngModel]="gridDrawerForm().publicBadgeText || ''" (ngModelChange)="updateGridDrawerField('publicBadgeText', $event || null)" /></label>
               <label class="flex items-center gap-3 self-end pb-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().publicFeatured ?? false" (ngModelChange)="updateGridDrawerField('publicFeatured', $event)"/>Feature in public quote</label>
             </div>
           </section>
-          <section class="space-y-3 border-t border-app-border pt-4">
+          <section class="space-y-3 border-t border-[#303137] pt-4">
             <h3 class="text-sm font-semibold">Confirmation & review</h3>
             <label class="flex items-center gap-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().requiresManualReview ?? false" (ngModelChange)="updateGridDrawerField('requiresManualReview', $event)"/>Requires manual review</label>
             <label class="flex items-center gap-3 text-sm"><input type="checkbox" class="h-4 w-4 accent-orange-500" [ngModel]="gridDrawerForm().allowInstantConfirmation ?? false" (ngModelChange)="updateGridDrawerField('allowInstantConfirmation', $event)"/>Allow instant confirmation</label>
@@ -232,11 +259,11 @@
         </div>
       }
     </div>
-    <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-app-border bg-app-surface px-6 py-3">
-      <span class="text-xs text-app-text-muted">Changes here save when you select Save details.</span>
+    <footer class="flex shrink-0 items-center justify-between gap-3 border-t border-[#303137] bg-[#191a1e] px-4 py-3">
+      <span class="text-xs text-[#a0a1aa]">Changes here save when you select Save details.</span>
       <div class="flex gap-2">
-        <button type="button" class="cursor-pointer rounded-lg border border-app-border px-4 py-2.5 text-sm hover:bg-app-surface-muted" (click)="closeGridDrawer()">Cancel</button>
-        <button type="button" class="cursor-pointer rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50" [disabled]="gridDrawerBusy()" (click)="saveGridDrawer()">{{ gridDrawerBusy() ? 'Saving…' : 'Save details' }}</button>
+        <button matButton="outlined" type="button" class="secondary catalog-secondary" (click)="closeGridDrawer()">Cancel</button>
+        <button matButton="filled" type="button" class="primary catalog-primary" [disabled]="gridDrawerBusy()" (click)="saveGridDrawer()">{{ gridDrawerBusy() ? 'Saving…' : 'Save details' }}</button>
       </div>
     </footer>
   </aside>
@@ -247,35 +274,37 @@
 }
 
 @if (csvImportOpen()) {
-  <div class="fixed inset-0 z-[1200] bg-black/50" (click)="closeCsvImport()"></div>
-  <aside class="fixed inset-y-0 right-0 z-[1201] flex w-full max-w-[min(850px,96vw)] flex-col border-l border-app-border bg-app-surface shadow-2xl" role="dialog" aria-modal="true" aria-label="Import repair pricing CSV">
-    <header class="flex items-center justify-between border-b border-app-border px-5 py-4">
-      <div><h2 class="text-lg font-semibold">Import pricing CSV</h2><p class="text-xs text-app-text-muted">{{ csvImportFileName() }} · Only changed rows are saved.</p></div>
-      <button class="cursor-pointer rounded border border-app-border px-3 py-2" type="button" [disabled]="csvImportBusy()" (click)="closeCsvImport()">Close</button>
+  <div class="fixed inset-0 z-[1200] bg-black/50" (click)="closeCsvImport()" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></div>
+  <aside class="fixed inset-y-0 right-0 z-[1201] flex w-full max-w-[min(850px,96vw)] flex-col border-l border-[#303137] bg-[#191a1e]" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" role="dialog" aria-modal="true" aria-label="Import repair pricing CSV">
+    <header class="flex items-center justify-between border-b border-[#303137] px-5 py-4">
+      <div><h2 class="text-lg font-semibold">Import pricing CSV</h2><p class="text-xs text-[#a0a1aa]">{{ csvImportFileName() }} · Only changed rows are saved.</p></div>
+      <button class="cursor-pointer rounded border border-[#303137] px-3 py-2" type="button" [disabled]="csvImportBusy()" (click)="closeCsvImport()">Close</button>
     </header>
     <div class="min-h-0 flex-1 overflow-y-auto px-5 py-4 space-y-4">
-      <p class="text-sm text-app-text-muted">Export your pricing, edit it in Google Sheets, and import the CSV. Copy an existing row and change its <strong>Option</strong> to create a new option. New options are always created as private, inactive drafts. Keep the ID columns unchanged.</p>
-      @if (csvImportError()) { <div role="alert" class="rounded border border-red-300 bg-red-50 p-3 text-sm text-red-700">{{ csvImportError() }}</div> }
+      <p class="text-sm text-[#a0a1aa]">Export your pricing, edit it in Google Sheets, and import the CSV. Copy an existing row and change its <strong>Option</strong> to create a new option. New options are always created as private, inactive drafts. Keep the ID columns unchanged.</p>
+      @if (csvImportError()) { <div role="alert" class="rounded border border-red-300 bg-[#38262b] p-3 text-sm text-[#f49a9e]">{{ csvImportError() }}</div> }
       <div class="flex flex-wrap gap-3 text-sm">
         <span>{{ csvImportCounts().create }} new</span>
         <span>{{ csvImportCounts().update }} updates</span>
         <span>{{ csvImportCounts().skip }} unchanged</span>
-        <span class="text-red-600">{{ csvImportCounts().error }} errors</span>
+        <span class="text-[#f49a9e]">{{ csvImportCounts().error }} errors</span>
       </div>
-      <div class="overflow-x-auto rounded-lg border border-app-border">
-        <table class="w-full text-left text-xs"><thead class="bg-app-surface-muted"><tr><th class="px-3 py-2">CSV line</th><th class="px-3 py-2">Pricing option</th><th class="px-3 py-2">Action</th><th class="px-3 py-2">Details</th></tr></thead>
+      <div class="overflow-x-auto rounded-md border border-[#303137]">
+        <table class="w-full text-left text-xs"><thead class="bg-[#202126]"><tr><th class="px-3 py-2">CSV line</th><th class="px-3 py-2">Pricing option</th><th class="px-3 py-2">Action</th><th class="px-3 py-2">Details</th></tr></thead>
           <tbody>@for (item of csvImportItems(); track item.line) {
-            <tr class="border-t border-app-border"><td class="px-3 py-2">{{ item.line }}</td><td class="px-3 py-2">{{ item.label }}</td><td class="px-3 py-2" [class.text-red-600]="item.action === 'error'">{{ item.action }}</td><td class="px-3 py-2">{{ item.message }}</td></tr>
+            <tr class="border-t border-[#303137]"><td class="px-3 py-2">{{ item.line }}</td><td class="px-3 py-2">{{ item.label }}</td><td class="px-3 py-2" [class.text-red-600]="item.action === 'error'">{{ item.action }}</td><td class="px-3 py-2">{{ item.message }}</td></tr>
           }</tbody>
         </table>
       </div>
       @if (csvImportProgress()) { <p class="text-sm" role="status">{{ csvImportProgress() }}</p> }
     </div>
-    <footer class="flex justify-end gap-2 border-t border-app-border px-5 py-3">
-      <button type="button" class="cursor-pointer rounded border border-app-border px-4 py-2 text-sm" [disabled]="csvImportBusy()" (click)="closeCsvImport()">{{ csvImportFinished() ? 'Done' : 'Cancel' }}</button>
+    <footer class="flex justify-end gap-2 border-t border-[#303137] px-5 py-3">
+      <button type="button" class="cursor-pointer rounded border border-[#303137] px-4 py-2 text-sm" [disabled]="csvImportBusy()" (click)="closeCsvImport()">{{ csvImportFinished() ? 'Done' : 'Cancel' }}</button>
       @if (!csvImportFinished()) {
-        <button type="button" class="cursor-pointer rounded bg-orange-600 px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50" [disabled]="!csvImportCanApply()" (click)="applyCsvImport()">{{ csvImportBusy() ? 'Importing…' : 'Apply changes' }}</button>
+        <button matButton="filled" type="button" class="primary catalog-primary" [disabled]="!csvImportCanApply()" (click)="applyCsvImport()">{{ csvImportBusy() ? 'Importing…' : 'Apply changes' }}</button>
       }
     </footer>
   </aside>
 }
+
+</div>

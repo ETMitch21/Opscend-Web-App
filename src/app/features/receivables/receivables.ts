@@ -1,3 +1,7 @@
+import { OpsSearch } from '../../core/ui/ops-search';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -22,8 +26,9 @@ import {
   UserRound,
   WalletCards,
   Wrench,
-  LucideAngularModule,
-} from 'lucide-angular';
+  MoreHorizontalIcon,
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 import { ReceivablesService } from '../../core/receivables/service';
 import { OrdersService } from '../../core/orders/orders-service';
 import { ToastService } from '../../core/toast/toast-service';
@@ -33,7 +38,6 @@ import type {
 } from '../../core/receivables/model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type BalanceFilter = 'all' | 'unpaid' | 'partial' | 'issues';
@@ -41,9 +45,9 @@ type BalanceFilter = 'all' | 'unpaid' | 'partial' | 'issues';
 @Component({
   selector: 'app-receivables',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule, TablePagination, TablePageSize],
+  imports: [CommonModule, FormsModule, RouterLink, OpscendIconComponent, TablePagination, OpsSearch, MatButtonModule, MatTableModule, MatMenuModule],
   templateUrl: './receivables.html',
-  styleUrl: './receivables.scss',
+  styleUrls: ['../finance-workspace.css', './receivables.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Receivables implements OnInit {
@@ -53,6 +57,7 @@ export class Receivables implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly icons = {
+    MoreHorizontalIcon,
     AlertTriangle,
     ArrowRight,
     Ban,
@@ -105,6 +110,10 @@ export class Receivables implements OnInit {
       return haystack.includes(search);
     });
   });
+
+  readonly columns = ['customer', 'order', 'total', 'paid', 'balance', 'last', 'actions'];
+  readonly pageRows = computed(() => this.tablePagination.slice('receivables', this.filteredRows()));
+  trackRow(_: number, row: ReceivableRow): string { return row.orderId; }
 
   ngOnInit(): void {
     void this.load();

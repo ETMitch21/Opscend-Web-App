@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
@@ -8,8 +8,8 @@ import {
   LoaderCircleIcon,
   LockKeyholeIcon,
   LogOutIcon,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 
 import { AuthService } from '../../core/auth/auth.service';
 import { SessionIdleService } from '../../core/auth/session-idle.service';
@@ -17,7 +17,8 @@ import { SessionIdleService } from '../../core/auth/session-idle.service';
 @Component({
   selector: 'app-session-lock',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, LucideAngularModule],
+  imports: [ReactiveFormsModule, OpscendIconComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './session-lock.html',
 })
 export class SessionLockComponent {

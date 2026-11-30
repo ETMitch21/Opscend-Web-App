@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ConnectedPosition, OverlayModule } from '@angular/cdk/overlay';
 import {
   Component,
@@ -7,14 +7,15 @@ import {
   OnChanges,
   Output,
   SimpleChanges,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import {
   CheckIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   SearchIcon,
   XIcon,
-} from 'lucide-angular';
+} from '../opscend-icon/index';
 
 export interface TypeaheadItem {
   id: string;
@@ -29,8 +30,9 @@ let nextTypeaheadId = 0;
 @Component({
   selector: 'app-typeahead',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, OverlayModule],
+  imports: [OpscendIconComponent, OverlayModule],
   templateUrl: './typeahead.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './typeahead.scss',
 })
 export class TypeaheadComponent implements OnChanges {
@@ -40,6 +42,7 @@ export class TypeaheadComponent implements OnChanges {
   @Input() emptyText = 'No matches found.';
   @Input() loading = false;
   @Input() disabled = false;
+  @Input() darkV2 = false;
   @Input() clearable = true;
   @Input() minimumQueryLength = 0;
   @Input() hint = '';

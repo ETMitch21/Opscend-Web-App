@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild } from '@angular/core';
+import { Component, computed, ElementRef, HostListener, inject, OnDestroy, OnInit, signal, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, firstValueFrom, Subscription } from 'rxjs';
@@ -11,7 +11,7 @@ import {
   BarChart3,
   LogOutIcon,
   LockKeyholeIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   LucideIconData,
   MenuIcon,
   SearchIcon,
@@ -34,6 +34,7 @@ import {
   AlertTriangle,
   Zap,
   ClipboardList,
+  FilesIcon,
   Gauge,
   Bot,
   MapPinIcon,
@@ -41,7 +42,7 @@ import {
   LoaderCircleIcon,
   CalculatorIcon,
   Building2Icon,
-} from 'lucide-angular';
+} from '../../core/ui/opscend-icon/index';
 import { AccessibleLocation, AuthService } from '../../core/auth/auth.service';
 import { ManageDevicesModalComponent } from '../modals/manage-devices-modal-component/manage-devices-modal-component';
 import { QuickQuoteModalComponent } from '../modals/quick-quote-modal/quick-quote-modal';
@@ -60,7 +61,7 @@ import { AiAssistant } from '../../features/ai-assistant/ai-assistant';
 import { SessionIdleService } from '../../core/auth/session-idle.service';
 import { BusinessSettingsService } from '../../core/business-settings/service';
 import { AppsService } from '../../core/apps/service';
-import { ShieldCheckIcon } from 'lucide-angular';
+import { ShieldCheckIcon } from '../../core/ui/opscend-icon/index';
 
 type NavItem = {
   label: string;
@@ -121,12 +122,13 @@ type FlatSearchRow =
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
-    LucideAngularModule,
+    OpscendIconComponent,
     ManageDevicesModalComponent,
     QuickQuoteModalComponent,
     AiAssistant,
   ],
   templateUrl: './app-shell-component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app-shell-component.scss',
 })
 export class AppShellComponent implements OnInit, OnDestroy {
@@ -326,6 +328,12 @@ export class AppShellComponent implements OnInit, OnDestroy {
           description: 'Reusable forms, checklists, and submissions.',
         },
         {
+          label: 'Document Library',
+          route: '/documents',
+          icon: FilesIcon,
+          description: 'Find, preview, and download archived documents.',
+        },
+        {
           label: 'Knowledge Base',
           route: '/knowledge-base',
           permission: 'knowledge:read',
@@ -369,6 +377,28 @@ export class AppShellComponent implements OnInit, OnDestroy {
         if (item.children && item.children.length === 0) return false;
         return true;
       });
+  }
+
+  /** Group existing, permission-filtered routes without changing route contracts. */
+  get workspaceNavGroups(): { label: string; items: NavItem[] }[] {
+    const visible = this.visibleNavItems;
+    const pick = (...labels: string[]) => labels.flatMap(label => visible.filter(item => item.label === label && !item.route?.startsWith('/app/')));
+    const secondary = (label: string): NavItem[] => this.visibleSecondaryNavGroups.find(group => group.label === label)?.items ?? [];
+    const extra = (item: NavItem): NavItem[] => this.canAccess(item.permission) ? [item] : [];
+    const groups = [
+      { label: 'Workspace', items: [...pick('Dashboard'), ...extra({ label: 'Work queue', route: '/work-queue', icon: this.workQueueIcon, permission: 'workQueue:read' }), ...extra({ label: 'Inbox', route: '/communications', icon: this.inboxIcon, permission: 'communications:read', badgeCount: () => this.unreadCommunicationCount() })] },
+      { label: 'Operations', items: pick('Repairs', 'Quotes', 'Customers', 'CRM', 'Business') },
+      { label: 'Commerce', items: pick('Products', 'Services', 'Balances', 'Payment Links') },
+      { label: 'Insights', items: secondary('Insights') },
+      { label: 'Tools', items: secondary('Tools') },
+      { label: 'Team', items: secondary('Team') },
+      { label: 'Apps', items: visible.filter(item => item.route?.startsWith('/app/')) },
+      { label: 'Administration', items: [{ label: 'Settings', route: '/settings', icon: this.wrenchIcon }] },
+    ];
+    const included = new Set(groups.flatMap(group => group.items.map(item => item.route ?? item.label)));
+    const remaining = visible.filter(item => !included.has(item.route ?? item.label));
+    if (remaining.length) groups.splice(groups.length - 1, 0, { label: 'Other', items: remaining });
+    return groups.filter(group => group.items.length > 0);
   }
 
   get installedAppsSectionStart(): number {
@@ -1414,6 +1444,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
 
   isCompactSidebarRoute(): boolean {
     return this.isCommunicationsRoute() || this.isKnowledgeBaseRoute();
+  }
+
+  isCreationRoute(): boolean {
+    return ['/repairs/create', '/quote-requests/create'].includes(this.router.url.split('?')[0].split('#')[0]);
   }
 
   isFullBleedRoute(): boolean {

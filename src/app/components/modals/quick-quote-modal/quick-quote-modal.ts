@@ -1,3 +1,4 @@
+import { AuthService } from '../../../core/auth/auth.service';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -9,6 +10,7 @@ import {
   computed,
   inject,
   signal,
+  ChangeDetectionStrategy
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
@@ -18,13 +20,13 @@ import {
   CircleHelpIcon,
   DollarSignIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   RefreshCwIcon,
   SearchIcon,
   SparklesIcon,
   WrenchIcon,
   XIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 import {
   Subject,
   Subscription,
@@ -59,14 +61,19 @@ import { ToastService } from '../../../core/toast/toast-service';
 @Component({
   selector: 'app-quick-quote-modal',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, TypeaheadComponent],
+  imports: [CommonModule, OpscendIconComponent, TypeaheadComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './quick-quote-modal.html',
+  styleUrl: '../../../core/ui/flow-v2.css',
 })
 export class QuickQuoteModalComponent implements OnInit, OnDestroy {
   @Input() open = false;
   @Output() closed = new EventEmitter<void>();
 
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  canCreateQuote(): boolean { return this.auth.hasPermission('quotes:write'); }
+  canCreateRepair(): boolean { return this.auth.hasPermission('repairs:write') && this.auth.hasPermission('repairs:read'); }
   private readonly catalogApi = inject(TechSpecsService);
   private readonly pricingApi = inject(RepairPricingService);
   private readonly quickQuoteApi = inject(QuickQuoteService);
@@ -357,12 +364,12 @@ export class QuickQuoteModalComponent implements OnInit, OnDestroy {
     }
   }
 
-  async startRepair(): Promise<void> {
+  async startRepair(asQuote = false): Promise<void> {
     const result = this.result();
     if (!result?.pricingTemplateId) return;
 
     this.close();
-    await this.router.navigate(['/repairs/create'], {
+    await this.router.navigate([asQuote ? '/quote-requests/create' : '/repairs/create'], {
       queryParams: {
         quickQuote: '1',
         quickQuoteModelId: result.device.id,

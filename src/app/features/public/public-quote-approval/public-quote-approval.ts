@@ -15,14 +15,14 @@ import {
   CreditCard,
   Home,
   Loader2,
-  LucideAngularModule,
+  OpscendIconComponent,
   Mail,
   Phone,
   ShieldCheck,
   Store,
   Wrench,
   XCircle,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 
 import { PublicBookingService } from '../../../core/public-booking/service';
 import {
@@ -34,7 +34,7 @@ import {
 @Component({
   selector: 'app-public-quote-approval',
   standalone: true,
-  imports: [CommonModule, DatePipe, LucideAngularModule],
+  imports: [CommonModule, DatePipe, OpscendIconComponent],
   templateUrl: './public-quote-approval.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -73,6 +73,15 @@ export class PublicQuoteApproval implements OnInit {
   readonly brandColor = computed(() => {
     const raw = this.quote()?.shop.primaryColor?.trim();
     return raw && /^#[0-9a-f]{6}$/i.test(raw) ? raw : '#111827';
+  });
+
+  readonly currentCustomerStep = computed(() => {
+    const quote = this.quote();
+    if (!quote) return 1;
+    if (this.scheduledResult() || ['scheduled', 'converted'].includes(quote.status)) return 4;
+    if (!this.isAcceptedStatus(quote.status)) return 1;
+    if (quote.depositRequired && !this.isDepositPaid(quote)) return 2;
+    return 3;
   });
 
   readonly brandTintColor = computed(() => `${this.brandColor()}14`);

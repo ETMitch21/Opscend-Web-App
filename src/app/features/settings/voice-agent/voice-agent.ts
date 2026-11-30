@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -22,8 +22,8 @@ import {
   Trash2Icon,
   ArrowUpIcon,
   ArrowDownIcon,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom, forkJoin } from 'rxjs';
 
 import {
@@ -46,9 +46,10 @@ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
     ReactiveFormsModule,
     RouterLink,
     SettingsLayoutComponent,
-    LucideAngularModule,
+    OpscendIconComponent,
   ],
   templateUrl: './voice-agent.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './voice-agent.scss',
 })
 export class VoiceAgentSettingsComponent implements OnInit {

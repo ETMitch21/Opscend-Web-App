@@ -1,150 +1,21 @@
-<div class="">
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
-        <div>
-            <h1 class="text-2xl font-semibold text-gray-900">
-                {{ archivedView() ? 'Archived Customers' : 'Customers' }}
-            </h1>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-            <button
-                type="button"
-                class="cursor-pointer rounded-xl border border-app-border px-4 py-2 text-sm font-medium"
-                (click)="refresh()">
-                Refresh
-            </button>
-
-            <button
-                type="button"
-                class="cursor-pointer rounded-xl border border-app-border px-4 py-2 text-sm font-medium"
-                (click)="toggleDeleted()">
-                {{ archivedView() ? 'View Active' : 'View Archived' }}
-            </button>
-
-            @if (!archivedView() && canWrite()) {
-                <button
-                    type="button"
-                    class="cursor-pointer rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white"
-                    (click)="createCustomer()">
-                    New Customer
-                </button>
-            }
-        </div>
+<div class="customer-directory">
+  <header class="directory-heading"><h1>Customers</h1><div class="directory-actions"><button class="ops-action-button" type="button" (click)="refresh()">Refresh</button>@if (!archivedView() && canWrite()) {<button class="ops-action-button bg-brand" type="button" (click)="createCustomer()">+ New customer</button>}</div></header>
+  <nav class="directory-tabs" aria-label="Customer status"><button type="button" [class.active]="!archivedView()" (click)="archivedView() && toggleDeleted()">Active</button><button type="button" [class.active]="archivedView()" (click)="!archivedView() && toggleDeleted()">Archived</button></nav>
+  <div class="directory-toolbar"><app-ops-search [value]="search()" (valueChange)="search.set($event)" placeholder="Search customers..." /></div>
+  <div class="ops-table-workspace directory-table">
+    <div class="ops-table-scroll" tabindex="0" aria-label="Customer records">
+      <table><thead><tr><th>Customer</th><th>Contact</th><th>Tags</th><th>Updated</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+      @if (loading() && customers().length === 0) {<tr><td colspan="5" class="directory-empty">Loading customers…</td></tr>}
+      @else if (filteredCustomers().length === 0) {<tr><td colspan="5" class="directory-empty">{{ archivedView() ? 'No archived customers found.' : 'No customers found.' }}</td></tr>}
+      @else { @for (customer of tablePagination.slice('customers', filteredCustomers()); track trackById($index, customer)) {
+        <tr [class.openable]="!archivedView() && canWrite()" (click)="!archivedView() && canWrite() && editCustomer(customer)">
+          <td><div class="directory-identity"><span class="directory-avatar">{{ (customer.name || '?').slice(0, 2).toUpperCase() }}</span>@if (!archivedView() && canWrite()) {<button type="button" class="directory-name" (click)="$event.stopPropagation(); editCustomer(customer)">{{ customer.name }}</button>} @else {<span>{{ customer.name }}</span>}</div></td>
+          <td><div>{{ customer.phone ? (customer.phone | phone) : '—' }}</div>@if (customer.email) {<small>{{ customer.email }}</small>}</td>
+          <td><div class="directory-tags">@for (tag of (customer.tags || []); track $index) {<span class="directory-tag" [title]="tag">{{ tag.replaceAll('-', ' ') }}</span>} @empty {<span class="directory-muted">—</span>}</div></td><td>{{ customer.updatedAt | date:'mediumDate' }}</td>
+          <td class="directory-row-actions" (click)="$event.stopPropagation()">@if ((!archivedView() && (canWrite() || canArchive())) || (archivedView() && canRestore())) {<button class="ops-action-button" type="button" aria-label="Customer actions" [matMenuTriggerFor]="rowMenu">···</button><mat-menu class="ops-v2-menu" #rowMenu="matMenu" xPosition="before">@if (!archivedView()) {@if (canWrite()) {<button mat-menu-item (click)="editCustomer(customer)">Open customer</button>}@if (canArchive()) {<button mat-menu-item (click)="archiveCustomer(customer)">Archive</button>}} @else if (canRestore()) {<button mat-menu-item (click)="restoreCustomer(customer)">Restore</button>}</mat-menu>}</td>
+        </tr>
+      }}</tbody></table>
     </div>
-
-    <div class="flex items-center justify-between gap-4 px-6 py-4">
-        <div class="relative w-80">
-            <input
-                type="text"
-                placeholder="Search customers..."
-                class="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 pl-10 text-sm focus:border-brand focus:ring-1 focus:ring-brand outline-none"
-                [ngModel]="search()"
-                (ngModelChange)="search.set($event)" />
-
-            <svg
-                class="absolute left-3 top-2.5 h-4 w-4 text-gray-400"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-            </svg>
-        </div>
-
-        <app-table-page-size storageKey="customers" [totalItems]="filteredCustomers().length"></app-table-page-size>
-    </div>
-</div>
-
-<div class="px-6 pb-6">
-
-    <div class="overflow-hidden rounded-2xl border border-app-border bg-app-surface">
-        <div class="overflow-x-auto">
-            <table class="min-w-full text-left text-sm">
-                <thead class="border-b border-app-border bg-app-surface/70">
-                    <tr>
-                        <th class="px-4 py-3 font-medium">Name</th>
-                        <th class="px-4 py-3 font-medium">Email</th>
-                        <th class="px-4 py-3 font-medium">Phone</th>
-                        <th class="px-4 py-3 font-medium">Tags</th>
-                        <th class="px-4 py-3 font-medium">Updated</th>
-                        <th class="px-4 py-3 font-medium text-right">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @if (loading() && customers().length === 0) {
-                        <tr>
-                            <td colspan="6" class="px-4 py-10 text-center text-app-text/70">
-                                Loading customers...
-                            </td>
-                        </tr>
-                    } @else if (filteredCustomers().length === 0) {
-                        <tr>
-                            <td colspan="6" class="px-4 py-10 text-center text-app-text/70">
-                                {{ archivedView() ? 'No archived customers found.' : 'No customers found.' }}
-                            </td>
-                        </tr>
-                    } @else {
-                        @for (customer of tablePagination.slice('customers', filteredCustomers()); track trackById($index, customer)) {
-                            <tr class="border-b border-app-border last:border-b-0">
-                                <td class="px-4 py-4">
-                                    <div class="font-medium text-app-text">{{ customer.name }}</div>
-                                    <div class="text-xs text-app-text/60">{{ customer.id }}</div>
-                                </td>
-
-                                <td class="px-4 py-4">
-                                    {{ customer.email || '—' }}
-                                </td>
-
-                                <td class="px-4 py-4">
-                                    {{ (customer.phone || '—') | phone }}
-                                </td>
-
-                                <td class="px-4 py-4">
-                                    {{ formatTags(customer.tags) || '—' }}
-                                </td>
-
-                                <td class="px-4 py-4">
-                                    {{ customer.updatedAt | date:'short' }}
-                                </td>
-
-                                <td class="px-4 py-4">
-                                    <div class="flex justify-end gap-2">
-                                        @if (!archivedView()) {
-                                            @if (canWrite()) {
-                                            <button
-                                                type="button"
-                                                class="cursor-pointer rounded-lg border border-app-border px-3 py-2 text-xs font-medium"
-                                                (click)="editCustomer(customer)">
-                                                Edit
-                                            </button>
-                                            }
-                                            @if (canArchive()) {
-                                            <button
-                                                type="button"
-                                                class="cursor-pointer rounded-lg border border-red-300 px-3 py-2 text-xs font-medium text-red-700"
-                                                (click)="archiveCustomer(customer)">
-                                                Archive
-                                            </button>
-                                            }
-                                        } @else if (canRestore()) {
-                                            <button
-                                                type="button"
-                                                class="cursor-pointer rounded-lg border border-app-border px-3 py-2 text-xs font-medium"
-                                                (click)="restoreCustomer(customer)">
-                                                Restore
-                                            </button>
-                                        }
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <app-table-pagination storageKey="customers" [totalItems]="filteredCustomers().length" singularLabel="customer" pluralLabel="customers" [hasMore]="hasMore()" [loadingMore]="loading()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+    <app-table-pagination [compactDark]="true" storageKey="customers" [totalItems]="filteredCustomers().length" singularLabel="customer" pluralLabel="customers" [hasMore]="hasMore()" [loadingMore]="loading()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+  </div>
 </div>

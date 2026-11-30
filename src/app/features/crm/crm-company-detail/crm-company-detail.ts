@@ -1,5 +1,7 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -24,8 +26,8 @@ import {
   LoaderCircle,
   LayoutDashboard,
   History,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -44,8 +46,9 @@ import { ToastService } from '../../../core/toast/toast-service';
 @Component({
   selector: 'app-crm-company-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [MatMenuModule, MatSelectModule, CommonModule, FormsModule, OpscendIconComponent],
   templateUrl: './crm-company-detail.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './crm-company-detail.scss',
 })
 export class CrmCompanyDetailComponent implements OnInit {

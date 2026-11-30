@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { AppConfigService } from '../../../core/app-config/app-config.service';
@@ -54,7 +54,8 @@ interface DayRow {
 @Component({
   selector: 'app-shop-availability-page',
   standalone: true,
-  imports: [SettingsLayoutComponent, CommonModule, FormsModule],
+  imports: [SettingsLayoutComponent, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shop-availability.html',
 })
 export class ShopAvailability implements OnInit {

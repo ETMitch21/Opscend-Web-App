@@ -1,0 +1,465 @@
+/* Scoped BuilderKit pilot. Existing Tailwind scales remain intact. */
+@import './builderkit/material/button.css';
+@import './builderkit/material/card.css';
+@import './builderkit/material/icon-button.css';
+@import './builderkit/material/table.css';
+
+.ops-v2-shell, #bui {
+  color-scheme: light;
+
+  --color-primary: var(--theme-color-primary-9);
+  --color-primary-contrast: var(--theme-color-primary-contrast);
+  --color-primary-surface: var(--theme-color-primary-surface);
+  --color-primary-1: var(--theme-color-primary-1);
+  --color-primary-2: var(--theme-color-primary-2);
+  --color-primary-3: var(--theme-color-primary-3);
+  --color-primary-4: var(--theme-color-primary-4);
+  --color-primary-5: var(--theme-color-primary-5);
+  --color-primary-6: var(--theme-color-primary-6);
+  --color-primary-7: var(--theme-color-primary-7);
+  --color-primary-8: var(--theme-color-primary-8);
+  --color-primary-9: var(--theme-color-primary-9);
+  --color-primary-10: var(--theme-color-primary-10);
+  --color-primary-11: var(--theme-color-primary-11);
+  --color-primary-12: var(--theme-color-primary-12);
+  --color-primary-a1: var(--theme-color-primary-a1);
+  --color-primary-a2: var(--theme-color-primary-a2);
+  --color-primary-a3: var(--theme-color-primary-a3);
+  --color-primary-a4: var(--theme-color-primary-a4);
+  --color-primary-a5: var(--theme-color-primary-a5);
+  --color-primary-a6: var(--theme-color-primary-a6);
+  --color-primary-a7: var(--theme-color-primary-a7);
+  --color-primary-a8: var(--theme-color-primary-a8);
+  --color-primary-a9: var(--theme-color-primary-a9);
+  --color-primary-a10: var(--theme-color-primary-a10);
+  --color-primary-a11: var(--theme-color-primary-a11);
+  --color-primary-a12: var(--theme-color-primary-a12);
+
+  --color-error: var(--theme-color-error-9);
+  --color-error-contrast: var(--theme-color-error-contrast);
+  --color-error-surface: var(--theme-color-error-surface);
+  --color-error-1: var(--theme-color-error-1);
+  --color-error-2: var(--theme-color-error-2);
+  --color-error-3: var(--theme-color-error-3);
+  --color-error-4: var(--theme-color-error-4);
+  --color-error-5: var(--theme-color-error-5);
+  --color-error-6: var(--theme-color-error-6);
+  --color-error-7: var(--theme-color-error-7);
+  --color-error-8: var(--theme-color-error-8);
+  --color-error-9: var(--theme-color-error-9);
+  --color-error-10: var(--theme-color-error-10);
+  --color-error-11: var(--theme-color-error-11);
+  --color-error-12: var(--theme-color-error-12);
+  --color-error-a1: var(--theme-color-error-a1);
+  --color-error-a2: var(--theme-color-error-a2);
+  --color-error-a3: var(--theme-color-error-a3);
+  --color-error-a4: var(--theme-color-error-a4);
+  --color-error-a5: var(--theme-color-error-a5);
+  --color-error-a6: var(--theme-color-error-a6);
+  --color-error-a7: var(--theme-color-error-a7);
+  --color-error-a8: var(--theme-color-error-a8);
+  --color-error-a9: var(--theme-color-error-a9);
+  --color-error-a10: var(--theme-color-error-a10);
+  --color-error-a11: var(--theme-color-error-a11);
+  --color-error-a12: var(--theme-color-error-a12);
+
+  --color-neutral: var(--theme-color-neutral-9);
+  --color-neutral-surface: var(--theme-color-neutral-surface);
+  --color-neutral-1: var(--theme-color-neutral-1);
+  --color-neutral-2: var(--theme-color-neutral-2);
+  --color-neutral-3: var(--theme-color-neutral-3);
+  --color-neutral-4: var(--theme-color-neutral-4);
+  --color-neutral-5: var(--theme-color-neutral-5);
+  --color-neutral-6: var(--theme-color-neutral-6);
+  --color-neutral-7: var(--theme-color-neutral-7);
+  --color-neutral-8: var(--theme-color-neutral-8);
+  --color-neutral-9: var(--theme-color-neutral-9);
+  --color-neutral-10: var(--theme-color-neutral-10);
+  --color-neutral-11: var(--theme-color-neutral-11);
+  --color-neutral-12: var(--theme-color-neutral-12);
+  --color-neutral-a1: var(--theme-color-neutral-a1);
+  --color-neutral-a2: var(--theme-color-neutral-a2);
+  --color-neutral-a3: var(--theme-color-neutral-a3);
+  --color-neutral-a4: var(--theme-color-neutral-a4);
+  --color-neutral-a5: var(--theme-color-neutral-a5);
+  --color-neutral-a6: var(--theme-color-neutral-a6);
+  --color-neutral-a7: var(--theme-color-neutral-a7);
+  --color-neutral-a8: var(--theme-color-neutral-a8);
+  --color-neutral-a9: var(--theme-color-neutral-a9);
+  --color-neutral-a10: var(--theme-color-neutral-a10);
+  --color-neutral-a11: var(--theme-color-neutral-a11);
+  --color-neutral-a12: var(--theme-color-neutral-a12);
+  --ops-ink: #20242b;
+  --ops-muted: #626a76;
+  --ops-border: #e2e5e9;
+  --ops-surface: #fff;
+  --ops-canvas: #f4f5f7;
+}
+#bui {
+  --font-sans: Inter, system-ui, sans-serif;
+  --font-sans--font-feature-settings: normal;
+  --font-optical-sizing: auto;
+  --font-smoothing: antialiased;
+  --font-weight-medium: 550;
+  --font-weight-normal: 450;
+  --text-base: .8125rem;
+  --text-xs: .6875rem;
+  --text-sm: .75rem;
+  --text-lg: .875rem;
+  --leading-4: 1rem;
+  --leading-5: 1.25rem;
+  --tracking-normal: 0em;
+  --color-white-a1: rgb(255 255 255 / .05);
+  --color-black-a1: rgb(0 0 0 / .05);
+  --color-black-a2: rgb(0 0 0 / .1);
+  font: 400 13px/1.5 Inter, system-ui, sans-serif;
+  color: var(--ops-ink);
+}
+
+/* Authenticated workspace only. Public booking, tracking and checkout retain their theme. */
+.ops-v2-shell,
+.ops-v2-shell #bui {
+  color-scheme: dark;
+  --scheme: dark;
+  --ops-ink: #ececef;
+  --ops-muted: #a0a1aa;
+  --ops-border: #303137;
+  --ops-surface: #191a1e;
+  --ops-canvas: #101113;
+}
+
+/* Legacy native select support plus refined Material select treatment for migrated screens. */
+.ops-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 40px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239b9ca6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+}
+.ops-v2-shell .ops-select-shell, #bui.lab .ops-select-shell {
+  position:relative;
+  border:1px solid var(--ops-field-border, #45464e);
+  border-radius:6px;
+  background:var(--ops-control, #202126);
+  color:var(--ops-ink, #ececef);
+}
+.ops-v2-shell .ops-mat-select, #bui.lab .ops-mat-select { width:100%; }
+.ops-v2-shell .ops-mat-select .mat-mdc-select-trigger, #bui.lab .ops-mat-select .mat-mdc-select-trigger {
+  min-height:38px;
+  padding:0 40px 0 12px;
+}
+.ops-v2-shell .ops-mat-select .mat-mdc-select-arrow-wrapper, #bui.lab .ops-mat-select .mat-mdc-select-arrow-wrapper { transform:none; }
+.ops-v2-shell .ops-mat-select .mat-mdc-select-arrow, #bui.lab .ops-mat-select .mat-mdc-select-arrow {
+  width:16px; height:16px; border:0; margin:0; background-color:var(--ops-muted, #9b9ca6);
+  clip-path:path("M6.47 8.47a.75.75 0 0 1 1.06 0L12 12.94l4.47-4.47a.75.75 0 1 1 1.06 1.06l-5 5a.75.75 0 0 1-1.06 0l-5-5a.75.75 0 0 1 0-1.06Z");
+}
+.cdk-overlay-pane .ops-select-panel.mat-mdc-select-panel {
+  margin-top:6px;
+  padding:6px;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb, var(--ops-field-border, #45464e) 80%, transparent);
+  background:color-mix(in srgb, var(--ops-surface, #191a1e) 94%, black 6%);
+  box-shadow:0 12px 32px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.02);
+}
+.cdk-overlay-pane .ops-select-panel .mat-mdc-option {
+  min-height:36px;
+  padding:0 10px;
+  border-radius:8px;
+}
+.cdk-overlay-pane .ops-select-panel .mdc-list-item__primary-text {
+  font-size:13px;
+  font-weight:500;
+}
+.cdk-overlay-pane .ops-select-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.cdk-overlay-pane .ops-select-panel .mat-mdc-option.mdc-list-item--selected:not(.mat-mdc-option-multiple) {
+  background:color-mix(in srgb, var(--ops-action, #ff9554) 12%, var(--ops-surface, #191a1e));
+}
+.cdk-overlay-pane .ops-select-panel .mat-pseudo-checkbox-minimal { display:none; }
+@media (forced-colors: active) {
+  .ops-select { appearance:auto; background-image:none; padding-inline-end:12px !important; }
+}
+/* Refine actual BuilderKit Material buttons only in the dark-first pilot. */
+#bui.lab .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mdc-fab) {
+  --button-border-radius:6px;
+  --button-font-size:13px;
+  --button-line-height:20px;
+  --button-font-weight:500;
+  --button-padding-y:7px;
+  --button-padding-x:12px;
+  --button-text-color:var(--ops-ink);
+  --button-bg-color:var(--ops-control);
+  --button-bg-color-hover:var(--ops-hover);
+  --button-border-color:var(--ops-field-border);
+  --button-shadow-color:transparent;
+  --button-highlight-color:transparent;
+  --button-outline-color:var(--ops-focus);
+  --button-text-color-disabled:var(--ops-muted);
+  --button-bg-color-disabled:var(--ops-surface);
+}
+#bui.lab .mat-mdc-button-base.primary {
+  --button-text-color:var(--ops-accent-ink);
+  --button-bg-color:var(--ops-accent);
+  --button-bg-color-hover:color-mix(in srgb,var(--ops-accent) 88%,var(--ops-ink));
+  --button-border-color:var(--ops-accent);
+}
+#bui.lab .mat-mdc-button-base.tertiary { --button-bg-color:transparent; --button-border-color:transparent; }
+#bui.lab .mat-mdc-button-base.destructive { --button-text-color:var(--ops-danger); }
+/* Only the lab route gets a dark content canvas during this pilot. */
+.ops-v2-main:has(app-design-lab) { padding:0; background:#101113; }
+
+/* Shared action treatment: explicit primary actions only, never status chips or shop-branded public pages. */
+.ops-v2-shell, #bui.lab {
+  --ops-action: #ff9554;
+  --ops-action-hover: #ffa66f;
+  --ops-action-active: #ed8240;
+  --ops-action-ink: #20140e;
+}
+#bui.lab .mat-mdc-button-base:not(.mat-mdc-icon-button):not(.mdc-fab) {
+  min-height:32px;
+  padding:5px 11px;
+  font-size:13px;
+  font-weight:500;
+  line-height:20px;
+  border-radius:6px;
+  transition:background-color 120ms ease,border-color 120ms ease;
+}
+/* Set the rendered surface explicitly: the vendor variant uses pseudo-element backgrounds. */
+#bui.lab .mat-mdc-button-base.primary:not(:disabled):not(.mat-mdc-button-disabled),
+.ops-v2-shell :is(button,a):is(.primary-btn,.btn-primary,.settings-primary-action,.bg-brand,.bg-orange-500,.bg-orange-600):not(:disabled):not([aria-disabled="true"]) {
+  background:var(--ops-action) !important;
+  color:var(--ops-action-ink) !important;
+  border-color:var(--ops-action) !important;
+  border-radius:6px !important;
+  font-weight:600;
+  box-shadow:inset 0 1px 0 rgb(255 255 255 / .16);
+  transition:background-color 120ms ease,border-color 120ms ease;
+}
+#bui.lab .mat-mdc-button-base.primary:not(:disabled):not(.mat-mdc-button-disabled)::before,
+#bui.lab .mat-mdc-button-base.primary:not(:disabled):not(.mat-mdc-button-disabled)::after { display:none; }
+#bui.lab .mat-mdc-button-base.primary:not(:disabled):not(.mat-mdc-button-disabled):hover,
+.ops-v2-shell :is(button,a):is(.primary-btn,.btn-primary,.settings-primary-action,.bg-brand,.bg-orange-500,.bg-orange-600):not(:disabled):not([aria-disabled="true"]):hover { background:var(--ops-action-hover) !important; border-color:var(--ops-action-hover) !important; }
+#bui.lab .mat-mdc-button-base.primary:not(:disabled):not(.mat-mdc-button-disabled):active,
+.ops-v2-shell :is(button,a):is(.primary-btn,.btn-primary,.settings-primary-action,.bg-brand,.bg-orange-500,.bg-orange-600):not(:disabled):not([aria-disabled="true"]):active { background:var(--ops-action-active) !important; border-color:var(--ops-action-active) !important; }
+.ops-v2-shell :is(button,a):is(.primary-btn,.btn-primary,.settings-primary-action,.secondary-btn,.btn-secondary) { border-radius:6px !important; }
+#bui.lab .mat-mdc-button-base:focus-visible { outline:2px solid var(--ops-focus); outline-offset:2px; }
+
+/* Opscend standard select chevron */
+
+.ops-mat-select {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.ops-mat-select .mat-mdc-select-arrow-wrapper {
+  display: none !important;
+}
+
+.ops-v2-shell .ops-mat-select .mat-mdc-select-trigger,
+#bui.lab .ops-mat-select .mat-mdc-select-trigger {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 38px 0 12px;
+}
+
+.ops-mat-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  background-color: #a0a1aa;
+
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+
+  transform: translateY(-50%);
+  transition: transform 120ms ease;
+}
+
+.ops-mat-select[aria-expanded="true"]::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+/* Repairs workspace: scoped shared controls and Material overlay. */
+.ops-v2-main:has(app-repairs-overview) { background:#101113; padding:0; }
+.repairs-v2 .ops-select-shell { --ops-control:#202126; --ops-ink:#ececef; --ops-field-border:#45464e; }
+.repairs-v2 .ops-mat-select { color:#ececef; font-size:13px; }
+.ops-v2-shell .repairs-v2 .ops-mat-select .mat-mdc-select-trigger { min-height:34px; }
+.repairs-v2 .mat-mdc-select-value { color:#ececef; }
+.repairs-v2 .ops-select-shell:focus-within { border-color:#ff9554; }
+.cdk-overlay-pane .ops-dark-select-panel.mat-mdc-select-panel { background:#191a1e; border:1px solid #45464e; border-radius:8px; padding:4px; margin-block:4px; box-shadow:0 8px 24px #0005; color:#ececef; }
+.cdk-overlay-pane .ops-dark-select-panel .mat-mdc-option { min-height:34px; padding-inline:10px; border-radius:5px; color:#ececef; font-size:13px; }
+.cdk-overlay-pane .ops-dark-select-panel .mdc-list-item__primary-text { color:#ececef; font-size:13px; }
+.cdk-overlay-pane .ops-dark-select-panel .mat-mdc-option:is(:hover,.mat-mdc-option-active) { background:#28292f; }
+.cdk-overlay-pane .ops-dark-select-panel .mat-mdc-option.mdc-list-item--selected { background:#352a22; }
+.repairs-v2 :is(app-table-pagination,app-table-page-size) .bg-white { background:#191a1e; }
+.repairs-v2 :is(app-table-pagination,app-table-page-size) :is(.text-gray-500,.text-gray-600,.text-gray-700) { color:#a0a1aa; }
+.repairs-v2 :is(app-table-pagination,app-table-page-size) .border-gray-200 { border-color:#303137; }
+.repairs-v2 app-table-pagination button:hover:not(:disabled) { background:#28292f; }
+.repairs-v2 app-table-page-size select { color:#ececef; color-scheme:dark; border-radius:6px; }
+
+/* Reusable compact workspace controls. */
+.ops-v2-shell .ops-action-button { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:34px; padding:0 11px; border:1px solid #45464e; border-radius:6px; font:500 13px/20px Inter,system-ui,sans-serif; color:#ececef; background:#202126; cursor:pointer; white-space:nowrap; }
+.ops-v2-shell .ops-action-button:hover { background:#28292f; }
+.ops-search-field { display:flex; align-items:center; gap:8px; height:34px; width:min(260px,100%); padding:0 10px; background:#202126; color:#a0a1aa; border:1px solid #45464e; border-radius:6px; box-sizing:border-box; }
+.ops-v2-shell .ops-search-field input { flex:1; min-width:0; border:0; background:transparent; padding:0; height:100%; font:400 13px/20px Inter,system-ui,sans-serif; color:#ececef; outline:none; }
+.ops-search-field:focus-within { border-color:#ff9554; }
+.ops-search-field lucide-icon { display:flex; flex:none; }
+.ops-filter-popover { position:relative; }
+.ops-filter-popover summary { list-style:none; }
+.ops-filter-popover summary::-webkit-details-marker { display:none; }
+.ops-filter-panel { position:absolute; top:calc(100% + 6px); left:0; z-index:20; width:min(260px,80vw); display:grid; gap:10px; padding:12px; border:1px solid #45464e; border-radius:8px; background:#191a1e; box-shadow:0 8px 24px #0005; }
+.ops-filter-heading { display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+.ops-text-action { color:#ff9554; font-size:12px; cursor:pointer; }
+.ops-count { background:#35302c; color:#ff9554; padding:0 5px; border-radius:4px; }
+.ops-v2-shell .ops-pagination-dark { background:#191a1e; color:#a0a1aa; padding:8px 12px; gap:8px; font-size:12px; border-color:#303137; border-radius:0 0 6px 6px; }
+.ops-pagination-dark :is(.text-sm,.text-gray-700,.text-gray-500) { color:#a0a1aa; font-size:12px; }
+.ops-pagination-dark button { width:30px; height:30px; border-radius:6px; }
+.ops-pagination-dark .ops-page-size { width:116px; --ops-control:#202126; --ops-ink:#ececef; --ops-field-border:#45464e; }
+.ops-v2-shell .ops-pagination-dark .ops-mat-select .mat-mdc-select-trigger { min-height:30px; font-size:12px; }
+
+.ops-v2-shell .ops-pagination-dark .ops-page-size { width:150px; min-width:150px; }
+
+/* Shared sticky table headers: opt in with .ops-table-scroll. */
+.ops-table-scroll > table > thead > tr > th {
+  position:sticky; top:0; z-index:1; background:#202126;
+  box-shadow:inset 0 -1px #303137;
+}
+.ops-table-scroll:focus-visible { outline:2px solid #ff9554; outline-offset:-2px; }
+.ops-v2-main:has(app-repairs-overview) > div > app-repairs { display:block; height:100%; min-height:0; min-width:0; }
+@media (min-height:541px) {
+  .ops-v2-main:has(app-repairs-overview) { overflow:hidden; }
+}
+
+/* Full-page tables: fill the remaining bounded flex workspace.
+   Opt in only when the parent provides a definite available height. */
+@media (min-height:541px) {
+  .ops-table-workspace {
+    display:flex; flex-direction:column; flex:1 1 0%;
+    min-height:0; min-width:0;
+  }
+  .ops-table-workspace > .ops-table-scroll,
+  .ops-table-workspace > .ops-table-state {
+    flex:1 1 0%; min-height:0; min-width:0; overflow:auto;
+  }
+  .ops-table-workspace > .ops-table-state {
+    padding-block:16px; justify-content:safe center;
+  }
+  .ops-table-workspace > app-table-pagination { flex:0 0 auto; }
+}
+
+/* Interactive cursor standards */
+.ops-v2-shell :is(a[href], a[routerlink], button, [role="button"], [role="link"], summary, label:has(input[type="file"])) {
+  cursor: pointer;
+}
+
+.ops-v2-shell :is(button:disabled, [aria-disabled="true"], input:disabled, select:disabled) {
+  cursor: not-allowed;
+}
+
+/* V2 aligned control rows */
+.ops-control-row { --ops-row-control-height: 36px; align-items: center; }
+.ops-v2-shell .ops-control-row > :is(button, .ops-action-button, .ops-select-shell, .ops-search-field),
+.ops-v2-shell .ops-control-row > :is(div, label) > input:not([type="checkbox"]):not([type="radio"]),
+.ops-v2-shell .ops-control-row > input:not([type="checkbox"]):not([type="radio"]) {
+  box-sizing: border-box;
+  height: var(--ops-row-control-height);
+  min-height: var(--ops-row-control-height);
+  max-height: var(--ops-row-control-height);
+  margin-block: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ops-v2-shell .ops-control-row > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding-block: 0; white-space: nowrap;
+  border: 1px solid #45464e;
+}
+.ops-v2-shell .ops-control-row > button.bg-brand {
+  background: #ff9554; border-color: #ff9554; color: #20140e;
+}
+.ops-v2-shell .ops-control-row > button[aria-label="Customer actions"] {
+  width: var(--ops-row-control-height); min-width: var(--ops-row-control-height);
+  padding: 0; flex-shrink: 0;
+}
+.ops-v2-shell .ops-control-row .ops-select-shell {
+  display: flex; align-items: center; min-width: 0;
+  --ops-ink: #ececef; --ops-control: #202126;
+  --mat-select-enabled-trigger-text-color: #ececef;
+  --mat-select-placeholder-text-color: #a0a1aa;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select {
+  display: block; width: 100%; color: #ececef; font-size: 13px;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select .mat-mdc-select-trigger {
+  box-sizing: border-box; height: calc(var(--ops-row-control-height) - 2px);
+  min-height: 0; max-height: none; align-items: center;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select :is(.mat-mdc-select-value, .mat-mdc-select-value-text, .mat-mdc-select-min-line) { color: #ececef; }
+.ops-v2-shell .ops-control-row .ops-mat-select .mat-mdc-select-placeholder { color: #a0a1aa; }
+.ops-v2-shell .ops-control-row .ops-mat-select.mat-mdc-select-disabled :is(.mat-mdc-select-value, .mat-mdc-select-value-text, .mat-mdc-select-min-line) { color: #85858f; }
+.ops-v2-shell .ops-control-row > button:disabled { cursor: not-allowed; }
+
+/* Products workspace: match the actual routed host. */
+.ops-v2-main:has(app-products-overview) { padding:0; background:#101113; overflow:hidden; }
+.ops-v2-main:has(app-products-overview) > div { height:100%; min-height:0; background:#101113; }
+
+/* Settings uses BuilderKit's dark scheme, not its legacy light pilot. */
+#bui:is(.settings-home-v2, .settings-shell-v2) {
+  color-scheme: dark;
+  --scheme: dark;
+  --ops-ink: #ececef;
+  --ops-muted: #a0a1aa;
+  --ops-border: #303137;
+  --ops-surface: #191a1e;
+  --ops-canvas: #101113;
+  --color-neutral-12: #ececef;
+  --color-neutral-a11: #a0a1aa;
+  color: var(--ops-ink);
+}
+#bui:is(.settings-home-v2, .settings-shell-v2) .settings-v2-header h1 {
+  color: #ececef;
+}
+#bui.settings-shell-v2 .settings-v2-back.mat-mdc-icon-button {
+  --icon-button-text-color: #a0a1aa;
+  color: #a0a1aa;
+}
+#bui.settings-shell-v2 .settings-v2-back:hover { color: #ececef; }
+#bui.settings-home-v2 .settings-v2-links.mat-mdc-card.mat-mdc-card-outlined {
+  --card-bg-color: #191a1e;
+  --card-border-color: #303137;
+  --card-text-color: #ececef;
+  --card-padding: 0px;
+  --card-gap-y: 0px;
+  --card-border-radius: 8px;
+  --card-shadow-color: transparent;
+  background: var(--card-bg-color);
+  border-color: var(--card-border-color);
+  color: var(--card-text-color);
+  padding: 0;
+  gap: 0;
+  box-shadow: none;
+}
+#bui.settings-home-v2 .settings-v2-links.mat-mdc-card.mat-mdc-card-outlined::before {
+  display: none;
+}
+#bui.settings-home-v2 .settings-v2-link { color: #ececef; }
+#bui.settings-home-v2 .settings-v2-link:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
+}
+#bui.settings-home-v2 .settings-v2-link:last-child,
+#bui.settings-home-v2 .settings-v2-link:nth-last-child(2):nth-child(odd) {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  #bui.settings-home-v2 .settings-v2-link:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid #303137; }
+}

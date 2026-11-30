@@ -1,5 +1,5 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   BlocksIcon,
@@ -9,8 +9,8 @@ import {
   PowerIcon,
   SaveIcon,
   ShieldCheckIcon,
-} from 'lucide-angular';
-import { LucideAngularModule } from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
+import { OpscendIconComponent } from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { OpscendApp, OpscendAppSettingField, OpscendAppSettingsSection } from '../../../core/apps/model';
@@ -22,7 +22,8 @@ import { SettingsLayoutComponent } from '../settings-layout/settings-layout';
 @Component({
   selector: 'app-opscend-apps-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule, SettingsLayoutComponent],
+  imports: [FormsModule, OpscendIconComponent, SettingsLayoutComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './apps.html',
 })
 export class OpscendAppsSettings implements OnInit {

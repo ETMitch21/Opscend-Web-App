@@ -1,6 +1,6 @@
-import { CommonModule } from '@angular/common';
+
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -26,7 +26,8 @@ interface ShopResponse {
 @Component({
   selector: 'app-shop-settings-page',
   standalone: true,
-  imports: [SettingsLayoutComponent, CommonModule, FormsModule],
+  imports: [SettingsLayoutComponent, FormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shop-settings.html',
 })
 export class ShopSettings implements OnInit {

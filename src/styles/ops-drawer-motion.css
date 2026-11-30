@@ -1,0 +1,70 @@
+/* Opscend V2: shared drawer motion. Only explicitly identified drawers. */
+:root {
+  --ops-drawer-enter: 220ms;
+  --ops-drawer-exit: 180ms;
+  --ops-drawer-ease: cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes ops-v2-drawer-in { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes ops-v2-drawer-out { from { translate: 0 0; } to { translate: 100% 0; } }
+@keyframes ops-v2-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ops-v2-backdrop-out { from { opacity: 1; } to { opacity: 0; } }
+.ops-drawer-enter { animation: ops-v2-drawer-in var(--ops-drawer-enter) var(--ops-drawer-ease) both; }
+.ops-drawer-leave { animation: ops-v2-drawer-out var(--ops-drawer-exit) ease-in both; pointer-events: none; }
+.ops-drawer-backdrop-enter { animation: ops-v2-backdrop-in var(--ops-drawer-enter) ease both; }
+.ops-drawer-backdrop-leave { animation: ops-v2-backdrop-out var(--ops-drawer-exit) ease both; pointer-events: none; }
+
+@keyframes ops-v2-overlay-in { from { background-color: transparent; } }
+@keyframes ops-v2-overlay-out { to { background-color: transparent; } }
+.ops-drawer-overlay-enter { animation: ops-v2-overlay-in var(--ops-drawer-enter) ease both; }
+.ops-drawer-overlay-leave { animation: ops-v2-overlay-out var(--ops-drawer-exit) ease both; }
+
+/* Native dialogs: preserve showModal(), focus handling and top-layer placement. */
+dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer) {
+  translate: 100% 0;
+  transition: translate var(--ops-drawer-exit) ease-in,
+    display var(--ops-drawer-exit) allow-discrete,
+    overlay var(--ops-drawer-exit) allow-discrete;
+}
+dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer)[open] {
+  translate: 0 0;
+  transition-duration: var(--ops-drawer-enter);
+  transition-timing-function: var(--ops-drawer-ease);
+}
+@starting-style {
+  dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer)[open] { translate: 100% 0; }
+}
+dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer)::backdrop {
+  opacity: 0;
+  transition: opacity var(--ops-drawer-exit) ease,
+    display var(--ops-drawer-exit) allow-discrete,
+    overlay var(--ops-drawer-exit) allow-discrete;
+}
+dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer)[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--ops-drawer-enter);
+}
+@starting-style {
+  dialog:is(.rd-tool-drawer, .lab-drawer, .customer-edit-drawer)[open]::backdrop { opacity: 0; }
+}
+
+/* Material side dialogs only; leave centered modals and menus alone. */
+.cdk-overlay-pane.ops-new-customer-panel { animation: none !important; }
+.ops-new-customer-panel .mat-mdc-dialog-container,
+.ops-new-customer-panel .mdc-dialog__container {
+  opacity: 1 !important;
+  transition: none !important;
+}
+.ops-new-customer-panel .mat-mdc-dialog-surface {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.ops-new-customer-panel .mat-mdc-dialog-container.mdc-dialog--opening .mat-mdc-dialog-surface {
+  animation: ops-v2-drawer-in var(--ops-drawer-enter) var(--ops-drawer-ease) both;
+}
+.ops-new-customer-panel .mat-mdc-dialog-container.mdc-dialog--closing .mat-mdc-dialog-surface {
+  animation: ops-v2-drawer-out var(--ops-drawer-exit) ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ops-drawer-enter: 1ms; --ops-drawer-exit: 1ms; }
+}

@@ -1,75 +1,36 @@
-<div class="mx-auto mt-4 max-w-6xl px-4 pb-10">
-  <div class="mb-5 flex items-center justify-between gap-4">
+<div class="ops-v2-intake ops-v2-flow ops-repair-builder">
+  <div class="ops-builder-header flex items-center justify-between gap-4">
     <div class="flex items-center gap-2">
       <button
         type="button"
         class="cursor-pointer text-sm font-medium hover:text-brand"
-        [routerLink]="['/repairs']"
+        [routerLink]="[quoteMode ? '/quote-requests' : '/repairs']"
       >
         <lucide-icon [name]="leftChevronIcon"></lucide-icon>
       </button>
 
       <div>
-        <h1 class="text-2xl font-semibold text-gray-900">Create Repair</h1>
+        <h1 class="ops-builder-title text-2xl font-semibold text-gray-900">{{ quoteMode ? 'New quote' : 'New repair' }}</h1>
       </div>
     </div>
 
-    <button
-      type="button"
-      class="cursor-pointer rounded-xl bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-70"
-      [disabled]="currentStep() === 'review' ? !canCreateRepair() : creatingRepair"
-      (click)="onPrimaryAction()"
-    >
-      {{ primaryButtonLabel() }}
-    </button>
   </div>
 
   <form
     [formGroup]="newRepairForm"
-    class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"
+    class="grid gap-5 ops-intake-grid ops-create-full"
   >
-    <div class="space-y-5">
-      <div class="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
-        <div class="grid gap-2 sm:grid-cols-5">
-          @for (step of steps; track step.key; let index = $index) {
-          <button
-            type="button"
-            class="cursor-pointer rounded-2xl border px-3 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-45"
-            [disabled]="isStepDisabled(step.key)"
-            [ngClass]="currentStep() === step.key
-                            ? 'border-brand bg-brand/5 shadow-sm'
-                            : isStepComplete(step.key)
-                                ? 'border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50'
-                                : 'border-gray-200 bg-white hover:bg-gray-50'"
-            (click)="goToStep(step.key)"
-          >
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-semibold text-gray-900"
-                >{{ step.label }}</span
-              >
-            </div>
-            <p class="mt-1 text-xs text-gray-500">{{ step.eyebrow }}</p>
-          </button>
-          }
-        </div>
-      </div>
-
-      <div class="rounded-3xl border border-gray-200 bg-white shadow-sm">
-        @if (currentStep() === 'customer') {
-        <section class="p-6">
-          <div class="mb-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-              Step 1
-            </p>
+    <div class="ops-builder-body">
+      <div class="ops-create-sections ops-builder-grid">
+        @if (true) {
+        <section class="ops-create-section ops-builder-customer p-4" [class.ops-identity-selected]="!!selectedCustomer">
+          <div class="mb-6" [class.sr-only]="!!selectedCustomer">
             <h2 class="mt-1 text-xl font-semibold text-gray-900">
-              Choose the customer
+              Customer
             </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Search an existing customer or create a new one.
-            </p>
           </div>
 
-          @if (!newCustomer) {
+          @if (!newCustomer && !selectedCustomer) {
           <div class="relative" (click)="$event.stopPropagation()">
             <input
               type="text"
@@ -132,27 +93,11 @@
             }
           </div>
           } @if (selectedCustomer) {
-          <div
-            class="mt-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4"
-          >
-            <div class="flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-gray-900">
-                  {{ selectedCustomer.name || 'Unnamed Customer' }}
-                </p>
-                <p class="truncate text-xs text-gray-500">
-                  {{ selectedCustomer.email || 'No email' }} · {{
-                  selectedCustomer.phone || 'No phone' | phone }}
-                </p>
-              </div>
-              <button
-                type="button"
-                class="cursor-pointer shrink-0 rounded-md px-2 py-1 text-xs font-medium text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-                (click)="clearSelectedCustomer()"
-              >
-                Clear
-              </button>
-            </div>
+          <div class="ops-create-compact">
+            <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Customer" [size]="20"></lucide-icon></span>
+            <div class="min-w-0 flex-1"><span class="ops-identity-label">Customer</span><p class="font-medium break-words">{{ customerSummary() }}</p><p class="text-xs text-gray-500 break-words">{{ customerSecondarySummary() }}</p></div>
+            <lucide-icon class="ops-create-check" [name]="flowIcons.Check" [size]="16"></lucide-icon>
+            <button type="button" class="ops-create-edit" (click)="clearSelectedCustomer()">Change</button>
           </div>
           } @if (newCustomer) {
           <div
@@ -285,19 +230,12 @@
           </div>
           }
         </section>
-        } @if (currentStep() === 'device') {
-        <section class="p-6">
-          <div class="mb-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-              Step 2
-            </p>
+        } @if (isStepComplete('customer')) {
+        <section class="ops-create-section ops-builder-device p-4" [class.ops-identity-selected]="!!selectedDevice">
+          <div class="mb-6" [class.sr-only]="!!selectedDevice">
             <h2 class="mt-1 text-xl font-semibold text-gray-900">
-              Select the device
+              Device
             </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Use a saved customer device or add a new one from the device
-              catalog.
-            </p>
           </div>
 
           @if (!selectedDevice && !newDevice) {
@@ -368,24 +306,11 @@
             }
           </div>
           } @if (selectedDevice) {
-          <div class="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-4">
-            <div class="flex items-start justify-between gap-4">
-              <div class="min-w-0">
-                <p class="truncate text-sm font-semibold text-gray-900">
-                  {{ getDeviceDisplay(selectedDevice) }}
-                </p>
-                <p class="truncate text-xs text-gray-500">
-                  {{ getDeviceSecondary(selectedDevice) || 'No IMEI or serial on file' }}
-                </p>
-              </div>
-              <button
-                type="button"
-                class="cursor-pointer shrink-0 rounded-md px-2 py-1 text-xs font-medium text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
-                (click)="clearSelectedDevice()"
-              >
-                Clear
-              </button>
-            </div>
+          <div class="ops-create-compact">
+            <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Device" [size]="20"></lucide-icon></span>
+            <div class="min-w-0 flex-1"><span class="ops-identity-label">Device</span><p class="font-medium break-words">{{ deviceSummary() }}</p><p class="text-xs text-gray-500 break-words">{{ deviceSecondarySummary() }}</p></div>
+            <lucide-icon class="ops-create-check" [name]="flowIcons.Check" [size]="16"></lucide-icon>
+            <button type="button" class="ops-create-edit" (click)="clearSelectedDevice()">Change</button>
           </div>
           } @if (newDevice) {
           <div
@@ -423,31 +348,22 @@
                 </div>
 
                 <div class="relative">
-                  <select
+                  <mat-select panelClass="ops-select-panel"
                     id="techSpecsCategory"
                     formControlName="techSpecsCategorySearchControl"
-                    (change)="onDeviceCatalogCategoryChange()"
+                    (selectionChange)="onDeviceCatalogCategoryChange()"
                     [disabled]="loadingDeviceCatalogCategories"
-                    class="h-[52px] w-full cursor-pointer appearance-none rounded-2xl border border-gray-300 bg-white px-4 pr-10 text-sm text-gray-900 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-500 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
+                    class="ops-mat-select ops-flow-select"
                     [class.border-red-300]="newRepairForm.controls.techSpecsCategorySearchControl.invalid && newRepairForm.controls.techSpecsCategorySearchControl.touched"
                   >
-                    <option value="">
+                    <mat-option value="">
                       {{ loadingDeviceCatalogCategories ? 'Loading categories...' : 'Select a category' }}
-                    </option>
+                    </mat-option>
 
                     @for (category of deviceCatalogCategories; track category) {
-                    <option [value]="category">{{ category }}</option>
+                    <mat-option [value]="category">{{ category }}</mat-option>
                     }
-                  </select>
-
-                  <div
-                    class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-gray-400"
-                    aria-hidden="true"
-                  >
-                    <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4">
-                      <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
-                    </svg>
-                  </div>
+                  </mat-select>
                 </div>
 
                 @if (!loadingDeviceCatalogCategories && !deviceCatalogCategories.length) {
@@ -638,6 +554,7 @@
                 </p>
               </div>
 
+              <details class="sm:col-span-2 ops-optional"><summary>Optional device identifiers</summary><div class="grid gap-3 sm:grid-cols-2 mt-3">
               <div class="relative">
                 <input
                   type="text"
@@ -667,35 +584,42 @@
                   >Serial Number</label
                 >
               </div>
+              </div></details>
             </div>
           </div>
           }
         </section>
-        } @if (currentStep() === 'repair') {
-        <section class="p-6">
-          <div class="mb-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-              Step 3
-            </p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-900">
-              Repair pricing & parts
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Choose the repair type and its configured pricing option. Parts and
-              supplier links remain optional.
-            </p>
+        } @else {
+        <section class="ops-create-section ops-builder-device ops-create-placeholder" aria-disabled="true">
+          <div class="ops-create-compact">
+            <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Device" [size]="20"></lucide-icon></span>
+            <div class="min-w-0 flex-1"><span class="ops-identity-label">Device</span><p class="ops-placeholder-hint">Select a customer first</p></div>
           </div>
+        </section>
+        } @if (isStepComplete('customer') && isStepComplete('device')) {
+        <section class="ops-create-section ops-builder-repair p-4">
+          <div class="mb-6" [class.sr-only]="!(collapsedCreationSections.repair && isStepComplete('repair'))">
+            <h2 class="mt-1 text-xl font-semibold text-gray-900">Repair & pricing</h2>
+          </div>
+          @if (collapsedCreationSections.repair && isStepComplete('repair')) {
+            <div class="ops-create-compact">
+              <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Repair" [size]="20"></lucide-icon></span>
+              <div class="min-w-0 flex-1"><p class="font-medium break-words">{{ repairSummary() }}</p><p class="text-xs text-gray-500">{{ quotedPriceSummary() }}</p></div>
+              <lucide-icon class="ops-create-check" [name]="flowIcons.Check" [size]="16"></lucide-icon>
+              <button type="button" class="ops-create-edit" (click)="collapsedCreationSections.repair = false">Edit</button>
+            </div>
+          }
+          <div [hidden]="collapsedCreationSections.repair && isStepComplete('repair')">
 
-          <div class="space-y-6">
-            <div>
-              <div class="mb-3 flex items-center justify-between gap-3">
+
+          <div class="space-y-6 ops-pricing-workspace">
+            <div class="ops-need-row">
+              <div class="mb-3 flex items-center justify-between gap-3 ops-need-heading">
                 <div>
                   <h3 class="text-sm font-semibold text-gray-900">
                     Repair type
                   </h3>
-                  <p class="mt-1 text-xs text-gray-500">
-                    Select the type of work being completed.
-                  </p>
+
                 </div>
               </div>
 
@@ -707,27 +631,27 @@
               <div class="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-5">
                 <p class="text-sm font-semibold text-amber-900">No repair types are configured</p>
                 <p class="mt-1 text-xs leading-5 text-amber-700">
-                  Add repair types from Settings → Repair Pricing before creating priced repairs.
+                  Add repair types from Settings → Repair Pricing before creating quotes with saved repair types.
                 </p>
               </div>
               } @else {
-              <div class="-mx-1 overflow-x-auto px-1 pb-3">
-                <div class="flex min-w-max gap-3">
+              <div class="ops-builder-catalog">
+                <div class="ops-builder-catalog-list">
                   @for (need of repairNeeds; track need.key) {
                   <button
                     type="button"
-                    class="w-64 shrink-0 cursor-pointer rounded-2xl border px-4 py-4 text-left transition"
+                    class="ops-builder-option cursor-pointer rounded-2xl border px-4 py-4 text-left transition"
                     [ngClass]="newRepairForm.controls.repairNeedKey.value === need.key
                                         ? 'border-brand bg-brand/5 shadow-sm'
                                         : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'"
-                    (click)="selectRepairNeed(need)"
+                    [attr.aria-pressed]="newRepairForm.controls.repairNeedKey.value === need.key"
+                    (click)="newRepairForm.controls.repairNeedKey.value !== need.key && selectRepairNeed(need)"
                   >
-                    <div class="text-sm font-semibold text-gray-900">
-                      {{ need.shortLabel }}
-                    </div>
-                    <div class="mt-1 line-clamp-2 text-xs text-gray-500">
-                      {{ need.description }}
-                    </div>
+                    <lucide-icon class="ops-need-icon" [name]="repairNeedIcon(need.shortLabel)" [size]="22"></lucide-icon>
+                    <span class="ops-need-label">{{ need.shortLabel }}</span>
+                    @if (newRepairForm.controls.repairNeedKey.value === need.key) {
+                      <lucide-icon [name]="flowIcons.Check" [size]="15"></lucide-icon>
+                    }
                   </button>
                   }
                 </div>
@@ -741,55 +665,48 @@
             </div>
 
             @if (selectedRepairNeed()) {
-            <div class="rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
+            <div class="ops-price-section rounded-2xl border border-gray-200 bg-gray-50/70 p-4">
               <div class="mb-3">
                 <h3 class="text-sm font-semibold text-gray-900">
-                  Pricing option
+                  Pricing options
                 </h3>
-                <p class="mt-1 text-xs text-gray-500">
-                  Choose a saved quality tier or use Custom price for this repair.
-                </p>
+
               </div>
 
-              <div class="grid gap-3">
-                @for (service of repairServicesForSelectedNeed(); track
-                service.key) {
-                <button
-                  type="button"
-                  class="cursor-pointer rounded-2xl border bg-white px-4 py-4 text-left transition"
-                  [ngClass]="newRepairForm.controls.repairServiceKey.value === service.key
-                                    ? 'border-brand bg-brand/5 shadow-sm'
-                                    : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'"
-                  (click)="selectRepairService(service)"
-                >
-                  <div class="flex items-start justify-between gap-4">
-                    <div class="min-w-0">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-sm font-semibold text-gray-900">
-                          {{ service.label }}
+              <div class="ops-price-grid">
+                @for (service of repairServicesForSelectedNeed(); track service.key) {
+                  <article class="ops-price-card" [class.is-selected]="newRepairForm.controls.repairServiceKey.value === service.key">
+                    <button type="button" class="ops-price-choice"
+                      [attr.aria-pressed]="newRepairForm.controls.repairServiceKey.value === service.key"
+                      (click)="newRepairForm.controls.repairServiceKey.value !== service.key && selectRepairService(service)">
+                      <span class="ops-price-heading">
+                        <span>{{ isCustomRepair() ? 'Custom repair' : service.label }}</span>
+                        <span class="ops-price-indicator" aria-hidden="true">
+                          @if (newRepairForm.controls.repairServiceKey.value === service.key) {
+                            <lucide-icon [name]="flowIcons.Check" [size]="12"></lucide-icon>
+                          }
                         </span>
-                        @if (service.requiresManualReview) {
-                        <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
-                          Manual review
-                        </span>
-                        }
-                      </div>
-                      <div class="mt-1 text-xs leading-5 text-gray-500">
-                        {{ service.description }}
-                      </div>
-                      @if (repairPricingOptionMeta(service)) {
-                      <div class="mt-2 text-[11px] font-medium text-gray-400">
-                        {{ repairPricingOptionMeta(service) }}
-                      </div>
+                      </span>
+                      <span class="ops-price-amount">{{ newRepairForm.controls.repairServiceKey.value === service.key && newRepairForm.controls.quotedPriceDollars.value != null ? formatCents(newRepairForm.controls.quotedPriceDollars.value! * 100) : repairPricingOptionPriceLabel(service) }}</span>
+                      <span class="ops-price-meta">
+                        @if (service.durationMins) { <span>{{ service.durationMins }} min</span> }
+                      </span>
+                      @if (service.productName || service.serviceName) {
+                        <span class="ops-price-product" [title]="service.productName || service.serviceName || ''">{{ service.productName || service.serviceName }}</span>
                       }
-                    </div>
-                    <div
-                      class="shrink-0 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-700"
-                    >
-                      {{ repairPricingOptionPriceLabel(service) }}
-                    </div>
-                  </div>
-                </button>
+                    </button>
+                    @if (newRepairForm.controls.repairServiceKey.value === service.key) {
+                      <details class="ops-price-editor ops-price-adjust" [open]="isCustomRepair() || service.fixedPriceCents == null || newRepairForm.controls.quotedPriceDollars.invalid">
+                        <summary>{{ isCustomRepair() || service.fixedPriceCents == null ? 'Enter repair pricing' : 'Adjust price' }}</summary>
+                        @if (isCustomRepair()) {
+                          <label for="customerNotes">Repair description</label>
+                          <textarea id="customerNotes" rows="2" formControlName="customerNotes" placeholder="Describe the repair..." aria-required="true"></textarea>
+                        }
+                        <label for="quotedPriceDollars">{{ service.key.startsWith('manual:') ? 'Enter price' : 'Final quoted price' }}</label>
+                        <div class="ops-price-input"><span aria-hidden="true">$</span><input id="quotedPriceDollars" type="number" min="0" step="0.01" formControlName="quotedPriceDollars" placeholder="0.00" [class.border-red-300]="newRepairForm.controls.quotedPriceDollars.invalid && newRepairForm.controls.quotedPriceDollars.touched" /></div>
+                      </details>
+                    }
+                  </article>
                 }
               </div>
 
@@ -799,16 +716,12 @@
               }
             </div>
             } @if (selectedRepairService()) {
-            <div class="rounded-2xl border border-gray-200 bg-white p-4">
-              <div class="flex items-start justify-between gap-4">
+            <div class="ops-parts-section">
+              <div class="flex items-center justify-between gap-4">
                 <div>
                   <h3 class="text-sm font-semibold text-gray-900">
                     Parts & inventory
                   </h3>
-                  <p class="mt-1 text-xs text-gray-500">
-                    Optional. Check inventory or MobileSentrix only when you
-                    need part confirmation.
-                  </p>
                 </div>
 
                 <button
@@ -1026,79 +939,48 @@
             </div>
             }
 
-            <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_220px]">
-              <div class="relative">
-                <textarea
-                  id="customerNotes"
-                  rows="4"
-                  placeholder=" "
-                  formControlName="customerNotes"
-                  class="peer w-full resize-none rounded-2xl border border-gray-300 bg-white px-4 pb-2 pt-6 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  [class.border-red-300]="newRepairForm.controls.customerNotes.invalid && newRepairForm.controls.customerNotes.touched"
-                ></textarea>
-                <label
-                  for="customerNotes"
-                  class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500"
-                >
-                  Customer notes
-                </label>
-                <div class="mt-1 flex justify-between text-xs text-gray-400">
-                  <span>Optional context from the customer.</span>
-                  <span
-                    >{{ newRepairForm.controls.customerNotes.value.length }} /
-                    500</span
-                  >
-                </div>
-              </div>
+            @if (!isCustomRepair()) {
+              <details class="ops-price-notes" [open]="!!newRepairForm.controls.customerNotes.value">
+                <summary><lucide-icon [name]="flowIcons.Notes" [size]="16"></lucide-icon><span>Add customer notes</span><lucide-icon class="ops-notes-chevron" [name]="flowIcons.Down" [size]="14"></lucide-icon></summary>
+                <label class="sr-only" for="customerNotes">Customer notes</label>
+                <textarea id="customerNotes" rows="2" formControlName="customerNotes" placeholder="Add customer notes..." [class.border-red-300]="newRepairForm.controls.customerNotes.invalid && newRepairForm.controls.customerNotes.touched"></textarea>
+                <span class="ops-price-count">{{ newRepairForm.controls.customerNotes.value.length }} / 500</span>
+              </details>
+            }
 
-              <div>
-                <div class="relative">
-                  <input
-                    type="number"
-                    id="quotedPriceDollars"
-                    placeholder=" "
-                    formControlName="quotedPriceDollars"
-                    min="0"
-                    step="0.01"
-                    class="peer w-full rounded-2xl border border-gray-300 bg-white px-4 pb-2 pt-5 text-sm text-gray-900 focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    [class.border-red-300]="newRepairForm.controls.quotedPriceDollars.invalid && newRepairForm.controls.quotedPriceDollars.touched"
-                  />
-                  <label
-                    for="quotedPriceDollars"
-                    class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500"
-                    >Final quoted price</label
-                  >
-                </div>
-                <p class="mt-2 ps-1 text-xs text-gray-500">
-                  This becomes the repair service line item on the linked order.
-                </p>
-              </div>
-            </div>
+          </div>
+
+            @if (isStepComplete('repair')) { <div class="ops-create-collapse"><button type="button" class="ops-create-edit" (click)="collapsedCreationSections.repair = true">Done</button></div> }
           </div>
         </section>
-        } @if (currentStep() === 'service') {
-        <section class="p-6">
-          <div class="mb-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-              Step 4
-            </p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-900">
-              Service and scheduling
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Choose in-shop or on-site, then select an appointment time if
-              booking is enabled.
-            </p>
+        } @else {
+        <section class="ops-create-section ops-builder-repair ops-create-placeholder" aria-disabled="true">
+          <div class="ops-create-compact">
+            <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Repair" [size]="20"></lucide-icon></span>
+            <div class="min-w-0 flex-1"><span class="ops-identity-label">Repair & pricing</span><p class="ops-placeholder-hint">Select a device first</p></div>
           </div>
+        </section>
+        } @if (isStepComplete('customer') && isStepComplete('device') && isStepComplete('repair')) {
+        <section class="ops-create-section ops-builder-service p-4">
+          <div class="mb-6">
+            <h2 class="mt-1 text-xl font-semibold text-gray-900">
+              Service & scheduling
+            </h2>
+          </div>
+          @if (collapsedCreationSections.service && (quoteMode || isStepComplete('service'))) {
+            <div class="ops-create-compact">
+              <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Service" [size]="20"></lucide-icon></span>
+              <div class="min-w-0 flex-1"><p class="font-medium break-words">{{ serviceSummary() }}</p>@if (!quoteMode) { <p class="text-xs text-gray-500">{{ serviceSecondarySummary() }}</p> }</div>
+              <lucide-icon class="ops-create-check" [name]="flowIcons.Check" [size]="16"></lucide-icon>
+              <button type="button" class="ops-create-edit" (click)="collapsedCreationSections.service = false">Edit</button>
+            </div>
+          }
+          <div [hidden]="collapsedCreationSections.service && (quoteMode || isStepComplete('service'))">
+
 
           @if (onsiteEnabled()) {
-          <div class="rounded-2xl border border-gray-200 bg-white p-5">
-            <h3 class="text-base font-semibold text-gray-900">
-              Service Location
-            </h3>
-            <p class="mt-1 text-sm text-gray-500">
-              Choose whether this repair is in-shop or on-site.
-            </p>
+          <div class="ops-builder-location">
+            <h3 class="text-sm font-semibold text-gray-900">Service location</h3>
 
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
               <button
@@ -1107,12 +989,10 @@
                 [ngClass]="newRepairForm.controls.serviceMode.value === 'in_shop'
                                 ? 'border-brand bg-brand/5 shadow-sm'
                                 : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'"
+                [attr.aria-pressed]="newRepairForm.controls.serviceMode.value === 'in_shop'"
                 (click)="onServiceModeChange('in_shop')"
               >
-                <div class="text-sm font-semibold text-gray-900">In-Shop</div>
-                <div class="mt-1 text-xs text-gray-500">
-                  Customer brings the device in.
-                </div>
+                <span class="ops-location-choice"><lucide-icon [name]="locationIcons.Shop" [size]="22"></lucide-icon><span>In-shop</span>@if (newRepairForm.controls.serviceMode.value === 'in_shop') { <lucide-icon [name]="flowIcons.Check" [size]="15"></lucide-icon> }</span>
               </button>
 
               <button
@@ -1121,16 +1001,14 @@
                 [ngClass]="newRepairForm.controls.serviceMode.value === 'on_site'
                                 ? 'border-brand bg-brand/5 shadow-sm'
                                 : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50'"
+                [attr.aria-pressed]="newRepairForm.controls.serviceMode.value === 'on_site'"
                 (click)="onServiceModeChange('on_site')"
               >
-                <div class="text-sm font-semibold text-gray-900">On-Site</div>
-                <div class="mt-1 text-xs text-gray-500">
-                  You travel to the customer.
-                </div>
+                <span class="ops-location-choice"><lucide-icon [name]="locationIcons.Mobile" [size]="22"></lucide-icon><span>On-site</span>@if (newRepairForm.controls.serviceMode.value === 'on_site') { <lucide-icon [name]="flowIcons.Check" [size]="15"></lucide-icon> }</span>
               </button>
             </div>
           </div>
-          } @if (newRepairForm.controls.serviceMode.value === 'on_site') {
+          } @if (!quoteMode) { @if (newRepairForm.controls.serviceMode.value === 'on_site') {
           <div class="mt-5 grid gap-4">
             <div
               class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3"
@@ -1160,20 +1038,20 @@
                 </button>
               </div>
 
-              <select
+              <mat-select panelClass="ops-select-panel" placeholder="Select an address"
                 formControlName="serviceAddressId"
-                (change)="onServiceAddressSelectionChange()"
-                class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                (selectionChange)="onServiceAddressSelectionChange()"
+                class="ops-mat-select ops-flow-select"
                 [class.border-red-300]="newRepairForm.controls.serviceAddressId.invalid && newRepairForm.controls.serviceAddressId.touched"
               >
-                <option [ngValue]="null">Select an address</option>
+                <mat-option [value]="null">Select an address</mat-option>
                 @for (address of customerAddresses; track address.id) {
-                <option [value]="address.id">
+                <mat-option [value]="address.id">
                   {{ formatAddressLabel(address) }} — {{
                   formatAddressSummary(address) }}
-                </option>
+                </mat-option>
                 }
-              </select>
+              </mat-select>
 
               @if (loadingCustomerAddresses) {
               <p class="mt-2 text-xs text-gray-500">
@@ -1241,15 +1119,15 @@
                   />
                 </div>
                 <div>
-                  <select
+                  <mat-select panelClass="ops-select-panel"
                     formControlName="addressState"
-                    class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-brand"
+                    class="ops-mat-select ops-flow-select"
                   >
-                    <option value="">State</option>
+                    <mat-option value="">State</mat-option>
                     @for (state of states; track state.value) {
-                    <option [value]="state.value">{{ state.label }}</option>
+                    <mat-option [value]="state.value">{{ state.label }}</mat-option>
                     }
-                  </select>
+                  </mat-select>
                 </div>
                 <div>
                   <input
@@ -1301,7 +1179,7 @@
             </p>
           </div>
           } @if (shouldShowSchedulingPicker()) {
-          <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-4">
+          <div class="ops-booking-section">
             <app-scheduling-picker
               displayMode="inline"
               [inlineRequest]="schedulingRequest()"
@@ -1318,68 +1196,23 @@
             </p>
           </div>
           }
-        </section>
-        } @if (currentStep() === 'review') {
-        <section class="p-6">
-          <div class="mb-6">
-            <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-              Step 5
-            </p>
-            <h2 class="mt-1 text-xl font-semibold text-gray-900">
-              Review and create
-            </h2>
-            <p class="mt-1 text-sm text-gray-500">
-              Confirm everything before creating the repair, order, and
-              appointment.
-            </p>
+          } @else { <p class="text-xs text-gray-500">Confirm the address and appointment when converting the quote to a repair.</p> }
+
+            @if (quoteMode || isStepComplete('service')) { <div class="ops-create-collapse"><button type="button" class="ops-create-edit" (click)="collapsedCreationSections.service = true">Done</button></div> }
           </div>
-
-          <div class="grid gap-4">
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-              <p
-                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-              >
-                Customer
-              </p>
-              <p class="mt-1 text-sm font-semibold text-gray-900">
-                {{ customerSummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                {{ customerSecondarySummary() }}
-              </p>
-            </div>
-
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-              <p
-                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-              >
-                Device
-              </p>
-              <p class="mt-1 text-sm font-semibold text-gray-900">
-                {{ deviceSummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                {{ deviceSecondarySummary() }}
-              </p>
-            </div>
-
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-              <p
-                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-              >
-                Repair
-              </p>
-              <p class="mt-1 text-sm font-semibold text-gray-900">
-                {{ repairSummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                {{ repairSecondarySummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                Quoted price: {{ quotedPriceSummary() }}
-              </p>
-            </div>
-
+        </section>
+        } @else {
+        <section class="ops-create-section ops-builder-service ops-create-placeholder" aria-disabled="true">
+          <div class="ops-create-compact">
+            <span class="ops-create-icon"><lucide-icon [name]="flowIcons.Service" [size]="20"></lucide-icon></span>
+            <div class="min-w-0 flex-1"><span class="ops-identity-label">Service & scheduling</span><p class="ops-placeholder-hint">Choose a repair first</p></div>
+          </div>
+        </section>
+        }
+        @if (isStepComplete('repair') && (selectedPricingRequiresDeposit() || selectedDepositConfigurationError())) {
+          <section class="ops-create-section ops-deposit-section p-4">
+            <h2 class="text-lg font-semibold">Deposit</h2>
+            @if (quoteMode) { <p class="mt-2 text-sm text-gray-500">{{ selectedPricingRequiresDeposit() ? formatCents(selectedDepositAmountCents()) + ' required' : 'No deposit required' }}</p> }
             @if (selectedDepositConfigurationError()) {
             <div class="rounded-2xl border border-red-200 bg-red-50 p-4">
               <p class="text-xs font-semibold uppercase tracking-wide text-red-700">Deposit setup needs attention</p>
@@ -1388,14 +1221,12 @@
             </div>
             }
 
-            @if (selectedPricingRequiresDeposit()) {
-            <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            @if (!quoteMode && selectedPricingRequiresDeposit()) {
+            <div class="ops-deposit-panel rounded-2xl border border-amber-200 bg-amber-50 p-4">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p class="text-xs font-semibold uppercase tracking-wide text-amber-700">Deposit</p>
-                  <p class="mt-1 text-sm font-semibold text-amber-950">
-                    {{ formatCents(selectedDepositAmountCents()) }} required by the effective deposit rule
-                  </p>
+                  <p class="ops-deposit-label">Required deposit</p>
+                  <p class="ops-deposit-amount">{{ formatCents(selectedDepositAmountCents()) }}</p>
                   <p class="mt-1 text-xs leading-5 text-amber-800">
                     @if (adminDepositEnforcement === 'disabled') {
                     Internal deposit enforcement is disabled. This repair can be created immediately.
@@ -1458,114 +1289,24 @@
             </div>
             }
 
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-              <p
-                class="text-xs font-semibold uppercase tracking-wide text-gray-500"
-              >
-                Service
-              </p>
-              <p class="mt-1 text-sm font-semibold text-gray-900">
-                {{ serviceSummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                {{ serviceSecondarySummary() }}
-              </p>
-              <p class="mt-1 text-xs text-gray-500">
-                Trip fee: {{ tripFeeSummary() }}
-              </p>
-            </div>
-          </div>
-        </section>
+          </section>
         }
-
-        <div
-          class="flex items-center justify-between border-t border-gray-200 px-6 py-4"
-        >
-          <button
-            type="button"
-            class="cursor-pointer rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
-            [disabled]="currentStepIndex() === 0 || creatingRepair"
-            (click)="goBack()"
-          >
-            Back
-          </button>
-
-          <button
-            type="button"
-            class="cursor-pointer rounded-xl bg-brand px-5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-70"
-            [disabled]="currentStep() === 'review' ? !canCreateRepair() : creatingRepair"
-            (click)="onPrimaryAction()"
-          >
-            {{ primaryButtonLabel() }}
-          </button>
-        </div>
       </div>
     </div>
 
-    <aside class="lg:sticky lg:top-4 lg:self-start">
-      <div class="rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
-        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
-          Live Summary
-        </p>
-        <h2 class="mt-1 text-lg font-semibold text-gray-900">Repair draft</h2>
-
-        <div class="mt-5 space-y-4">
-          <div>
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-400"
-            >
-              Customer
-            </p>
-            <p class="mt-1 truncate text-sm font-semibold text-gray-900">
-              {{ customerSummary() }}
-            </p>
-            <p class="truncate text-xs text-gray-500">
-              {{ customerSecondarySummary() }}
-            </p>
-          </div>
-
-          <div class="border-t border-gray-100 pt-4">
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-400"
-            >
-              Device
-            </p>
-            <p class="mt-1 truncate text-sm font-semibold text-gray-900">
-              {{ deviceSummary() }}
-            </p>
-            <p class="truncate text-xs text-gray-500">
-              {{ deviceSecondarySummary() }}
-            </p>
-          </div>
-
-          <div class="border-t border-gray-100 pt-4">
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-400"
-            >
-              Repair
-            </p>
-            <p class="mt-1 line-clamp-3 text-sm font-semibold text-gray-900">
-              {{ repairSummary() }}
-            </p>
-            <p class="text-xs text-gray-500">{{ repairSecondarySummary() }}</p>
-            <p class="text-xs text-gray-500">
-              Quote: {{ quotedPriceSummary() }}
-            </p>
-          </div>
-
-          <div class="border-t border-gray-100 pt-4">
-            <p
-              class="text-xs font-semibold uppercase tracking-wide text-gray-400"
-            >
-              Service
-            </p>
-            <p class="mt-1 text-sm font-semibold text-gray-900">
-              {{ serviceSummary() }}
-            </p>
-            <p class="text-xs text-gray-500">{{ serviceSecondarySummary() }}</p>
-          </div>
-        </div>
+    <footer class="ops-create-footer">
+      <div class="ops-create-footer-total">
+        <span class="ops-footer-stat"><span>Estimated total</span><strong>{{ creationTotalSummary() }}</strong></span>
+        @if (selectedPricingRequiresDeposit()) { <span class="ops-footer-deposit"><span>Required deposit</span><b>{{ formatCents(selectedDepositAmountCents()) }}</b></span> }
+        @if (quoteMode) { <span class="text-xs text-gray-500">Saved as a draft</span> }
       </div>
-    </aside>
+      <div class="ops-create-footer-actions">
+        @if (!isStepComplete('customer')) { <span class="ops-builder-hint">Select a customer</span> }
+        @else if (!isStepComplete('device')) { <span class="ops-builder-hint">Select a device</span> }
+        @else if (!isStepComplete('repair')) { <span class="ops-builder-hint">Choose repair and pricing</span> }
+        @else if (!quoteMode && !isStepComplete('service')) { <span class="ops-builder-hint">Complete service details</span> }
+        <button type="button" class="bg-brand text-sm font-semibold disabled:opacity-50" [disabled]="quoteMode ? !canCreateQuote() : !canCreateRepair()" (click)="submitCreation()">{{ creationLabel() }}</button>
+      </div>
+    </footer>
   </form>
 </div>

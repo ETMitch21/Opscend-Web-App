@@ -1,4 +1,4 @@
-<div class="settings-typeahead" (mousedown)="cancelBlur()">
+<div class="settings-typeahead" [class.ops-typeahead-v2]="darkV2" (mousedown)="cancelBlur()">
   <div
     class="settings-typeahead-control"
     [class.is-open]="open"
@@ -62,7 +62,7 @@
     [cdkConnectedOverlayViewportMargin]="8"
     [cdkConnectedOverlayWidth]="typeaheadOrigin.elementRef.nativeElement.offsetWidth"
   >
-    <div class="settings-typeahead-popover" (mousedown)="cancelBlur()">
+    <div class="settings-typeahead-popover" [class.ops-typeahead-v2]="darkV2" (mousedown)="cancelBlur()">
       <div [id]="listboxId" role="listbox" class="settings-typeahead-list">
         @if (loading && !visibleItems.length) {
           <div class="settings-typeahead-state">

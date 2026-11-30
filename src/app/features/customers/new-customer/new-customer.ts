@@ -1,5 +1,8 @@
-import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatSelectModule } from '@angular/material/select';
+import { ViewEncapsulation } from '@angular/core';
+
+import { Component, DestroyRef, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { debounceTime, firstValueFrom, merge } from 'rxjs';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -31,12 +34,16 @@ type AddressForm = FormGroup<{
 
 @Component({
   selector: 'app-new-customer',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [FormsModule, ReactiveFormsModule, MatSelectModule],
+  encapsulation: ViewEncapsulation.None,
   templateUrl: './new-customer.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './new-customer.scss',
 })
 export class NewCustomer implements OnInit {
   private readonly router = inject(Router);
+  private readonly dialogRef = inject(MatDialogRef<NewCustomer, boolean>, { optional: true });
+  private readonly initial = inject<{ name?: string | null; email?: string | null; phone?: string | null }>(MAT_DIALOG_DATA, { optional: true });
   private readonly customersStore = inject(CustomersStore);
   private readonly toast = inject(ToastService);
   private readonly shopContext = inject(ShopContextService);
@@ -104,6 +111,9 @@ export class NewCustomer implements OnInit {
   ];
 
   async ngOnInit(): Promise<void> {
+    if (this.initial) {
+      this.newCustomerForm.patchValue({ name: this.initial.name ?? '', email: this.initial.email ?? '', phone: this.initial.phone ?? '' });
+    }
     const shop = await firstValueFrom(this.shopContext.load());
     this.shopCountry = shop?.address?.country || shop?.locale?.country || 'US';
 
@@ -119,6 +129,7 @@ export class NewCustomer implements OnInit {
       .subscribe(() => {
         void this.checkCustomerIdentity();
       });
+    if (this.initial) void this.checkCustomerIdentity();
   }
 
   public readonly newCustomerForm: NewCustomerForm = new FormGroup({
@@ -187,7 +198,7 @@ export class NewCustomer implements OnInit {
         city: '',
         state: '',
         postalCode: '',
-        country: 'US',
+        country: this.shopCountry,
         geo: null,
         notes: '',
         isDefault: true,
@@ -209,6 +220,7 @@ export class NewCustomer implements OnInit {
   openDuplicateCustomer(): void {
     const customer = this.duplicateCustomer();
     if (!customer) return;
+    this.dialogRef?.close(false);
     void this.router.navigate(['/customers', customer.id, 'edit']);
   }
 
@@ -242,6 +254,7 @@ export class NewCustomer implements OnInit {
   }
 
   async create(): Promise<void> {
+    if (this.working || this.customerIdentityChecking) return;
     if (this.newCustomerForm.invalid) {
       this.newCustomerForm.markAllAsTouched();
       return;
@@ -293,7 +306,7 @@ export class NewCustomer implements OnInit {
       }
 
       this.toast.success('Customer created', `${created.name} was created successfully.`);
-      void this.router.navigate(['customers', 'overview']);
+      this.dialogRef?.close(true);
     } catch (e: any) {
       this.toast.error(e);
     } finally {
@@ -302,6 +315,6 @@ export class NewCustomer implements OnInit {
   }
 
   cancel(): void {
-    void this.router.navigate(['customers', 'overview']);
+    if (!this.working) this.dialogRef?.close(false);
   }
 }

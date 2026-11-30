@@ -1,133 +1,128 @@
+<div id="bui" class="team-workspace contractor-payouts-workspace">
 <div class="px-6 pt-1 pb-6">
   <div class="flex flex-wrap items-start justify-between gap-4 pb-5">
     <div>
-      <p class="text-xs font-semibold uppercase tracking-wide text-brand">
-        Contractor Program
-      </p>
-      <h1 class="mt-1 text-2xl font-semibold text-gray-900">
+
+      <h1 class="mt-1 text-2xl font-semibold team-ink">
         Contractor Payouts
       </h1>
-      <p class="mt-1 max-w-2xl text-sm leading-6 text-gray-500">
-        Review pending contractor payouts, confirm the repair documentation,
-        approve payouts, process approved payouts through Stripe, and review
-        payout failures.
-      </p>
+
     </div>
 
-    <button
+    <button mat-stroked-button
       type="button"
-      class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
+      class="team-button cursor-pointer rounded-lg border team-border team-surface px-3 py-2 text-sm font-medium team-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
       [disabled]="payoutsStore.loading()"
       (click)="load()">
       Refresh
     </button>
   </div>
 
-  <div class="grid gap-4 md:grid-cols-3">
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+  <div class="team-metrics">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Pending</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Pending</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.pendingTotalCents()) }}
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-amber-bg team-amber">
           <lucide-icon [name]="clockIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Approved</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Approved</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.approvedTotalCents()) }}
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-blue-bg team-blue">
           <lucide-icon [name]="checkIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Paid</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Paid</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.paidTotalCents()) }}
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-emerald-bg team-emerald">
           <lucide-icon [name]="dollarIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="mt-4 grid gap-4 md:grid-cols-3">
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+  <div class="team-metrics">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Shop Available Balance</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Shop Available Balance</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.balance()?.availableCents ?? 0) }}
           </p>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs team-muted">
             Connected Stripe balance
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gray-50 text-gray-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-soft team-muted">
           <lucide-icon [name]="walletIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Shop Pending Balance</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Shop Pending Balance</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.balance()?.pendingCents ?? 0) }}
           </p>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs team-muted">
             Not yet available for payouts
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gray-50 text-gray-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-soft team-muted">
           <lucide-icon [name]="clockIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
 
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="rounded-lg border team-border team-surface p-5 ">
       <div class="flex items-center justify-between gap-3">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">Stripe Fees Covered</p>
-          <p class="mt-1 text-2xl font-semibold text-gray-900">
+          <p class="text-xs font-semibold   team-muted">Stripe Fees Covered</p>
+          <p class="mt-1 text-2xl font-semibold team-ink">
             {{ formatMoney(payoutsStore.totalShopDebitFeeCents()) }}
           </p>
-          <p class="mt-1 text-xs text-gray-500">
+          <p class="mt-1 text-xs team-muted">
             Paid by shop via debit gross-up
           </p>
         </div>
 
-        <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+        <div class="flex h-11 w-11 items-center justify-center rounded-lg team-orange-bg team-orange">
           <lucide-icon [name]="dollarIcon" [size]="20"></lucide-icon>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="mt-6 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 px-5 py-4">
+  <div class="team-table-card mt-4 rounded-lg border team-border team-surface">
+    <div class="flex flex-wrap items-center justify-between gap-4 border-b team-border px-5 py-4">
       <nav class="flex gap-5 text-sm font-medium">
         <button
           type="button"
@@ -135,7 +130,7 @@
           [class]="filterButtonClasses('pending')"
           (click)="setFilter('pending')">
           Pending
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().pending }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().pending }}</span>
         </button>
 
         <button
@@ -144,7 +139,7 @@
           [class]="filterButtonClasses('approved')"
           (click)="setFilter('approved')">
           Approved
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().approved }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().approved }}</span>
         </button>
 
         <button
@@ -153,7 +148,7 @@
           [class]="filterButtonClasses('processing')"
           (click)="setFilter('processing')">
           Processing
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().processing }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().processing }}</span>
         </button>
 
         <button
@@ -162,7 +157,7 @@
           [class]="filterButtonClasses('failed')"
           (click)="setFilter('failed')">
           Failed
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().failed }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().failed }}</span>
         </button>
 
         <button
@@ -171,7 +166,7 @@
           [class]="filterButtonClasses('paid')"
           (click)="setFilter('paid')">
           Paid
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().paid }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().paid }}</span>
         </button>
 
         <button
@@ -180,79 +175,79 @@
           [class]="filterButtonClasses('all')"
           (click)="setFilter('all')">
           All
-          <span class="ml-1 text-xs text-gray-400">{{ payoutsStore.counts().all }}</span>
+          <span class="ml-1 text-xs team-muted">{{ payoutsStore.counts().all }}</span>
         </button>
       </nav>
 
       <div class="flex items-center gap-4">
-        <p class="text-xs leading-5 text-gray-400">
+        <p class="text-xs leading-5 team-muted">
           Paid status is only set after a successful Stripe transfer.
         </p>
-        <app-table-page-size storageKey="contractor-payouts" [totalItems]="filteredPayouts().length"></app-table-page-size>
+
       </div>
     </div>
 
     @if (payoutsStore.loading()) {
     <div class="flex items-center justify-center gap-3 px-6 py-16">
-      <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin text-gray-400"></lucide-icon>
-      <span class="text-sm text-gray-500">Loading contractor payouts...</span>
+      <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin team-muted"></lucide-icon>
+      <span class="text-sm team-muted">Loading contractor payouts...</span>
     </div>
     } @else if (payoutsStore.error()) {
     <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-      <p class="text-sm font-medium text-red-600">{{ payoutsStore.error() }}</p>
+      <p class="text-sm font-medium team-red">{{ payoutsStore.error() }}</p>
 
-      <button
+      <button mat-flat-button
         type="button"
-        class="mt-4 cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+        class="team-button primary mt-4 cursor-pointer rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
         (click)="load()">
         Try Again
       </button>
     </div>
     } @else if (filteredPayouts().length === 0) {
     <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-      <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-500">
+      <div class="flex h-12 w-12 items-center justify-center rounded-lg team-soft team-muted">
         <lucide-icon [name]="dollarIcon" [size]="22"></lucide-icon>
       </div>
 
-      <h3 class="mt-4 text-base font-semibold text-gray-900">No payouts here</h3>
-      <p class="mt-1 max-w-md text-sm text-gray-500">
+      <h3 class="mt-4 text-base font-semibold team-ink">No payouts here</h3>
+      <p class="mt-1 max-w-md text-sm team-muted">
         Completed contractor repairs will create pending payouts automatically.
       </p>
     </div>
     } @else {
-    <div class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50/80">
+    <div class="team-table-scroll">
+      <table class="team-table min-w-full divide-y team-divide">
+        <thead class="team-soft">
           <tr>
-            <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
               Contractor
             </th>
-            <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
               Repair
             </th>
-            <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
               Amount
             </th>
-            <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
               Status
             </th>
-            <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
               Created
             </th>
-            <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            <th class="px-6 py-3.5 text-right text-xs font-semibold   team-muted">
               Actions
             </th>
           </tr>
         </thead>
 
-        <tbody class="divide-y divide-gray-200 bg-white">
+        <tbody class="divide-y team-divide team-surface">
           @for (payout of tablePagination.slice('contractor-payouts', filteredPayouts()); track payout.id) {
-          <tr class="transition hover:bg-gray-50/70">
+          <tr class="transition hover:team-soft">
             <td class="px-6 py-4 align-top">
-              <p class="text-sm font-semibold text-gray-900">
+              <p class="text-sm font-semibold team-ink">
                 {{ contractorLabel(payout) }}
               </p>
-              <p class="mt-1 max-w-[260px] truncate text-xs text-gray-500">
+              <p class="mt-1 max-w-[260px] truncate text-xs team-muted">
                 {{ contractorSubtext(payout) }}
               </p>
             </td>
@@ -263,12 +258,12 @@
                 [routerLink]="['/repairs/detail', payout.repairId]"
                 class="group inline-flex max-w-[360px] items-start gap-2 text-left">
                 <span>
-                  <span class="line-clamp-2 text-sm font-medium text-gray-900 group-hover:text-brand">
+                  <span class="line-clamp-2 text-sm font-medium team-ink group-hover:text-brand">
                     {{ repairLabel(payout) }}
                   </span>
 
                   @if (payout.repairStatus) {
-                  <span class="mt-1 block text-xs capitalize text-gray-500">
+                  <span class="mt-1 block text-xs capitalize team-muted">
                     {{ payout.repairStatus.replaceAll('_', ' ') }}
                   </span>
                   }
@@ -281,39 +276,39 @@
                 </lucide-icon>
               </a>
               } @else {
-              <span class="text-sm text-gray-400">No repair linked</span>
+              <span class="text-sm team-muted">No repair linked</span>
               }
 
               @if (payout.status === 'failed' && payout.failureReason) {
-              <div class="mt-3 rounded-xl border border-red-100 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
+              <div class="mt-3 rounded-xl border team-border team-red-bg px-3 py-2 text-xs leading-5 team-red">
                 {{ payout.failureReason }}
               </div>
               }
             </td>
 
             <td class="px-6 py-4 align-top">
-              <p class="text-sm font-semibold text-gray-900">
+              <p class="text-sm font-semibold team-ink">
                 {{ formatMoney(payout.totalCents) }}
               </p>
 
               @if (payout.stripeShopDebitAmountCents) {
-              <p class="mt-1 max-w-[280px] truncate text-xs text-gray-500">
+              <p class="mt-1 max-w-[280px] truncate text-xs team-muted">
                 {{ shopDebitLabel(payout) }}
               </p>
               } @else if (payout.note) {
-              <p class="mt-1 max-w-[260px] truncate text-xs text-gray-500">
+              <p class="mt-1 max-w-[260px] truncate text-xs team-muted">
                 {{ payout.note }}
               </p>
               }
 
               @if (payout.stripeShopDebitPaymentId) {
-              <p class="mt-1 max-w-[280px] truncate text-xs text-gray-400">
+              <p class="mt-1 max-w-[280px] truncate text-xs team-muted">
                 Shop debit: {{ shortStripeId(payout.stripeShopDebitPaymentId) }}
               </p>
               }
 
               @if (payout.stripeTransferId) {
-              <p class="mt-1 max-w-[280px] truncate text-xs text-gray-400">
+              <p class="mt-1 max-w-[280px] truncate text-xs team-muted">
                 Contractor transfer: {{ shortStripeId(payout.stripeTransferId) }}
               </p>
               }
@@ -328,7 +323,7 @@
             </td>
 
             <td class="px-6 py-4 align-top">
-              <p class="text-sm text-gray-600">
+              <p class="text-sm team-muted">
                 {{ formatDate(payout.createdAt) }}
               </p>
             </td>
@@ -338,15 +333,15 @@
                 @if (payout.repairId) {
                 <a
                   [routerLink]="['/repairs/detail', payout.repairId]"
-                  class="cursor-pointer rounded-lg border border-gray-200 px-3 py-1.5 text-sm font-medium text-gray-700 transition hover:border-brand hover:text-brand">
+                  class="cursor-pointer rounded-lg border team-border px-3 py-1.5 text-sm font-medium team-ink transition hover:border-brand hover:text-brand">
                   Review
                 </a>
                 }
 
                 @if (payout.status === 'pending' || payout.status === 'failed') {
-                <button
+                <button mat-stroked-button
                   type="button"
-                  class="cursor-pointer rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-medium text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  class="team-button cursor-pointer rounded-lg border team-border px-3 py-1.5 text-sm font-medium team-blue transition hover:team-blue-bg disabled:cursor-not-allowed disabled:opacity-60"
                   [disabled]="payoutsStore.saving()"
                   (click)="approvePayout(payout)">
                   Approve
@@ -354,9 +349,9 @@
                 }
 
                 @if (payout.status === 'approved') {
-                <button
+                <button mat-flat-button
                   type="button"
-                  class="cursor-pointer rounded-lg border border-emerald-200 px-3 py-1.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                  class="team-button primary cursor-pointer rounded-lg border team-border px-3 py-1.5 text-sm font-medium team-emerald transition hover:team-emerald-bg disabled:cursor-not-allowed disabled:opacity-60"
                   [disabled]="payoutsStore.saving()"
                   (click)="processPayout(payout)">
                   Process Payout
@@ -366,20 +361,20 @@
             </td>
           </tr>
 
-          <tr class="bg-gray-50/40">
+          <tr class="team-soft team-activity-row">
             <td colspan="6" class="px-6 pb-5 pt-0">
-              <div class="rounded-2xl border border-gray-100 bg-white px-4 py-4">
+              <details class="team-activity"><summary>Activity log</summary><div class="team-activity-body">
                 <div class="mb-3 flex items-center justify-between gap-4">
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-400">
+                    <p class="text-xs font-semibold   team-muted">
                       Activity Log
                     </p>
-                    <p class="mt-1 text-sm text-gray-500">
+                    <p class="mt-1 text-sm team-muted">
                       Payout movement from approval through Stripe processing.
                     </p>
                   </div>
 
-                  <p class="text-xs text-gray-400">
+                  <p class="text-xs team-muted">
                     {{ payout.id }}
                   </p>
                 </div>
@@ -396,15 +391,15 @@
                       </span>
 
                       <div class="min-w-0">
-                        <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <p class="text-xs font-semibold   team-muted">
                           {{ event.label }}
                         </p>
-                        <p class="mt-1 truncate text-sm font-semibold text-gray-900">
+                        <p class="mt-1 truncate text-sm font-semibold team-ink">
                           {{ event.value }}
                         </p>
 
                         @if (event.detail) {
-                        <p class="mt-1 line-clamp-2 text-xs leading-5 text-gray-500">
+                        <p class="mt-1 line-clamp-2 text-xs leading-5 team-muted">
                           {{ event.detail }}
                         </p>
                         }
@@ -413,14 +408,15 @@
                   </div>
                   }
                 </div>
-              </div>
+              </div></details>
             </td>
           </tr>
           }
         </tbody>
       </table>
     </div>
-        <app-table-pagination storageKey="contractor-payouts" [totalItems]="filteredPayouts().length" singularLabel="payout" pluralLabel="payouts" ></app-table-pagination>
+        <app-table-pagination [compactDark]="true" storageKey="contractor-payouts" [totalItems]="filteredPayouts().length" singularLabel="payout" pluralLabel="payouts" ></app-table-pagination>
     }
   </div>
+</div>
 </div>

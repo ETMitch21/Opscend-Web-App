@@ -1,5 +1,7 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -43,8 +45,8 @@ import {
   Undo2,
   Upload,
   X,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 
 import { AuthService } from '../../core/auth/auth.service';
 import {
@@ -90,9 +92,10 @@ const EMPTY_DRAFT: ArticleDraft = {
 @Component({
   selector: 'app-knowledge-base',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, LucideAngularModule],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, RouterLink, OpscendIconComponent],
   templateUrl: './knowledge-base.html',
-  styleUrl: './knowledge-base.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./knowledge-base.scss', '../tools-workspace.css'],
 })
 export class KnowledgeBase implements OnInit {
   @ViewChild('bodyEditor') private bodyEditor?: ElementRef<HTMLDivElement>;

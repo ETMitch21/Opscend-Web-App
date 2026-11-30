@@ -1,9 +1,7 @@
 <div class="crm-page">
   <header class="crm-header">
     <div>
-      <div class="eyebrow"><lucide-icon [img]="crmIcon" [size]="15"></lucide-icon> CRM & sales</div>
       <h1>Sales pipeline</h1>
-      <p>Track company relationships, opportunities, and follow-ups from first conversation through a won or lost deal.</p>
     </div>
     @if (canWrite) {
       <button class="primary-btn" type="button" (click)="openCreate()">
@@ -35,12 +33,34 @@
       </article>
     </section>
 
+
+
+    <section class="workspace-card">
+      <div class="workspace-tabs">
+        <button type="button" [class.active]="tab() === 'pipeline'" (click)="tab.set('pipeline')">
+          <lucide-icon [img]="pipelineIcon" [size]="17"></lucide-icon> Pipeline
+        </button>
+        <button type="button" [class.active]="tab() === 'companies'" (click)="tab.set('companies')">
+          <lucide-icon [img]="companyIcon" [size]="17"></lucide-icon> Companies
+        </button>
+        <button type="button" [class.active]="tab() === 'reports'" (click)="tab.set('reports')">
+          <lucide-icon [img]="reportsIcon" [size]="17"></lucide-icon> Reporting
+        </button>
+        @if (canManage) {
+          <button type="button" [class.active]="tab() === 'admin'" (click)="tab.set('admin')">CRM setup</button>
+        }
+        <button type="button" [class.active]="tab() === 'followups'" (click)="tab.set('followups')">Follow-ups</button>
+        <span class="workspace-spacer"></span>
+        <span class="won-pill">{{ data.stats.wonThisMonth }} won this month</span>
+      </div>
+
+      @if (tab() === 'followups') {
     <section class="work-panels">
       <article class="work-panel">
         <header class="work-panel-header">
           <div>
             <span class="work-icon"><lucide-icon [img]="followUpIcon" [size]="17"></lucide-icon></span>
-            <div><h2>Follow-ups</h2><p>Who needs your attention next.</p></div>
+            <div><h2>Follow-ups</h2></div>
           </div>
           <span class="work-count" [class.alert]="overdueFollowUps() > 0">{{ overdueFollowUps() }} overdue</span>
         </header>
@@ -62,7 +82,7 @@
         <header class="work-panel-header">
           <div>
             <span class="work-icon stale"><lucide-icon [img]="pipelineIcon" [size]="17"></lucide-icon></span>
-            <div><h2>Sales automation</h2><p>Deals missing a next action or going quiet.</p></div>
+            <div><h2>Sales automation</h2></div>
           </div>
           <span class="work-count" [class.alert]="noNextActionOpportunities().length > 0">{{ noNextActionOpportunities().length }} no next action</span>
         </header>
@@ -89,30 +109,10 @@
         </div>
       </article>
     </section>
-
-    <section class="workspace-card">
-      <div class="workspace-tabs">
-        <button type="button" [class.active]="tab() === 'pipeline'" (click)="tab.set('pipeline')">
-          <lucide-icon [img]="pipelineIcon" [size]="17"></lucide-icon> Pipeline
-        </button>
-        <button type="button" [class.active]="tab() === 'companies'" (click)="tab.set('companies')">
-          <lucide-icon [img]="companyIcon" [size]="17"></lucide-icon> Companies
-        </button>
-        <button type="button" [class.active]="tab() === 'reports'" (click)="tab.set('reports')">
-          <lucide-icon [img]="reportsIcon" [size]="17"></lucide-icon> Reporting
-        </button>
-        @if (canManage) {
-          <button type="button" [class.active]="tab() === 'admin'" (click)="tab.set('admin')">CRM setup</button>
-        }
-        <span class="workspace-spacer"></span>
-        <span class="won-pill">{{ data.stats.wonThisMonth }} won this month</span>
-      </div>
-
-      @if (tab() === 'pipeline') {
+      } @else if (tab() === 'pipeline') {
         <div class="weighted-banner">
           <div><span>Weighted recurring pipeline</span><strong>{{ money(data.stats.weightedMonthlyValueCents) }}/mo</strong></div>
           <div><span>Weighted one-time pipeline</span><strong>{{ money(data.stats.weightedOneTimeValueCents) }}</strong></div>
-          <p>Weighted values use each opportunity's probability and update automatically as deals move through the pipeline.</p>
         </div>
         <div class="pipeline-board">
           @for (stage of stages; track stage.key) {
@@ -166,11 +166,11 @@
                       <span>{{ opportunity.expectedCloseAt ? shortDate(opportunity.expectedCloseAt) : 'No close date' }}</span>
                     </div>
                     @if (canWrite) {
-                      <select class="stage-select" [ngModel]="opportunity.stage" (click)="$event.stopPropagation()" (ngModelChange)="changeStage(opportunity, $event)">
-                        @for (option of stages; track option.key) { <option [value]="option.key">{{ option.label }}</option> }
-                        <option value="won">Won</option>
-                        <option value="lost">Lost</option>
-                      </select>
+                      <div class="ops-select-shell stage-select"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [ngModel]="opportunity.stage" (click)="$event.stopPropagation()" (ngModelChange)="changeStage(opportunity, $event)">
+                        @for (option of stages; track option.key) { <mat-option [value]="option.key">{{ option.label }}</mat-option> }
+                        <mat-option value="won">Won</mat-option>
+                        <mat-option value="lost">Lost</mat-option>
+                      </mat-select></div>
                     }
                   </article>
                 } @empty {
@@ -205,7 +205,7 @@
                   <strong>{{ money(company.openOneTimeValueCents) }}</strong><small>open one-time</small>
                 }
               </span>
-              <span class="owner-cell"><b>{{ ownerInitials(company.owner?.name) }}</b><span>{{ company.owner?.name || 'Unassigned' }}</span></span>
+              <span class="owner-cell"><b>{{ ownerInitials($safeNavigationMigration(company.owner?.name)) }}</b><span>{{ company.owner?.name || 'Unassigned' }}</span></span>
               <span class="follow-cell" [class.overdue]="company.nextFollowUpAt && relativeFollowUp(company.nextFollowUpAt).includes('overdue')"><strong>{{ relativeFollowUp(company.nextFollowUpAt) }}</strong><small>{{ company.nextFollowUpAt ? shortDate(company.nextFollowUpAt) : '—' }}</small></span>
               <lucide-icon [img]="arrowIcon" [size]="18"></lucide-icon>
             </button>
@@ -371,7 +371,7 @@
       <div class="modal-body">
         <div class="form-section">
           <div class="form-grid">
-            <label><span>{{ closeStage() === 'won' ? 'Win reason' : 'Loss reason' }} *</span><select [(ngModel)]="closeReason"><option value="">Choose a reason…</option>@for (reason of closeReasonOptions(); track reason[0]) { <option [value]="reason[0]">{{ reason[1] }}</option> }</select></label>
+            <label><span>{{ closeStage() === 'won' ? 'Win reason' : 'Loss reason' }} *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="closeReason"><mat-option value="">Choose a reason…</mat-option>@for (reason of closeReasonOptions(); track reason[0]) { <mat-option [value]="reason[0]">{{ reason[1] }}</mat-option> }</mat-select></div></label>
             <label><span>Details</span><textarea rows="4" [(ngModel)]="closeReasonNote" placeholder="Optional context about the outcome…"></textarea></label>
           </div>
         </div>
@@ -382,8 +382,8 @@
 }
 
 @if (createOpen()) {
-  <div class="modal-backdrop" (mousedown)="closeCreate()">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="crm-create-title" (mousedown)="$event.stopPropagation()">
+  <div class="modal-backdrop relationship-drawer-backdrop" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave" (mousedown)="closeCreate()">
+    <section class="modal relationship-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" role="dialog" aria-modal="true" aria-labelledby="crm-create-title" (mousedown)="$event.stopPropagation()">
       <header class="modal-header">
         <div><span class="eyebrow">New prospect</span><h2 id="crm-create-title">Start a business relationship</h2><p>Create the company, primary contact, and first sales opportunity together.</p></div>
         <button class="icon-btn" type="button" (click)="closeCreate()" aria-label="Close"><lucide-icon [img]="closeIcon" [size]="20"></lucide-icon></button>
@@ -415,7 +415,7 @@
             <label><span>Estimated monthly value</span><div class="money-input"><span>$</span><input type="number" min="0" step="0.01" [(ngModel)]="form.monthlyValue" placeholder="1475" /></div></label>
             <label><span>Estimated one-time value</span><div class="money-input"><span>$</span><input type="number" min="0" step="0.01" [(ngModel)]="form.oneTimeValue" placeholder="3500" /></div></label>
             @if (canAssign) {
-              <label class="span-two"><span>Account owner</span><select [(ngModel)]="form.ownerUserId"><option value="">Assign to me</option>@for (owner of owners(); track owner.id) { <option [value]="owner.id">{{ owner.name }}</option> }</select></label>
+              <label class="span-two"><span>Account owner</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="form.ownerUserId"><mat-option value="">Assign to me</mat-option>@for (owner of owners(); track owner.id) { <mat-option [value]="owner.id">{{ owner.name }}</mat-option> }</mat-select></div></label>
             }
           </div>
         </div>

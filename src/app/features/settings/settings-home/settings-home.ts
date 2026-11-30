@@ -1,14 +1,17 @@
-import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../../core/ui/ops-search';
+
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   ArrowRightIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   SearchIcon,
   SettingsIcon,
   XIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 
 import { AuthService } from '../../../core/auth/auth.service';
 import {
@@ -19,7 +22,8 @@ import {
 @Component({
   selector: 'app-settings-home',
   standalone: true,
-  imports: [CommonModule, RouterLink, LucideAngularModule],
+  imports: [RouterLink, OpscendIconComponent, MatCardModule, MatButtonModule, OpsSearch],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings-home.html',
 })
 export class SettingsHome {

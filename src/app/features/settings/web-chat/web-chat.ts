@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   BotIcon,
@@ -17,8 +17,8 @@ import {
   Trash2Icon,
   MegaphoneIcon,
   StarIcon,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import type { WebChatProactiveRule, WebChatSettings } from '../../../core/web-chat/model';
@@ -30,8 +30,9 @@ type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 @Component({
   selector: 'app-web-chat-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, SettingsLayoutComponent, LucideAngularModule],
+  imports: [CommonModule, ReactiveFormsModule, SettingsLayoutComponent, OpscendIconComponent],
   templateUrl: './web-chat.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './web-chat.scss',
 })
 export class WebChatSettingsComponent implements OnInit {

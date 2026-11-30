@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
@@ -11,11 +11,11 @@ import {
   Clock3Icon,
   ExternalLinkIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   RefreshCwIcon,
   ShieldCheckIcon,
   WrenchIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import { AuthService } from '../../../core/auth/auth.service';
@@ -37,9 +37,10 @@ type SeverityFilter = 'all' | 'critical' | 'warning';
   imports: [
     CommonModule,
     RouterLink,
-    LucideAngularModule,
+    OpscendIconComponent,
     SettingsLayoutComponent,
   ],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './system-health.html',
 })
 export class SystemHealthSettings implements OnInit {

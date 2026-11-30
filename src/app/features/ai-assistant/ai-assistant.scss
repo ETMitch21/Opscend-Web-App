@@ -12,3 +12,81 @@
 textarea {
   scrollbar-width: thin;
 }
+
+:host { color-scheme: dark; color: #ececef; background: #101113; }
+.ai-workspace { background: #101113; }
+:host .bg-amber-100 { background-color: #352d21 !important; }
+:host .bg-amber-50 { background-color: #352d21 !important; }
+:host .bg-amber-600 { background-color: #352d21 !important; }
+:host .bg-amber-700 { background-color: #352d21 !important; }
+:host .bg-emerald-100 { background-color: #24352f !important; }
+:host .bg-emerald-50 { background-color: #24352f !important; }
+:host .bg-rose-100 { background-color: #38262b !important; }
+:host .bg-rose-50 { background-color: #38262b !important; }
+:host .bg-slate-100 { background-color: #202126 !important; }
+:host .bg-slate-200 { background-color: #28292f !important; }
+:host .bg-slate-50 { background-color: #202126 !important; }
+:host .bg-slate-800 { background-color: #28292f !important; }
+:host .bg-slate-950 { background-color: #101113 !important; }
+:host .bg-violet-100 { background-color: #28292f !important; }
+:host .bg-violet-50 { background-color: #28292f !important; }
+:host .bg-white { background-color: #191a1e !important; }
+:host .border-amber-200 { border-color: #655039 !important; }
+:host .border-emerald-100 { border-color: #405a4d !important; }
+:host .border-emerald-200 { border-color: #405a4d !important; }
+:host .border-rose-100 { border-color: #624047 !important; }
+:host .border-rose-200 { border-color: #624047 !important; }
+:host .border-slate-100 { border-color: #303137 !important; }
+:host .border-slate-200 { border-color: #303137 !important; }
+:host .border-slate-300 { border-color: #303137 !important; }
+:host .border-violet-200 { border-color: #303137 !important; }
+:host .border-violet-400 { border-color: #303137 !important; }
+:host .divide-slate-100 > * + * { border-color: #303137 !important; }
+:host .ring-violet-100 { --tw-ring-color: #ff9554 !important; }
+:host .text-amber-700 { color: #e7b66c !important; }
+:host .text-amber-800 { color: #e7b66c !important; }
+:host .text-amber-900 { color: #e7b66c !important; }
+:host .text-emerald-300 { color: #86c9a6 !important; }
+:host .text-emerald-600 { color: #86c9a6 !important; }
+:host .text-emerald-700 { color: #86c9a6 !important; }
+:host .text-emerald-800 { color: #86c9a6 !important; }
+:host .text-rose-600 { color: #f49a9e !important; }
+:host .text-rose-700 { color: #f49a9e !important; }
+:host .text-sky-300 { color: #a8b7db !important; }
+:host .text-slate-300 { color: #a0a1aa !important; }
+:host .text-slate-400 { color: #a0a1aa !important; }
+:host .text-slate-500 { color: #a0a1aa !important; }
+:host .text-slate-600 { color: #ececef !important; }
+:host .text-slate-700 { color: #ececef !important; }
+:host .text-slate-800 { color: #ececef !important; }
+:host .text-slate-900 { color: #ececef !important; }
+:host .text-slate-950 { color: #ececef !important; }
+:host .text-violet-500 { color: #ff9554 !important; }
+:host .text-violet-600 { color: #ff9554 !important; }
+:host .text-violet-700 { color: #ff9554 !important; }
+:host .text-violet-800 { color: #ff9554 !important; }
+:host .text-violet-900 { color: #ff9554 !important; }
+:host .text-white { color: #ececef !important; }
+
+:host .ai-brand { background: #352a23; color: #ff9554; }
+:host .ai-accent-soft, :host .ai-selected { background: #28292f; }
+:host .ai-surface { background: #191a1e; }
+:host .ai-warning-soft { background: #352d21; }
+:host .ai-user-surface { background: #28292f; color: #ececef; }
+:host .ai-backdrop { background: #0009; }
+:host button.ai-primary, :host button.ai-secondary { height: 36px; min-height: 36px; padding: 0 12px; border-radius: 6px; font-size: 13px; }
+:host button.ai-primary { background: #ff9554 !important; color: #20140e !important; border: 1px solid transparent !important; }
+:host button.ai-secondary { background: #202126 !important; color: #ececef !important; border: 1px solid #45464e !important; }
+:host button.ai-primary::before, :host button.ai-secondary::before { background: transparent !important; }
+:host button.ai-primary:not(:disabled):hover { background: #ffad7b !important; }
+:host button.ai-secondary:not(:disabled):hover { background: #303137 !important; }
+:host button:disabled { cursor: not-allowed; }
+:host button.ai-primary:disabled { opacity: .5; }
+:host button:focus-visible { outline: 2px solid #ff9554; outline-offset: 2px; }
+:host .ai-composer textarea { field-sizing: content; min-height: 48px; max-height: 160px; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+:host .ai-composer:focus-within { border-color: #ff9554 !important; }
+:host .ai-thread { scrollbar-width: thin; }
+:host .ai-thread p { overflow-wrap: anywhere; }
+:host .ai-thread .text-white { color: #ececef !important; }
+:host .group-hover\:bg-white { background: #202126; }
+:host .group:hover .group-hover\:bg-white { background: #303137; }

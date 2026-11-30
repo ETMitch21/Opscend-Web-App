@@ -1,15 +1,13 @@
 @if (open) {
-  <div class="fixed inset-0 z-[120] flex items-center justify-center bg-gray-950/50 p-4 backdrop-blur-[1px]" (mousedown)="onBackdrop()">
-    <section class="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-app-border bg-app-surface shadow-2xl" (mousedown)="$event.stopPropagation()">
+  <div class="ops-quote-backdrop fixed inset-0 flex items-center justify-center p-4" (mousedown)="onBackdrop()">
+    <section class="ops-v2-flow ops-quote-dialog" role="dialog" aria-label="Quick Quote" aria-modal="true" (mousedown)="$event.stopPropagation()">
       <header class="flex items-start justify-between gap-4 border-b border-app-border px-5 py-4">
         <div class="flex min-w-0 items-start gap-3">
           <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
             <lucide-icon [name]="icons.Sparkles" class="h-5 w-5"></lucide-icon>
           </span>
           <div class="min-w-0">
-            <p class="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand">Staff tool</p>
             <h2 class="mt-0.5 text-lg font-semibold tracking-tight text-app-text">Quick Quote</h2>
-            <p class="mt-1 text-xs leading-5 text-app-text-muted">Build a repair quote fast using your saved pricing. If a price hasn't been set up yet, Opscend will check your connected suppliers and calculate it for you.</p>
           </div>
         </div>
         <button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-app-text-muted transition hover:bg-app-surface-muted hover:text-app-text" aria-label="Close Quick Quote" (click)="close()">
@@ -23,17 +21,17 @@
           Loading Quick Quote…
         </div>
       } @else {
-        <div class="space-y-5 p-5">
+        <div class="ops-quote-body space-y-4 p-4">
           <div class="grid gap-4 md:grid-cols-2">
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-app-text">Device model</label>
-              <app-typeahead
+              <app-typeahead [darkV2]="true"
                 [items]="modelItems()"
                 [selectedItem]="selectedModelItem()"
                 [loading]="modelLoading()"
                 [filterLocally]="false"
                 [minimumQueryLength]="2"
-                hint="Search by model name."
+
                 placeholder="Search device model…"
                 emptyText="No catalog models found."
                 (searchChange)="onModelSearch($event)"
@@ -43,7 +41,7 @@
 
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-app-text">Repair type</label>
-              <app-typeahead
+              <app-typeahead [darkV2]="true"
                 [items]="repairTypeItems()"
                 [selectedItem]="selectedRepairTypeItem()"
                 placeholder="Select repair type…"
@@ -91,17 +89,9 @@
               </div>
             }
 
-            <div class="rounded-xl border border-app-border bg-app-surface-muted/45 px-4 py-3">
-              <div class="flex items-start gap-3">
-                <lucide-icon [name]="icons.Search" class="mt-0.5 h-4 w-4 shrink-0 text-app-text-muted"></lucide-icon>
-                <div>
-                  <p class="text-xs font-semibold text-app-text">How pricing works</p>
-                  <p class="mt-1 text-xs leading-5 text-app-text-muted">Opscend checks your saved pricing first. If none is available, it looks for a previously approved part. If needed, it searches your connected suppliers using your shop's preferred part settings.</p>
-                </div>
-              </div>
-            </div>
+            <details class="ops-flow-help"><summary>How pricing works</summary><p>Saved pricing is checked first, followed by remembered parts and connected suppliers.</p></details>
 
-            <div class="flex items-center justify-end gap-2 pt-1">
+            <div class="ops-quote-actions flex items-center justify-end gap-2">
               <button
                 type="button"
                 class="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-xl border border-app-border bg-app-surface px-4 py-2.5 text-xs font-semibold text-app-text transition hover:bg-app-surface-muted disabled:cursor-not-allowed disabled:opacity-50"
@@ -203,7 +193,7 @@
                   <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-app-text-muted">Labor</p>
                   <p class="mt-1 text-base font-semibold text-app-text">{{ money(quote.laborCents) }}</p>
                 </div>
-                <div class="bg-brand/[0.035] px-4 py-3.5">
+                <div class="ops-quote-total px-4 py-3.5">
                   <p class="text-[10px] font-semibold uppercase tracking-[0.08em] text-brand">Customer price</p>
                   <p class="mt-1 text-xl font-bold tracking-tight text-app-text">{{ money(quote.estimatedTotalCents) }}</p>
                 </div>
@@ -220,10 +210,13 @@
                     Remember part
                   </button>
                 }
-                @if (quote.pricingTemplateId && quote.canStartRepair) {
+                @if (quote.pricingTemplateId && canCreateQuote()) {
+                  <button type="button" class="cursor-pointer rounded-md border border-app-border bg-app-surface px-3 py-2 text-xs font-semibold" (click)="startRepair(true)">Create quote</button>
+                }
+                @if (quote.pricingTemplateId && quote.canStartRepair && canCreateRepair()) {
                   <button type="button" class="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition hover:brightness-95 hover:shadow-md" (click)="startRepair()">
                     <lucide-icon [name]="icons.Wrench" class="h-4 w-4"></lucide-icon>
-                    Start Repair & Send Deposit
+                    Start repair
                   </button>
                 }
               </div>

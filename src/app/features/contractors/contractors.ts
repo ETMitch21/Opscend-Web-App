@@ -1,3 +1,6 @@
+import { OpsSearch } from '../../core/ui/ops-search';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -5,7 +8,7 @@ import {
     inject,
     signal,
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import {
     FormBuilder,
     ReactiveFormsModule,
@@ -21,8 +24,8 @@ import {
     ShieldCheckIcon,
     HandshakeIcon,
     XIcon,
-    LucideAngularModule,
-} from 'lucide-angular';
+    OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 
 import { AppConfigService } from '../../core/app-config/app-config.service';
 import { ToastService } from '../../core/toast/toast-service';
@@ -37,7 +40,6 @@ import {
 import { ContractorPayoutStatus } from '../../core/contractor-payout/contractor-payout.model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 interface ServiceOption {
@@ -55,7 +57,7 @@ type ContractorFilter = 'all' | 'active' | 'inactive';
 @Component({
     selector: 'app-contractors',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule, LucideAngularModule, TablePagination, TablePageSize],
+    imports: [OpsSearch, MatSelectModule, MatButtonModule, ReactiveFormsModule, OpscendIconComponent, TablePagination],
     templateUrl: './contractors.html',
     styleUrl: './contractors.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -419,22 +421,22 @@ export class Contractors {
             case 'accepted':
             case 'clear':
             case 'enabled':
-                return 'bg-emerald-50 text-emerald-700 ring-emerald-100';
+                return 'team-emerald-bg team-emerald team-border';
             case 'pending':
             case 'onboarding':
             case 'pending_verification':
             case 'onboarding_required':
             case 'invited':
-                return 'bg-amber-50 text-amber-700 ring-amber-100';
+                return 'team-amber-bg team-amber team-border';
             case 'suspended':
             case 'rejected':
             case 'failed':
             case 'restricted':
             case 'disabled':
             case 'expired':
-                return 'bg-red-50 text-red-700 ring-red-100';
+                return 'team-red-bg team-red team-border';
             default:
-                return 'bg-gray-50 text-gray-600 ring-gray-200';
+                return 'team-soft team-muted team-border';
         }
     }
 
@@ -506,14 +508,14 @@ export class Contractors {
     standingPillClasses(standing: string | null | undefined): string {
         switch (standing) {
             case 'review':
-                return 'bg-red-50 text-red-700 ring-red-100';
+                return 'team-red-bg team-red team-border';
             case 'probation':
-                return 'bg-orange-50 text-orange-700 ring-orange-100';
+                return 'team-orange-bg team-orange team-border';
             case 'warning':
-                return 'bg-amber-50 text-amber-700 ring-amber-100';
+                return 'team-amber-bg team-amber team-border';
             case 'good':
             default:
-                return 'bg-emerald-50 text-emerald-700 ring-emerald-100';
+                return 'team-emerald-bg team-emerald team-border';
         }
     }
 
@@ -531,12 +533,12 @@ export class Contractors {
     tierPillClasses(tier: ContractorTier | string): string {
         switch (tier) {
             case 'diamond':
-                return 'bg-purple-50 text-purple-700 ring-purple-100';
+                return 'team-purple-bg team-purple team-border';
             case 'pro':
-                return 'bg-blue-50 text-blue-700 ring-blue-100';
+                return 'team-blue-bg team-blue team-border';
             case 'starter':
             default:
-                return 'bg-gray-50 text-gray-600 ring-gray-200';
+                return 'team-soft team-muted team-border';
         }
     }
 

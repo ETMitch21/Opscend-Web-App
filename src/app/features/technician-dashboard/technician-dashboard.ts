@@ -1,6 +1,10 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ViewEncapsulation,
   Component,
   OnDestroy,
   OnInit,
@@ -34,8 +38,8 @@ import {
   RefreshCw,
   UserRound,
   Wrench,
-  LucideAngularModule,
-} from 'lucide-angular';
+  OpscendIconComponent,
+} from '../../core/ui/opscend-icon/index';
 
 import type { RepairStatus } from '../../core/repairs/repair.model';
 import { RepairsService } from '../../core/repairs/repairs-service';
@@ -51,9 +55,10 @@ import { WorkQueueService } from '../../core/work-queue/service';
 @Component({
   selector: 'app-technician-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, LucideAngularModule],
+  imports: [MatCardModule, MatButtonModule, MatSelectModule, CommonModule, FormsModule, OpscendIconComponent],
   templateUrl: './technician-dashboard.html',
-  styleUrl: './technician-dashboard.scss',
+  styleUrl: '../insights-workspace.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TechnicianDashboard implements OnInit, OnDestroy {
@@ -425,23 +430,23 @@ export class TechnicianDashboard implements OnInit, OnDestroy {
 
   priorityClasses(priority: string): string {
     switch (priority) {
-      case 'urgent': return 'border-rose-200 bg-rose-50 text-rose-700';
-      case 'high': return 'border-amber-200 bg-amber-50 text-amber-700';
-      case 'low': return 'border-slate-200 bg-slate-50 text-slate-500';
-      default: return 'border-blue-200 bg-blue-50 text-blue-700';
+      case 'urgent': return 'ins-red-border ins-red-soft ins-red';
+      case 'high': return 'ins-amber-border ins-amber-soft ins-amber';
+      case 'low': return 'ins-border ins-soft ins-muted';
+      default: return 'ins-blue-border ins-blue-soft ins-blue';
     }
   }
 
   statusClasses(status: string): string {
     switch (status) {
-      case 'ready': return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+      case 'ready': return 'ins-green-soft ins-green ins-green-border';
       case 'awaiting_parts':
-      case 'awaiting_approval': return 'bg-amber-50 text-amber-700 ring-amber-200';
+      case 'awaiting_approval': return 'ins-amber-soft ins-amber ins-amber-border';
       case 'in_repair':
       case 'diagnosing':
-      case 'qc': return 'bg-blue-50 text-blue-700 ring-blue-200';
-      case 'canceled': return 'bg-rose-50 text-rose-700 ring-rose-200';
-      default: return 'bg-slate-100 text-slate-600 ring-slate-200';
+      case 'qc': return 'ins-blue-soft ins-blue ins-blue-border';
+      case 'canceled': return 'ins-red-soft ins-red ins-red-border';
+      default: return 'ins-soft ins-muted ins-border';
     }
   }
 

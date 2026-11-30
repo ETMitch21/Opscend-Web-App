@@ -1,3 +1,5 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,12 +27,12 @@ import { mapMobileSentrixItems } from '../../../core/mobilesentrix/mobilesentrix
 import { MobileSentrixSearchResult } from '../../../core/mobilesentrix/mobilesentrix-model';
 import { InventoryStore } from '../../../core/inventory/inventory.store';
 import { InventoryBalance, InventoryMovement } from '../../../core/inventory/inventory.model';
-import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronLeftIcon, LucideAngularModule } from 'lucide-angular';
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon, ChevronLeftIcon, OpscendIconComponent } from '../../../core/ui/opscend-icon/index';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, DatePipe, LucideAngularModule, FormsModule, ReactiveFormsModule],
+  imports: [MatMenuModule, MatButtonModule, CommonModule, RouterLink, DatePipe, OpscendIconComponent, FormsModule, ReactiveFormsModule],
   templateUrl: './product-detail.html',
   styleUrl: './product-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -262,6 +264,18 @@ export class ProductDetail {
     }
   }
 
+  readonly editProductOpen = signal(false);
+
+  cancelProductEdit(): void {
+    const product = this.product();
+    if (product) {
+      this.form.reset({ name: product.name, sku: product.sku ?? '', status: product.status, tagsText: product.tags.join(', ') }, { emitEvent: false });
+      this.sellingPriceDisplay = this.formatCentsToDisplay(product.price);
+      this.costDisplay = this.formatCentsToDisplay(product.cost);
+    }
+    this.editProductOpen.set(false);
+  }
+
   async save(): Promise<void> {
     const product = this.product();
     if (!product) return;
@@ -291,6 +305,7 @@ export class ProductDetail {
     this.sellingPriceDisplay = this.formatCentsToDisplay(updated.price);
     this.costDisplay = this.formatCentsToDisplay(updated.cost);
 
+    this.editProductOpen.set(false);
     await this.loadMobileSentrixSnapshot();
   }
 

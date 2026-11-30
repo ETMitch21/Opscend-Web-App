@@ -1,14 +1,14 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import {
   ArchiveIcon,
   DatabaseIcon,
   DownloadIcon,
   FileSpreadsheetIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   ShieldCheckIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -21,7 +21,8 @@ import { SettingsLayoutComponent } from '../settings-layout/settings-layout';
 @Component({
   selector: 'app-data-export',
   standalone: true,
-  imports: [CommonModule, LucideAngularModule, SettingsLayoutComponent],
+  imports: [OpscendIconComponent, SettingsLayoutComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './data-export.html',
 })
 export class DataExportSettings implements OnInit {

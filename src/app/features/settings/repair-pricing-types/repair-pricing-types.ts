@@ -1,17 +1,19 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   DollarSignIcon,
   GripVerticalIcon,
   LoaderCircleIcon,
-  LucideAngularModule,
+  OpscendIconComponent,
   PlusIcon,
   SearchIcon,
   Trash2Icon,
   WrenchIcon,
   XIcon,
-} from 'lucide-angular';
+} from '../../../core/ui/opscend-icon/index';
 import { firstValueFrom } from 'rxjs';
 
 import {
@@ -28,12 +30,12 @@ import { SettingsLayoutComponent } from '../settings-layout/settings-layout';
 @Component({
   selector: 'app-repair-pricing-types',
   standalone: true,
-  imports: [
-    CommonModule,
+  imports: [MatSelectModule, MatButtonModule,
     ReactiveFormsModule,
-    LucideAngularModule,
-    SettingsLayoutComponent,
-  ],
+    OpscendIconComponent,
+    SettingsLayoutComponent
+],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './repair-pricing-types.html',
 })
 export class RepairPricingTypes implements OnInit {
