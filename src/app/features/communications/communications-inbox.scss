@@ -1,0 +1,115 @@
+:host { display:block; min-height:0; }
+.inbox-workspace { background:#101113; color:#ececef; }
+.inbox-list,.inbox-header,.inbox-composer,.inbox-details { background:#191a1e; }
+.inbox-thread { background:#101113; grid-template-columns:minmax(0,1fr); }
+.inbox-thread.inbox-details-open { grid-template-columns:minmax(0,1fr) minmax(270px,330px); }
+.inbox-list { border-color:#303137; }
+.inbox-header,.inbox-composer { border-color:#303137; }
+.inbox-header h2 { font-size:16px; }
+.inbox-header button,.inbox-icon-button { box-sizing:border-box; height:36px; min-height:36px; border-radius:6px; }
+.inbox-icon-button { display:inline-flex; width:36px; flex-shrink:0; align-items:center; justify-content:center; background:#202126; color:#ececef; border:1px solid #45464e; cursor:pointer; }
+.inbox-icon-button:hover,.inbox-icon-button:focus-visible { background:#303137; }
+.inbox-conversation:hover { background:#26272c; }
+.inbox-conversation[class*="ring-brand"] { background:#28292f; box-shadow:none; }
+.inbox-messages { scrollbar-width:none; }
+.inbox-messages::-webkit-scrollbar { display:none; }
+.inbox-bubble { overflow-wrap:anywhere; box-shadow:none; border:1px solid #303137; }
+.inbox-inbound-bubble { background:#202126; color:#ececef; }
+.inbox-outbound-bubble { background:#28292f; color:#ececef; border-color:#3a3b42; }
+.inbox-note-bubble { background:#352d20; color:#e7b66c; border-color:#59482d; }
+.inbox-compose-input { background:#202126; color:#ececef; border-color:#45464e; min-width:0; }
+.inbox-compose-input:focus { border-color:#ff9554; box-shadow:none; }
+.inbox-send { background:#ff9554; color:#20140e; }
+.inbox-send.bg-amber-900 { background:#e7b66c; color:#20140e; }
+.inbox-channels button { height:36px; border-radius:6px; font-size:13px; }
+.inbox-channels button.bg-gray-900 { background:#352a23; color:#ff9554; }
+.inbox-details { border-color:#303137; scrollbar-width:none; }
+.inbox-details section,.inbox-details > div.rounded-2xl { border-radius:8px; border-color:#303137; padding:12px; }
+.inbox-workspace mat-select { display:inline-flex; align-items:center; min-height:36px; box-sizing:border-box; background:#202126; border:1px solid #45464e; border-radius:6px; padding:0 10px; color:#ececef; font-size:13px; cursor:pointer; }
+.inbox-workspace .inbox-activity-select { width:108px; }
+/* Existing V1 semantic surfaces, mapped locally to dark V2 equivalents. */
+.inbox-workspace [class*="bg-white"] { background-color:#202126; }
+.inbox-workspace [class*="bg-indigo-50"],.inbox-workspace [class*="bg-indigo-100"] { background-color:#282e3b; }
+.inbox-workspace [class*="text-indigo-"] { color:#a8b7db; }
+.inbox-workspace [class*="border-indigo-"] { border-color:#41495c; }
+.inbox-workspace [class*="bg-amber-50"],.inbox-workspace [class*="bg-amber-100"] { background-color:#352d20; }
+.inbox-workspace [class*="text-amber-"] { color:#e7b66c; }
+.inbox-workspace [class*="bg-rose-50"],.inbox-workspace [class*="bg-rose-100"] { background-color:#39272c; }
+.inbox-workspace [class*="text-rose-"] { color:#f49a9e; }
+.inbox-workspace [class*="bg-violet-50"],.inbox-workspace [class*="bg-sky-50"] { background-color:#282e3b; }
+.inbox-workspace [class*="text-violet-"],.inbox-workspace [class*="text-sky-"] { color:#a8b7db; }
+.inbox-workspace [class*="bg-emerald-50"],.inbox-workspace [class*="bg-emerald-100"] { background-color:#24352f; }
+.inbox-workspace [class*="text-emerald-"] { color:#86c9a6; }
+.inbox-workspace button:not(:disabled):focus-visible { outline:2px solid #ff9554; outline-offset:2px; }
+@media (min-width:1024px) and (max-width:1350px) { .inbox-thread.inbox-details-open { position:relative; grid-template-columns:minmax(0,1fr); } .inbox-details { position:absolute; inset:0 0 0 auto; width: min(330px,100%); z-index:20; box-shadow:-12px 0 24px #0005; } }
+/* Echo-inspired shell and message slots. Local tokens intentionally replace V1 app colors. */
+:host { --inbox-surface:#191a1e; --inbox-muted-surface:#25262b; --inbox-border:#303137; --inbox-text:#ececef; --inbox-muted:#a0a1aa; color-scheme:dark; }
+.inbox-workspace { display:flex; height:calc(100vh - 4rem); margin:-16px; overflow:hidden; }
+.inbox-list { display:flex; flex-direction:column; width:100%; min-height:0; border-right:1px solid var(--inbox-border); }
+.inbox-list-header { padding:16px 12px 12px; border-bottom:1px solid var(--inbox-border); }
+.inbox-list-header h1 { color:var(--inbox-text); font-size:18px; }
+.inbox-search-row,.inbox-filter-row { display:flex; align-items:center; gap:8px; margin-top:12px; }
+.inbox-search-row app-ops-search,.inbox-filter-row mat-select { flex:1; min-width:0; }
+:host ::ng-deep .inbox-search-row .ops-search-field { background:#202126; border:1px solid #45464e; color:var(--inbox-muted); height:36px; border-radius:6px; }
+:host ::ng-deep .inbox-search-row input { background:transparent!important; color:var(--inbox-text)!important; border:0!important; box-shadow:none!important; }
+.inbox-tabs { display:flex; gap:4px; margin-top:12px; padding:3px; background:#101113; border-radius:6px; }
+.inbox-tabs button { flex:1; height:30px; border-radius:4px; color:var(--inbox-muted); font-size:13px; cursor:pointer; }
+.inbox-tabs button:hover { background:#303137; color:var(--inbox-text); }
+.inbox-tabs button.active { background:#303137; color:#ff9554; }
+.inbox-thread { display:none; flex:1; min-width:0; min-height:0; overflow:hidden; }
+@media(min-width:1024px) { .inbox-list { width:320px; flex-shrink:0; } .inbox-thread { display:grid; } }
+.inbox-empty { text-align:center; color:var(--inbox-muted); }
+.inbox-empty-list { padding:40px 16px; }
+.inbox-empty-thread { grid-column:1/-1; display:flex; align-items:center; justify-content:center; padding:24px; }
+.inbox-empty-icon { display:grid; place-items:center; width:44px; height:44px; margin:0 auto; background:#25262b; color:#a0a1aa; border:1px solid #303137; border-radius:8px; }
+.inbox-empty h2,.inbox-empty p:first-of-type { color:var(--inbox-text); }
+.inbox-empty p { color:var(--inbox-muted); }
+.inbox-conversation-list { padding:6px; }
+.inbox-conversation { padding:11px 9px; border-radius:6px; cursor:pointer; }
+.inbox-conversation-selected { background:#28292f; box-shadow:none; }
+.inbox-conversation-checked,.inbox-conversation-unread { background:#25262b; }
+.inbox-messages > .inbox-message-stack { width:100%; max-width:none; margin:0; }
+.inbox-message-row { display:flex; align-items:flex-end; gap:8px; width:100%; }
+.inbox-bubble { max-width:80%; border-radius:8px; padding:10px 14px; }
+.inbox-compose-box { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px; padding:8px; border:1px solid #45464e; border-radius:8px; background:#202126; }
+.inbox-compose-box:focus-within { border-color:#ff9554; }
+.inbox-compose-box .inbox-compose-input { flex:1 0 100%; min-width:0; background:transparent!important; border:0!important; box-shadow:none!important; color:var(--inbox-text); }
+.inbox-compose-box .inbox-send { margin-left:auto; }
+.inbox-composer input:not([type=file]) { color:var(--inbox-text); background:#202126; border-color:#45464e; }
+
+/* BEGIN V2 inbox spacing */
+.inbox-header,.inbox-composer { padding:12px 16px; }
+.inbox-messages { padding:24px; }
+.inbox-message-stack { display:flex; flex-direction:column; gap:12px; max-width:none; }
+.inbox-bubble { max-width:min(80%,640px); padding:10px 14px; }
+.inbox-message-body { line-height:1.5; }
+.inbox-conversation-selected { background:#28292f; box-shadow:none; }
+.inbox-composer { display:flex; flex-direction:column; gap:8px; overflow:visible; }
+.inbox-channels { margin:0; gap:8px; }
+.inbox-channels button { height:36px; padding-block:0; }
+.inbox-channels .inbox-visibility-select { width:auto; flex:0 1 240px; min-width:180px; }
+.inbox-channels > span { flex:1 1 100%; }
+.inbox-compose-tools { min-height:28px; margin:0; }
+.inbox-compose-box { padding:8px; gap:6px; align-items:flex-end; }
+.inbox-compose-box .inbox-compose-input { flex:1 1 180px; width:auto; min-height:36px!important; height:auto; max-height:144px; field-sizing:content; overflow-y:auto; padding:8px!important; line-height:20px; }
+.inbox-compose-box .inbox-send { height:36px; flex:none; }
+.inbox-search-row app-ops-search { display:block; width:100%; flex:1; min-width:0; }
+:host ::ng-deep .inbox-search-row .ops-search-field { width:100%!important; max-width:none!important; height:36px; }
+.inbox-workspace mat-select { height:36px; min-height:36px; padding:0 10px!important; border-radius:6px; --select-text-color:#ececef; --select-icon-color:#a0a1aa; }
+.inbox-filter-row mat-select { flex:1 1 0; width:0; min-width:0; }
+:host ::ng-deep .inbox-workspace .mat-mdc-select-trigger { display:flex; align-items:center; height:34px; padding:0!important; gap:8px; }
+:host ::ng-deep .inbox-workspace .mat-mdc-select-arrow-wrapper { transform:none!important; height:16px; }
+:host ::ng-deep .inbox-workspace .mat-mdc-select-arrow { width:16px; height:16px; border:0; transform:none; background:#a0a1aa; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat; }
+:host ::ng-deep .inbox-workspace .mat-mdc-select-arrow svg { display:none; }
+/* END V2 inbox spacing */
+
+/* BEGIN V2 basic inbox layout */
+.inbox-messages { padding:16px; min-width:0; }
+.inbox-messages > .inbox-message-stack { width:100%; max-width:none; margin:0; }
+.inbox-message-row { display:flex; width:100%; min-width:0; justify-content:flex-start; }
+.inbox-message-row.inbox-outgoing { justify-content:flex-end; }
+.inbox-bubble { min-width:0; max-width:min(85%,680px); }
+.inbox-composer { position:relative; overflow:visible; max-height:none; z-index:2; }
+.inbox-compose-tools { position:relative; overflow:visible; }
+.inbox-quick-replies { position:absolute; bottom:calc(100% + 6px); left:0; z-index:50; width:min(420px,calc(100vw - 48px)); max-height:min(50vh,360px); overflow-y:auto; padding:8px; background:#191a1e; color:#ececef; border:1px solid #45464e; border-radius:6px; box-shadow:0 8px 24px #0008; }
+/* END V2 basic inbox layout */

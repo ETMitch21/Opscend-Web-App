@@ -198,3 +198,15 @@
   color: var(--color-app-text-muted);
   font-size: 10px;
 }
+
+/* Opt-in V2 typeahead, including the detached CDK overlay. */
+.ops-typeahead-v2 {
+  --color-app-border: #45464e; --color-app-surface: #202126;
+  --color-app-surface-muted: #292a30; --color-app-text: #ececef;
+  --color-app-text-muted: #a0a1aa; --color-brand: #ff9554;
+  color-scheme: dark;
+}
+.ops-typeahead-v2 .settings-typeahead-control { min-height:36px; border-radius:6px; }
+.ops-typeahead-v2 .settings-typeahead-control > input { min-height:36px; padding-block:6px !important; }
+.ops-typeahead-v2.settings-typeahead-popover { border-radius:8px; box-shadow:0 8px 24px #0005; }
+.ops-typeahead-v2 .settings-typeahead-option { min-height:34px; padding:6px 9px; border-radius:5px; }

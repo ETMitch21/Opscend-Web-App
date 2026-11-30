@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SchedulingPickerModalComponent } from './scheduling-picker-modal';
@@ -8,6 +9,7 @@ describe('SchedulingPickerModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [SchedulingPickerModalComponent]
     })
     .compileComponents();

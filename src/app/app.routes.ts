@@ -9,7 +9,6 @@ import { ResetComponent } from './features/auth/reset-component/reset-component'
 import { Repairs } from './features/repairs/repairs';
 import { RepairsOverview } from './features/repairs/repairs-overview/repairs-overview';
 import { CustomerComponent } from './features/customers/customers';
-import { NewCustomer } from './features/customers/new-customer/new-customer';
 import { EditCustomer } from './features/customers/edit-customer/edit-customer';
 import { NewRepair } from './features/repairs/new-repair/new-repair';
 import { RepairDetail } from './features/repairs/repair-detail/repair-detail';
@@ -496,6 +495,12 @@ export const routes: Routes = [
                 component: QuoteRequestsOverview
             },
             {
+                path: 'create',
+                component: NewRepair,
+                canActivate: [PermissionGuard],
+                data: { permission: 'quotes:write', creationMode: 'quote' }
+            },
+            {
                 path: ':id',
                 component: QuoteRequestDetail
             }
@@ -538,18 +543,13 @@ export const routes: Routes = [
                 component: CustomerComponent
             },
             {
-                path: 'create',
-                component: NewCustomer,
-                canActivate: [PermissionGuard],
-                data: { permission: 'customers:write' }
-            },
-            {
                 path: ':id/edit',
                 redirectTo: ':id',
                 pathMatch: 'full'
             },
             {
-                path: ':id',
+                matcher: (segments) => segments.length === 1 && segments[0].path !== 'create'
+                    ? { consumed: segments, posParams: { id: segments[0] } } : null,
                 component: EditCustomer
             },
             {

@@ -204,15 +204,12 @@
     --select-panel-padding-y: 0.25rem; /* 4px */
     --select-panel-padding-x: 0.25rem; /* 4px */
     --select-panel-gap-y: 0.125rem; /* 2px */
-    --select-panel-border-radius: var(--theme-border-radius);
+    --select-panel-border-radius: 6px;
     --select-panel-backdrop-blur: 1.5rem; /* 24px */
 
     /* Color */
-    --select-panel-bg-color: light-dark(
-      var(--color-white),
-      var(--color-neutral-3)
-    );
-    --select-panel-border-color: var(--color-neutral-a6);
+    --select-panel-bg-color: #191a1e;
+    --select-panel-border-color: #45464e;
     --select-panel-shadow-color: light-dark(
       var(--color-neutral-a4),
       var(--color-black-a4)

@@ -1,3 +1,5 @@
+import { MatMenuModule } from "@angular/material/menu";
+import { MatSelectModule } from "@angular/material/select";
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,6 +26,8 @@ import {
   House,
   OpscendIconComponent,
   Mail,
+  Phone,
+  MoreHorizontalIcon,
   MapPin,
   MessageSquare,
   Search,
@@ -83,12 +87,16 @@ interface QuoteLineItemDraft {
     OpscendIconComponent,
     PhonePipe,
     ReactiveFormsModule,
+    MatSelectModule,
+    MatMenuModule,
   ],
   templateUrl: "./quote-request-detail.html",
   styleUrl: "./quote-request-detail.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteRequestDetail {
+  readonly workspaceTab = signal("overview");
+  readonly workspaceTabs = [ {id:"overview",label:"Overview"}, {id:"pricing",label:"Quote"}, {id:"customer",label:"Customer & device"}, {id:"notes",label:"Notes"} ];
   private readonly documents = inject(DocumentsService);
   private readonly bookingApi = inject(BookingAdminService);
   private readonly route = inject(ActivatedRoute);
@@ -152,6 +160,8 @@ export class QuoteRequestDetail {
   readonly trashIcon = Trash2;
   readonly houseIcon = House;
   readonly mailIcon = Mail;
+  readonly phoneIcon = Phone;
+  readonly moreIcon = MoreHorizontalIcon;
   readonly mapPinIcon = MapPin;
   readonly messageSquareIcon = MessageSquare;
   readonly searchIcon = Search;
@@ -907,69 +917,22 @@ export class QuoteRequestDetail {
   }
 
 
-  progressSteps(request: BookingQuoteRequest): QuoteTimelineItem[] {
+  progressSteps(request: BookingQuoteRequest): (QuoteTimelineItem & { current: boolean; skipped?: boolean })[] {
     const status = request.quoteStatus;
-    const isCanceled = request.requestStatus === "canceled" || status === "canceled";
-    const isDeclined = Boolean(request.declinedAt) || status === "declined";
-    const hasContacted = Boolean(request.contactedAt);
-    const hasSent = Boolean(request.quoteSentAt) || [
-      "sent",
-      "accepted",
-      "deposit_pending",
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasAccepted = Boolean(request.acceptedAt) || [
-      "accepted",
-      "deposit_pending",
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasDeposit = Boolean(request.depositPaidAt) || [
-      "deposit_paid",
-      "scheduled",
-      "converted",
-    ].includes(status);
-    const hasConverted = Boolean(request.convertedAt) || ["scheduled", "converted"].includes(status);
-
-    if (isCanceled) {
-      return [
-        { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-        { label: "Canceled", value: request.updatedAt, tone: "done" },
-      ];
-    }
-
-    if (isDeclined) {
-      return [
-        { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-        { label: "Sent", value: request.quoteSentAt, tone: hasSent ? "done" : "muted" },
-        { label: "Declined", value: request.declinedAt, tone: "done" },
-      ];
-    }
-
-    const steps: QuoteTimelineItem[] = [
-      { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done" },
-      { label: "Contacted", value: request.contactedAt, tone: hasContacted || hasSent ? "done" : "muted" },
-      { label: "Sent", value: request.quoteSentAt, tone: hasSent ? "done" : "muted" },
-      { label: "Accepted", value: request.acceptedAt, tone: hasAccepted ? "done" : "muted" },
+    const terminal = request.requestStatus === "canceled" ||
+      ["canceled", "declined", "expired"].includes(status) || Boolean(request.declinedAt || request.canceledAt);
+    const steps: (QuoteTimelineItem & { current: boolean; skipped?: boolean })[] = [
+      { label: "Requested", value: request.requestedAt || request.createdAt, tone: "done", current: false },
+      { label: "Contacted", value: request.contactedAt, tone: request.contactedAt ? "done" : "muted", current: false },
+      { label: "Sent", value: request.quoteSentAt, tone: request.quoteSentAt || status === "sent" ? "done" : "muted", current: false },
+      { label: "Accepted", value: request.acceptedAt, tone: request.acceptedAt || ["accepted", "deposit_pending"].includes(status) ? "done" : "muted", current: false },
+      { label: "Deposit", value: request.depositPaidAt, tone: request.depositPaidAt || status === "deposit_paid" ? "done" : "muted", current: false, skipped: !request.depositRequired && !request.depositPaidAt && status !== "deposit_paid" },
+      { label: "Converted", value: request.convertedAt, tone: request.convertedAt || request.repairId || status === "converted" ? "done" : "muted", current: false },
     ];
-
-    if (request.depositRequired) {
-      steps.push({
-        label: "Deposit",
-        value: request.depositPaidAt,
-        tone: hasDeposit ? "done" : "muted",
-      });
+    if (!terminal && steps[5].tone !== "done") {
+      const current = status === "deposit_pending" && request.depositRequired ? steps[4] : [...steps].reverse().find(step => step.tone === "done");
+      if (current) current.current = true;
     }
-
-    steps.push({
-      label: "Converted",
-      value: request.convertedAt,
-      tone: hasConverted ? "done" : "muted",
-    });
-
     return steps;
   }
 

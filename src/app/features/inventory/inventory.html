@@ -1,58 +1,52 @@
-<div class="" (click)="closeActionMenu()">
+<div id="bui" class="catalog-v2 catalog-list-host">
+<div class="catalog-directory" (click)="closeActionMenu()">
     <!-- Top Header -->
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
+    <div class="catalog-header">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-900">Inventory</h1>
-            <p class="mt-1 text-sm text-gray-500">
-                Track stock levels, reservations, reorder points, and supplier-ready products.
-            </p>
+            <h1 class="text-2xl font-semibold text-[#ececef]">Inventory</h1>
         </div>
 
-        <button type="button" [disabled]="pdfDownloading()" (click)="downloadInventoryReport()"
-            class="mr-2 cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50">Export PDF</button>
-        <button
-            class="cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm transition hover:bg-gray-50"
+        <button matButton="outlined" type="button" [disabled]="pdfDownloading()" (click)="downloadInventoryReport()"
+            class="secondary catalog-secondary">Export PDF</button>
+        <button matButton="outlined"
+            class="secondary catalog-secondary"
             (click)="refresh()">
             Refresh
         </button>
     </div>
 
     <!-- Summary cards -->
-    <div class="grid gap-4 px-6 pb-4 sm:grid-cols-2 xl:grid-cols-4">
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">On Hand</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ totals().onHand }}</p>
-            <p class="mt-1 text-sm text-gray-500">Total physical stock</p>
+    <div class="catalog-stats">
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold tracking-normal text-[#a0a1aa]">On Hand</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ totals().onHand }}</p>
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Available</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ totals().available }}</p>
-            <p class="mt-1 text-sm text-gray-500">On hand minus reserved</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold tracking-normal text-[#a0a1aa]">Available</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ totals().available }}</p>
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Reserved</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ totals().reserved }}</p>
-            <p class="mt-1 text-sm text-gray-500">Allocated to work</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold tracking-normal text-[#a0a1aa]">Reserved</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ totals().reserved }}</p>
         </section>
 
-        <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">On Order</p>
-            <p class="mt-2 text-2xl font-semibold text-gray-900">{{ totals().onOrder }}</p>
-            <p class="mt-1 text-sm text-gray-500">Incoming purchase orders</p>
+        <section class="catalog-stat">
+            <p class="text-xs font-semibold tracking-normal text-[#a0a1aa]">On Order</p>
+            <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ totals().onOrder }}</p>
         </section>
     </div>
 
     <!-- Tabs -->
-    <div class="px-6">
-        <nav class="flex space-x-6 text-sm font-medium text-gray-600">
+    <div>
+        <nav class="catalog-tabs">
             <button (click)="setView('all')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeView() === 'all'" [class.text-brand]="activeView() === 'all'"
                 [class.border-transparent]="activeView() !== 'all'"
                 [class.hover:text-gray-900]="activeView() !== 'all'">
                 All
-                <span class="ml-1 text-xs text-gray-400">{{ counts().all }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().all }}</span>
             </button>
 
             <button (click)="setView('available')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -60,7 +54,7 @@
                 [class.border-transparent]="activeView() !== 'available'"
                 [class.hover:text-gray-900]="activeView() !== 'available'">
                 Available
-                <span class="ml-1 text-xs text-gray-400">{{ counts().available }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().available }}</span>
             </button>
 
             <button (click)="setView('low')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -68,7 +62,7 @@
                 [class.border-transparent]="activeView() !== 'low'"
                 [class.hover:text-gray-900]="activeView() !== 'low'">
                 Low Stock
-                <span class="ml-1 text-xs text-gray-400">{{ counts().low }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().low }}</span>
             </button>
 
             <button (click)="setView('out')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -76,177 +70,134 @@
                 [class.border-transparent]="activeView() !== 'out'"
                 [class.hover:text-gray-900]="activeView() !== 'out'">
                 Out of Stock
-                <span class="ml-1 text-xs text-gray-400">{{ counts().out }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().out }}</span>
             </button>
         </nav>
     </div>
 
     <!-- Search -->
-    <div class="flex items-center justify-between gap-4 px-6 py-4">
-        <div class="relative w-80">
-            <input type="text" placeholder="Search inventory..."
-                class="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 pl-10 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
-
-            <svg class="absolute left-3 top-2.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor"
-                stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-            </svg>
-        </div>
+    <div class="catalog-toolbar">
+        <app-ops-search placeholder="Search inventory..." [value]="searchTerm()" (valueChange)="setSearchTerm($event)"></app-ops-search>
 
         <div class="flex flex-wrap items-center gap-2">
-            <button type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" (click)="selectVisibleLabelProducts()">Select filtered for labels</button>
+            <button matButton="outlined" type="button" class="secondary catalog-secondary" (click)="selectVisibleLabelProducts()">Select filtered for labels</button>
             @if (selectedLabelProductIds().length) {
-              <button type="button" class="cursor-pointer rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50" (click)="selectedLabelProductIds.set([])">Clear</button>
-              <button type="button" class="cursor-pointer rounded-lg bg-gray-900 px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" [disabled]="labelBatchBusy()" (click)="printSelectedLabels()">Print {{ selectedLabelProductIds().length }} product labels</button>
+              <button matButton="outlined" type="button" class="secondary catalog-secondary" (click)="selectedLabelProductIds.set([])">Clear</button>
+              <button type="button" class="cursor-pointer rounded-md bg-[#303137] px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" [disabled]="labelBatchBusy()" (click)="printSelectedLabels()">Print {{ selectedLabelProductIds().length }} product labels</button>
             }
-            <app-table-page-size storageKey="inventory" [totalItems]="filteredBalances().length"></app-table-page-size>
+
         </div>
     </div>
-</div>
 
-<div class="px-6 pb-6">
-    <div class="rounded-2xl border border-gray-200 bg-white shadow-sm">
+<div class="catalog-table-region">
+    <div class="catalog-table-card">
         @if (loading()) {
-        <div class="flex items-center justify-center px-6 py-16">
-            <div class="text-sm text-gray-500">Loading inventory...</div>
+        <div class="ops-table-state flex items-center justify-center px-4 py-16">
+            <div class="text-sm text-[#a0a1aa]">Loading inventory...</div>
         </div>
         }
 
         @else if (error()) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <p class="text-sm font-medium text-red-600">{{ error() }}</p>
+        <div class="ops-table-state flex flex-col items-center justify-center px-4 py-16 text-center">
+            <p class="text-sm font-medium text-[#f49a9e]">{{ error() }}</p>
             <button (click)="refresh()"
-                class="mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                class="mt-4 rounded-md bg-[#303137] px-4 py-2 text-sm font-medium text-white hover:bg-[#303137]">
                 Try Again
             </button>
         </div>
         }
 
         @else if (filteredBalances().length === 0) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
+        <div class="ops-table-state flex flex-col items-center justify-center px-4 py-16 text-center">
+            <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-md bg-[#202126] text-[#a0a1aa]">
                 <lucide-icon [name]="packageIcon" [size]="22"></lucide-icon>
             </div>
-            <h3 class="text-base font-semibold text-gray-900">No inventory found</h3>
-            <p class="mt-1 max-w-md text-sm text-gray-500">
+            <h3 class="text-base font-semibold text-[#ececef]">No inventory found</h3>
+            <p class="mt-1 max-w-md text-sm text-[#a0a1aa]">
                 Inventory appears here after stock is adjusted or purchase orders are received.
             </p>
         </div>
         }
 
         @else {
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50/80">
-                    <tr>
-                        <th class="pl-5 pr-1 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">Labels</th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Product
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Location
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Stock
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Available
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Reorder
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Status
-                        </th>
-                        <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            &nbsp;
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody class="divide-y divide-gray-200 bg-white">
-                    @for (balance of tablePagination.slice('inventory', filteredBalances()); track trackByBalanceId($index, balance)) {
-                    <tr class="transition hover:bg-gray-50/70">
-                        <td class="pl-5 pr-1 py-4 align-top"><input type="checkbox" class="h-4 w-4 cursor-pointer accent-gray-800" [checked]="isLabelSelected(balance.productId)" [attr.aria-label]="'Select label for ' + (balance.product?.name || balance.productId)" (change)="toggleLabelSelection(balance.productId, $any($event.target).checked)" /></td>
-                        <!-- Product -->
-                        <td class="px-6 py-4 align-top">
-                            <div class="flex flex-col gap-1">
-                                <div class="max-w-[320px] truncate text-sm font-semibold text-gray-900"
+        <div class="catalog-table-scroll">
+            <table mat-table [dataSource]="pagedBalances()" [trackBy]="trackByBalanceId" class="catalog-material-table">
+  <ng-container matColumnDef="labels">
+    <th mat-header-cell *matHeaderCellDef>Labels</th>
+    <td mat-cell *matCellDef="let balance"><input type="checkbox" class="h-4 w-4 cursor-pointer accent-gray-800" [checked]="isLabelSelected(balance.productId)" [attr.aria-label]="'Select label for ' + (balance.product?.name || balance.productId)" (change)="toggleLabelSelection(balance.productId, $any($event.target).checked)" /></td>
+  </ng-container>
+  <ng-container matColumnDef="product">
+    <th mat-header-cell *matHeaderCellDef>Product</th>
+    <td mat-cell *matCellDef="let balance"><div class="flex flex-col gap-1">
+                                <div class="max-w-[320px] truncate text-sm font-semibold text-[#ececef]"
                                     [title]="balance.product?.name || balance.productId">
                                     {{ balance.product?.name || balance.productId }}
                                 </div>
 
-                                <div class="text-xs text-gray-500">
+                                <div class="text-xs text-[#a0a1aa]">
                                     @if (balance.product?.sku) {
                                     SKU: {{ balance.product?.sku }}
                                     } @else {
                                     {{ balance.productId }}
                                     }
                                 </div>
-                            </div>
-                        </td>
-
-                        <!-- Location -->
-                        <td class="px-6 py-4 align-top">
-                            <div class="text-sm font-medium text-gray-900">
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="location">
+    <th mat-header-cell *matHeaderCellDef>Location</th>
+    <td mat-cell *matCellDef="let balance"><div class="text-sm font-medium text-[#ececef]">
                                 {{ balance.location?.name || 'Unknown' }}
                             </div>
-                            <div class="mt-1 text-xs text-gray-500">
+                            <div class="mt-1 text-xs text-[#a0a1aa]">
                                 {{ balance.location?.type || '—' | titlecase }}
-                            </div>
-                        </td>
-
-                        <!-- Stock -->
-                        <td class="px-6 py-4 align-top">
-                            <div class="grid grid-cols-3 gap-2 text-sm">
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="stock">
+    <th mat-header-cell *matHeaderCellDef>Stock</th>
+    <td mat-cell *matCellDef="let balance"><div class="grid grid-cols-3 gap-2 text-sm">
                                 <div>
-                                    <div class="font-semibold text-gray-900">{{ balance.onHandQty }}</div>
-                                    <div class="text-xs text-gray-400">On hand</div>
+                                    <div class="font-semibold text-[#ececef]">{{ balance.onHandQty }}</div>
+                                    <div class="text-xs text-[#a0a1aa]">On hand</div>
                                 </div>
 
                                 <div>
-                                    <div class="font-semibold text-gray-900">{{ balance.reservedQty }}</div>
-                                    <div class="text-xs text-gray-400">Reserved</div>
+                                    <div class="font-semibold text-[#ececef]">{{ balance.reservedQty }}</div>
+                                    <div class="text-xs text-[#a0a1aa]">Reserved</div>
                                 </div>
 
                                 <div>
-                                    <div class="font-semibold text-gray-900">{{ balance.onOrderQty }}</div>
-                                    <div class="text-xs text-gray-400">On order</div>
+                                    <div class="font-semibold text-[#ececef]">{{ balance.onOrderQty }}</div>
+                                    <div class="text-xs text-[#a0a1aa]">On order</div>
                                 </div>
-                            </div>
-                        </td>
-
-                        <!-- Available -->
-                        <td class="px-6 py-4 align-top">
-                            <span class="text-sm font-semibold text-gray-900">
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="available">
+    <th mat-header-cell *matHeaderCellDef>Available</th>
+    <td mat-cell *matCellDef="let balance"><span class="text-sm font-semibold text-[#ececef]">
                                 {{ balance.availableQty }}
-                            </span>
-                        </td>
-
-                        <!-- Reorder -->
-                        <td class="px-6 py-4 align-top">
-                            <div class="text-sm text-gray-700">
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="reorder">
+    <th mat-header-cell *matHeaderCellDef>Reorder</th>
+    <td mat-cell *matCellDef="let balance"><div class="text-sm text-[#ececef]">
                                 @if (balance.reorderPointQty !== null) {
                                 Point: {{ balance.reorderPointQty }}
                                 } @else {
-                                <span class="text-gray-400">No point set</span>
+                                <span class="text-[#a0a1aa]">No point set</span>
                                 }
                             </div>
 
-                            <div class="mt-1 text-xs text-gray-500">
+                            <div class="mt-1 text-xs text-[#a0a1aa]">
                                 @if (balance.reorderQty !== null) {
                                 Reorder qty: {{ balance.reorderQty }}
                                 } @else {
                                 —
                                 }
-                            </div>
-                        </td>
-
-                        <!-- Status -->
-                        <td class="px-6 py-4 align-top">
-                            <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="status">
+    <th mat-header-cell *matHeaderCellDef>Status</th>
+    <td mat-cell *matCellDef="let balance"><span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium"
                                 [class.bg-rose-50]="inventoryTone(balance) === 'out'"
                                 [class.text-rose-700]="inventoryTone(balance) === 'out'"
                                 [class.bg-amber-50]="inventoryTone(balance) === 'low'"
@@ -254,50 +205,59 @@
                                 [class.bg-emerald-50]="inventoryTone(balance) === 'healthy'"
                                 [class.text-emerald-700]="inventoryTone(balance) === 'healthy'">
                                 {{ inventoryLabel(balance) }}
-                            </span>
-                        </td>
-
-                        <!-- Actions -->
-                        <td class="px-6 py-4 align-top text-right">
-                            <div class="relative flex items-center justify-end" (click)="$event.stopPropagation()">
-                                <button type="button"
-                                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 transition hover:bg-gray-50 hover:text-gray-900"
-                                    (click)="toggleActionMenu(balance.id, $event)">
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef aria-label="Actions">&nbsp;</th>
+    <td mat-cell *matCellDef="let balance"><div class="relative flex items-center justify-end" (click)="$event.stopPropagation()">
+                                <button matButton="outlined" type="button"
+                                    class="catalog-more"
+                                    [matMenuTriggerFor]="inventoryActions" [matMenuTriggerData]="{ balance: balance }" aria-label="Inventory actions">
                                     <lucide-icon [name]="moreHorizontalIcon" [size]="18"></lucide-icon>
                                 </button>
 
-                                @if (openActionMenuForBalanceId() === balance.id) {
-                                <div class="fixed z-[9999] w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white py-1 shadow-xl shadow-black/10 ring-1 ring-black/5"
-                                    [style.top.px]="actionMenuPosition()?.top"
-                                    [style.right.px]="actionMenuPosition()?.right">
 
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                            </div></td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="catalogColumns; sticky: true"></tr>
+  <tr mat-row *matRowDef="let row; columns: catalogColumns"></tr>
+</table>
+        </div>
+
+        <app-table-pagination [compactDark]="true" storageKey="inventory" [totalItems]="filteredBalances().length" singularLabel="inventory record" pluralLabel="inventory records" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+        }
+    </div>
+</div>
+
+</div>
+
+<mat-menu #inventoryActions="matMenu" class="ops-v2-menu catalog-inventory-menu" xPosition="before" [overlapTrigger]="false">
+  <ng-template matMenuContent let-balance="balance">
+
+                                    <button mat-menu-item
                                         (click)="openAdjustFromMenu(balance)">
                                         <lucide-icon [name]="plusCircleIcon" [size]="16"
-                                            class="text-gray-400"></lucide-icon>
+                                            class="text-[#a0a1aa]"></lucide-icon>
                                         <span>Adjust stock</span>
                                     </button>
 
-                                    <button type="button" class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50" (click)="printInventoryLabel(balance)">
-                                        <span>Print product label</span>
+                                    <button mat-menu-item (click)="printInventoryLabel(balance)">
+      <lucide-icon [name]="printerIcon" [size]="16"></lucide-icon><span>Print product label</span>
                                     </button>
 
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                    <button mat-menu-item
                                         (click)="openReorderFromMenu(balance)">
                                         <lucide-icon [name]="settingsIcon" [size]="16"
-                                            class="text-gray-400"></lucide-icon>
+                                            class="text-[#a0a1aa]"></lucide-icon>
                                         <span>Reorder settings</span>
                                     </button>
 
                                     @if (inventoryTone(balance) === 'low' || inventoryTone(balance) === 'out') {
-                                    <button type="button"
-                                        class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-brand transition hover:bg-brand/5 disabled:cursor-not-allowed disabled:opacity-50"
+                                    <button mat-menu-item
                                         [disabled]="creatingPoForProductId() === balance.productId"
                                         (click)="createPurchaseOrderFromMenu(balance)">
                                         <lucide-icon [name]="packagePlusIcon" [size]="16"
-                                            class="text-brand"></lucide-icon>
+                                            class="text-[#ff9554]"></lucide-icon>
                                         <span>
                                             {{ creatingPoForProductId() === balance.productId ? 'Creating PO...' :
                                             'Create PO' }}
@@ -305,107 +265,96 @@
                                     </button>
                                     }
 
-                                    <div class="my-1 border-t border-gray-100"></div>
-
-                                    <a class="flex cursor-pointer items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                    <a mat-menu-item
                                         [routerLink]="['/products', 'detail', balance.productId]"
                                         (click)="closeActionMenu()">
                                         <lucide-icon [name]="externalLinkIcon" [size]="16"
-                                            class="text-gray-400"></lucide-icon>
+                                            class="text-[#a0a1aa]"></lucide-icon>
                                         <span>View product</span>
                                     </a>
-                                </div>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
 
-        <app-table-pagination storageKey="inventory" [totalItems]="filteredBalances().length" singularLabel="inventory record" pluralLabel="inventory records" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
-        }
-    </div>
-</div>
+  </ng-template>
+</mat-menu>
 
 <!-- Adjust stock modal -->
 @if (adjustOpen() && selectedBalance(); as balance) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Adjust Stock</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Adjust Stock</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     {{ balance.product?.name || balance.productId }}
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
-                (click)="closeAdjust()">
-                Close
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
+                (click)="closeAdjust()" aria-label="Close drawer">
+                ×
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
-        <div class="mt-5 grid grid-cols-3 gap-3 rounded-2xl bg-gray-50 p-4">
+        <div class="mt-5 grid grid-cols-3 gap-3 rounded-md bg-[#202126] p-4">
             <div>
-                <p class="text-xs text-gray-500">On hand</p>
-                <p class="mt-1 text-lg font-semibold text-gray-900">{{ balance.onHandQty }}</p>
+                <p class="text-xs text-[#a0a1aa]">On hand</p>
+                <p class="mt-1 text-lg font-semibold text-[#ececef]">{{ balance.onHandQty }}</p>
             </div>
             <div>
-                <p class="text-xs text-gray-500">Reserved</p>
-                <p class="mt-1 text-lg font-semibold text-gray-900">{{ balance.reservedQty }}</p>
+                <p class="text-xs text-[#a0a1aa]">Reserved</p>
+                <p class="mt-1 text-lg font-semibold text-[#ececef]">{{ balance.reservedQty }}</p>
             </div>
             <div>
-                <p class="text-xs text-gray-500">Available</p>
-                <p class="mt-1 text-lg font-semibold text-gray-900">{{ balance.availableQty }}</p>
+                <p class="text-xs text-[#a0a1aa]">Available</p>
+                <p class="mt-1 text-lg font-semibold text-[#ececef]">{{ balance.availableQty }}</p>
             </div>
         </div>
 
         <div class="mt-5 space-y-4">
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">
                     Quantity Change
                 </label>
                 <input type="number"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     placeholder="Example: 5 or -2" [ngModel]="adjustQuantity()"
                     (ngModelChange)="adjustQuantity.set($event)" />
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-[#a0a1aa]">
                     Use positive numbers to add stock and negative numbers to remove stock.
                 </p>
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">
                     Reason
                 </label>
                 <input type="text"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     placeholder="Cycle count, damaged part, correction..." [ngModel]="adjustReason()"
                     (ngModelChange)="adjustReason.set($event)" />
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">
                     Notes
                 </label>
                 <textarea rows="3"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     [ngModel]="adjustNotes()" (ngModelChange)="adjustNotes.set($event)">
           </textarea>
             </div>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeAdjust()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving() || !adjustQuantity()" (click)="submitAdjust()">
                 {{ saving() ? 'Saving...' : 'Save Adjustment' }}
             </button>
@@ -416,55 +365,57 @@
 
 <!-- Reorder modal -->
 @if (reorderOpen() && selectedBalance(); as balance) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Reorder Settings</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Reorder Settings</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     {{ balance.product?.name || balance.productId }}
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
-                (click)="closeReorder()">
-                Close
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
+                (click)="closeReorder()" aria-label="Close drawer">
+                ×
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
         <div class="mt-5 space-y-4">
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">
                     Reorder Point
                 </label>
                 <input type="number" min="0"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     placeholder="Example: 2" [ngModel]="reorderPointQty()"
                     (ngModelChange)="reorderPointQty.set($event)" />
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-[#a0a1aa]">
                     Mark this item as low stock when on-hand quantity is at or below this number.
                 </p>
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">
                     Reorder Quantity
                 </label>
                 <input type="number" min="0"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     placeholder="Example: 5" [ngModel]="reorderQty()" (ngModelChange)="reorderQty.set($event)" />
             </div>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeReorder()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving()" (click)="submitReorder()">
                 {{ saving() ? 'Saving...' : 'Save Settings' }}
             </button>
@@ -472,3 +423,4 @@
     </div>
 </div>
 }
+</div>

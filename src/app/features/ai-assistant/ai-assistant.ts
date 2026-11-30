@@ -14,6 +14,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
 import { firstValueFrom, Subscription } from 'rxjs';
 import {
@@ -69,7 +70,7 @@ import { WorkQueueService } from '../../core/work-queue/service';
 @Component({
   selector: 'app-ai-assistant',
   standalone: true,
-  imports: [CommonModule, FormsModule, OpscendIconComponent],
+  imports: [CommonModule, FormsModule, OpscendIconComponent, MatButtonModule],
   templateUrl: './ai-assistant.html',
   styleUrl: './ai-assistant.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

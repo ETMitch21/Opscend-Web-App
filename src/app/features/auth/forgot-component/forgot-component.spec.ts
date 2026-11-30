@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ForgotComponent } from './forgot-component';
@@ -8,6 +9,7 @@ describe('ForgotComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [ForgotComponent]
     })
     .compileComponents();

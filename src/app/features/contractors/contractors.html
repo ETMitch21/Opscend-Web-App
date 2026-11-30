@@ -1,15 +1,14 @@
-<div class="">
+<div id="bui" class="team-workspace contractors-workspace">
+<div class="team-heading-stack">
     <!-- Header -->
     <div class="flex items-center justify-between px-6 pt-1 pb-4">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-900">Contractors</h1>
-            <p class="mt-1 text-sm text-gray-500">
-                Create contractor accounts, manage status, and assign service capabilities.
-            </p>
+            <h1 class="text-2xl font-semibold team-ink">Contractors</h1>
+
         </div>
 
-        <button type="button"
-            class="cursor-pointer inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
+        <button mat-flat-button type="button"
+            class="team-button primary cursor-pointer inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white  transition hover:bg-brand-soft"
             (click)="openCreateModal()">
             <lucide-icon [name]="circlePlusIcon" [size]="16"></lucide-icon>
             Add Contractor
@@ -18,46 +17,42 @@
 
     <!-- Tabs -->
     <div class="px-6">
-        <nav class="flex space-x-6 text-sm font-medium text-gray-600">
+        <nav class="flex space-x-6 text-sm font-medium team-muted">
             <button type="button" (click)="setFilter('all')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeFilter() === 'all'" [class.text-brand]="activeFilter() === 'all'"
                 [class.border-transparent]="activeFilter() !== 'all'"
-                [class.hover:text-gray-900]="activeFilter() !== 'all'">
+                [class.hover:team-ink]="activeFilter() !== 'all'">
                 All
-                <span class="ml-1 text-xs text-gray-400">{{ counts().all }}</span>
+                <span class="ml-1 text-xs team-muted">{{ counts().all }}</span>
             </button>
 
             <button type="button" (click)="setFilter('active')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeFilter() === 'active'" [class.text-brand]="activeFilter() === 'active'"
                 [class.border-transparent]="activeFilter() !== 'active'"
-                [class.hover:text-gray-900]="activeFilter() !== 'active'">
+                [class.hover:team-ink]="activeFilter() !== 'active'">
                 Active
-                <span class="ml-1 text-xs text-gray-400">{{ counts().active }}</span>
+                <span class="ml-1 text-xs team-muted">{{ counts().active }}</span>
             </button>
 
             <button type="button" (click)="setFilter('inactive')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeFilter() === 'inactive'" [class.text-brand]="activeFilter() === 'inactive'"
                 [class.border-transparent]="activeFilter() !== 'inactive'"
-                [class.hover:text-gray-900]="activeFilter() !== 'inactive'">
+                [class.hover:team-ink]="activeFilter() !== 'inactive'">
                 Inactive
-                <span class="ml-1 text-xs text-gray-400">{{ counts().inactive }}</span>
+                <span class="ml-1 text-xs team-muted">{{ counts().inactive }}</span>
             </button>
         </nav>
     </div>
 
     <!-- Search -->
     <div class="flex items-center justify-between gap-4 px-6 py-4">
-        <div class="relative w-96">
-            <input type="text" placeholder="Search contractors..."
-                class="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 text-sm outline-none transition focus:border-brand focus:ring-1 focus:ring-brand"
-                [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
-        </div>
+        <app-ops-search placeholder="Search contractors..." [value]="searchTerm()" (valueChange)="setSearchTerm($event)"></app-ops-search>
 
         <div class="flex items-center gap-3">
-            <app-table-page-size storageKey="contractors" [totalItems]="filteredContractors().length"></app-table-page-size>
 
-            <button type="button"
-                class="cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-brand hover:text-brand"
+
+            <button mat-stroked-button type="button"
+                class="team-button cursor-pointer rounded-lg border team-border team-surface px-3 py-2 text-sm font-medium team-ink transition hover:border-brand hover:text-brand"
                 (click)="refresh()">
                 Refresh
             </button>
@@ -65,21 +60,21 @@
     </div>
 </div>
 
-<div class="px-6 pb-6">
-    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+<div class="team-list px-6 pb-6">
+    <div class="team-table-card rounded-lg border team-border team-surface">
         @if (contractorsStore.loading()) {
         <div class="flex items-center justify-center gap-3 px-6 py-16">
-            <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin text-gray-400"></lucide-icon>
-            <span class="text-sm text-gray-500">Loading contractors...</span>
+            <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin team-muted"></lucide-icon>
+            <span class="text-sm team-muted">Loading contractors...</span>
         </div>
         }
 
         @else if (contractorsStore.error()) {
         <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <p class="text-sm font-medium text-red-600">{{ contractorsStore.error() }}</p>
+            <p class="text-sm font-medium team-red">{{ contractorsStore.error() }}</p>
 
-            <button type="button"
-                class="mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+            <button mat-flat-button type="button"
+                class="team-button primary mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
                 (click)="refresh()">
                 Try Again
             </button>
@@ -88,18 +83,18 @@
 
         @else if (filteredContractors().length === 0) {
         <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-gray-100 text-gray-500">
+            <div class="flex h-12 w-12 items-center justify-center rounded-lg team-soft team-muted">
                 <lucide-icon [name]="handshakeIcon" [size]="22"></lucide-icon>
             </div>
 
-            <h3 class="mt-4 text-base font-semibold text-gray-900">No contractors found</h3>
-            <p class="mt-1 max-w-md text-sm text-gray-500">
+            <h3 class="mt-4 text-base font-semibold team-ink">No contractors found</h3>
+            <p class="mt-1 max-w-md text-sm team-muted">
                 Create a contractor account to assign jobs, manage availability, and give providers access to the
                 contractor app.
             </p>
 
-            <button type="button"
-                class="mt-5 cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
+            <button mat-flat-button type="button"
+                class="team-button primary mt-5 cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white  transition hover:bg-brand-soft"
                 (click)="openCreateModal()">
                 Add Contractor
             </button>
@@ -107,31 +102,31 @@
         }
 
         @else {
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50/80">
+        <div class="team-table-scroll">
+            <table class="team-table min-w-full divide-y team-divide">
+                <thead class="team-soft">
                     <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
                             Contractor
                         </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
                             Tier
                         </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
                             Services
                         </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-6 py-3.5 text-left text-xs font-semibold   team-muted">
                             Status
                         </th>
-                        <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                        <th class="px-6 py-3.5 text-right text-xs font-semibold   team-muted">
                             Actions
                         </th>
                     </tr>
                 </thead>
 
-                <tbody class="divide-y divide-gray-200 bg-white">
+                <tbody class="divide-y team-divide team-surface">
                     @for (contractor of tablePagination.slice('contractors', filteredContractors()); track contractor.id) {
-                    <tr class="cursor-pointer transition hover:bg-gray-50/70"
+                    <tr class="cursor-pointer transition hover:team-soft"
                         (click)="openContractorDrawer(contractor)">
                         <td class="px-6 py-4 align-top">
                             <div class="flex items-center gap-3">
@@ -141,10 +136,10 @@
                                 </div>
 
                                 <div class="min-w-0">
-                                    <p class="truncate text-sm font-semibold text-gray-900">
+                                    <p class="truncate text-sm font-semibold team-ink">
                                         {{ getContractorName(contractor) }}
                                     </p>
-                                    <p class="mt-1 truncate text-xs text-gray-500">
+                                    <p class="mt-1 truncate text-xs team-muted">
                                         {{ getContractorEmail(contractor) }}
                                     </p>
                                 </div>
@@ -160,12 +155,12 @@
 
                         <td class="px-6 py-4 align-top">
                             <div class="flex flex-col gap-1">
-                                <span class="text-sm font-medium text-gray-900">
+                                <span class="text-sm font-medium team-ink">
                                     {{ getCapabilitySummary(contractor) }}
                                 </span>
 
                                 @if (contractor.capabilities.length) {
-                                <span class="line-clamp-1 text-xs text-gray-500">
+                                <span class="line-clamp-1 text-xs team-muted">
                                     @for (capability of contractor.capabilities; track capability.id) {
                                     {{ capability.serviceName }}@if (!$last) {, }
                                     }
@@ -177,13 +172,13 @@
                         <td class="px-6 py-4 align-top">
                             @if (contractor.isActive) {
                             <span
-                                class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                                class="inline-flex items-center gap-1 rounded-full team-emerald-bg px-2.5 py-1 text-xs font-semibold team-emerald">
                                 <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                                 Active
                             </span>
                             } @else {
                             <span
-                                class="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-500">
+                                class="inline-flex items-center gap-1 rounded-full team-soft px-2.5 py-1 text-xs font-semibold team-muted">
                                 <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                                 Inactive
                             </span>
@@ -191,13 +186,13 @@
                         </td>
 
                         <td class="px-6 py-4 align-top text-right">
-                            <button type="button"
-                                class="cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium transition"
-                                [class.border-red-200]="contractor.isActive" [class.text-red-600]="contractor.isActive"
-                                [class.hover:bg-red-50]="contractor.isActive"
-                                [class.border-emerald-200]="!contractor.isActive"
-                                [class.text-emerald-700]="!contractor.isActive"
-                                [class.hover:bg-emerald-50]="!contractor.isActive"
+                            <button mat-stroked-button type="button"
+                                class="team-button cursor-pointer rounded-lg border px-3 py-1.5 text-sm font-medium transition"
+                                [class.team-border]="true" [class.team-red]="contractor.isActive"
+
+
+                                [class.team-emerald]="!contractor.isActive"
+
                                 [disabled]="contractorsStore.saving()"
                                 (click)="$event.stopPropagation(); toggleContractorStatus(contractor)">
                                 {{ contractor.isActive ? 'Deactivate' : 'Activate' }}
@@ -209,33 +204,33 @@
             </table>
         </div>
 
-        <app-table-pagination storageKey="contractors" [totalItems]="filteredContractors().length" singularLabel="contractor" pluralLabel="contractors" [hasMore]="contractorsStore.hasMore()" [loadingMore]="contractorsStore.loading()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+        <app-table-pagination [compactDark]="true" storageKey="contractors" [totalItems]="filteredContractors().length" singularLabel="contractor" pluralLabel="contractors" [hasMore]="contractorsStore.hasMore()" [loadingMore]="contractorsStore.loading()" (loadMoreRequested)="loadMore()"></app-table-pagination>
         }
     </div>
 </div>
 
 
 @if (drawerOpen() && selectedContractor(); as contractor) {
-<div class="fixed inset-0 z-[70]">
+<div class="team-overlay fixed inset-0 z-[70]">
     <button type="button" class="absolute inset-0 cursor-pointer bg-gray-900/35 backdrop-blur-[2px]"
         aria-label="Close contractor details" (click)="closeContractorDrawer()">
     </button>
 
     <aside
-        class="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col overflow-hidden border-l border-gray-200 bg-white shadow-2xl">
-        <div class="flex items-start justify-between border-b border-gray-100 px-6 py-5">
+        class="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col overflow-hidden border-l team-border team-surface shadow-2xl" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
+        <div class="flex items-start justify-between border-b team-border px-6 py-5">
             <div class="min-w-0">
-                <p class="text-xs font-semibold uppercase tracking-wide text-brand">Contractor Profile</p>
-                <h2 class="mt-1 truncate text-xl font-semibold text-gray-900">
+                <p class="text-xs font-semibold   text-brand">Contractor Profile</p>
+                <h2 class="mt-1 truncate text-xl font-semibold team-ink">
                     {{ getContractorName(contractor) }}
                 </h2>
-                <p class="mt-1 truncate text-sm text-gray-500">
+                <p class="mt-1 truncate text-sm team-muted">
                     {{ getContractorEmail(contractor) }}
                 </p>
             </div>
 
-            <button type="button"
-                class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            <button mat-stroked-button type="button"
+                class="team-button icon-only flex h-10 w-10 cursor-pointer items-center justify-center rounded-full team-muted transition hover:team-soft hover:team-ink"
                 (click)="closeContractorDrawer()">
                 <lucide-icon [name]="xIcon" [size]="18"></lucide-icon>
             </button>
@@ -243,18 +238,18 @@
 
         <div class="flex-1 overflow-y-auto px-6 py-5">
             <div class="grid gap-3 sm:grid-cols-3">
-                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Status</p>
+                <div class="rounded-lg border team-border team-soft p-4">
+                    <p class="text-xs font-semibold   team-muted">Status</p>
                     <div class="mt-3">
                         @if (contractor.isActive) {
                         <span
-                            class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">
+                            class="inline-flex items-center gap-1 rounded-full team-emerald-bg px-2.5 py-1 text-xs font-semibold team-emerald ring-1 team-border">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                             Active
                         </span>
                         } @else {
                         <span
-                            class="inline-flex items-center gap-1 rounded-full bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-500 ring-1 ring-gray-200">
+                            class="inline-flex items-center gap-1 rounded-full team-soft px-2.5 py-1 text-xs font-semibold team-muted ring-1 team-border">
                             <span class="h-1.5 w-1.5 rounded-full bg-gray-400"></span>
                             Inactive
                         </span>
@@ -262,8 +257,8 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tier</p>
+                <div class="rounded-lg border team-border team-soft p-4">
+                    <p class="text-xs font-semibold   team-muted">Tier</p>
                     <div class="mt-3">
                         <span class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1"
                             [class]="tierPillClasses(contractor.tier)">
@@ -272,11 +267,11 @@
                     </div>
                 </div>
 
-                <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Standing</p>
+                <div class="rounded-lg border team-border team-soft p-4">
+                    <p class="text-xs font-semibold   team-muted">Standing</p>
                     <div class="mt-3">
                         @if (contractorsStore.metricsLoading()) {
-                        <span class="inline-flex items-center gap-2 text-xs font-semibold text-gray-500">
+                        <span class="inline-flex items-center gap-2 text-xs font-semibold team-muted">
                             <lucide-icon [name]="loaderIcon" [size]="14" class="animate-spin"></lucide-icon>
                             Loading
                         </span>
@@ -286,7 +281,7 @@
                             {{ prettyStanding(metrics.standing) }}
                         </span>
                         } @else {
-                        <span class="text-xs font-semibold text-gray-400">Unavailable</span>
+                        <span class="text-xs font-semibold team-muted">Unavailable</span>
                         }
                     </div>
                 </div>
@@ -294,16 +289,16 @@
 
             @if (contractorsStore.onboardingLoading()) {
             <div
-                class="mt-5 flex items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-10">
-                <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin text-gray-400"></lucide-icon>
-                <span class="text-sm text-gray-500">Loading onboarding status...</span>
+                class="mt-5 flex items-center justify-center gap-3 rounded-lg border team-border team-soft px-6 py-10">
+                <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin team-muted"></lucide-icon>
+                <span class="text-sm team-muted">Loading onboarding status...</span>
             </div>
             } @else if (contractorsStore.selectedOnboarding(); as onboarding) {
-            <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
+            <div class="mt-5 rounded-lg border team-border team-surface p-5">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-semibold text-gray-900">Onboarding & Activation</h3>
-                        <p class="mt-1 text-xs leading-5 text-gray-500">
+                        <h3 class="text-sm font-semibold team-ink">Onboarding & Activation</h3>
+                        <p class="mt-1 text-xs leading-5 team-muted">
                             Contractors cannot accept jobs until onboarding is complete and they are activated.
                         </p>
                     </div>
@@ -315,79 +310,79 @@
                 </div>
 
                 <div class="mt-5 grid gap-3 sm:grid-cols-2">
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Agreement</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Agreement</p>
                         <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1"
                             [class]="onboardingPillClasses(onboarding.agreementStatus)">
                             {{ prettyAgreementStatus(onboarding.agreementStatus) }}
                         </span>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Background</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Background</p>
                         <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1"
                             [class]="onboardingPillClasses(onboarding.backgroundStatus)">
                             {{ prettyBackgroundStatus(onboarding.backgroundStatus) }}
                         </span>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Payouts</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Payouts</p>
                         <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1"
                             [class]="onboardingPillClasses(onboarding.payoutStatus)">
                             {{ prettyPayoutStatus(onboarding.payoutStatus) }}
                         </span>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Job Access</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Job Access</p>
                         <span class="mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ring-1"
-                            [class]="onboarding.availableForJobs ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-gray-50 text-gray-600 ring-gray-200'">
+                            [class]="onboarding.availableForJobs ? 'team-emerald-bg team-emerald team-border' : 'team-soft team-muted team-border'">
                             {{ onboarding.availableForJobs ? 'Available' : 'Blocked' }}
                         </span>
                     </div>
                 </div>
 
                 @if (onboarding.blockers.length) {
-                <div class="mt-4 rounded-xl border border-amber-100 bg-amber-50 px-4 py-3">
-                    <p class="text-sm font-semibold text-amber-900">Activation blockers</p>
+                <div class="mt-4 rounded-xl border team-border team-amber-bg px-4 py-3">
+                    <p class="text-sm font-semibold team-amber">Activation blockers</p>
 
-                    <ul class="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 text-amber-800">
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-xs leading-5 team-amber">
                         @for (blocker of onboarding.blockers; track blocker) {
                         <li>{{ blocker }}</li>
                         }
                     </ul>
                 </div>
                 } @else {
-                <div class="mt-4 rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-                    <p class="text-sm font-semibold text-emerald-800">Ready to activate</p>
-                    <p class="mt-1 text-xs leading-5 text-emerald-700">
+                <div class="mt-4 rounded-xl border team-border team-emerald-bg px-4 py-3">
+                    <p class="text-sm font-semibold team-emerald">Ready to activate</p>
+                    <p class="mt-1 text-xs leading-5 team-emerald">
                         This contractor has completed the required onboarding steps.
                     </p>
                 </div>
                 }
 
                 <div class="mt-4 flex flex-wrap gap-2">
-                    <button type="button"
-                        class="cursor-pointer rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
+                    <button mat-stroked-button type="button"
+                        class="team-button cursor-pointer rounded-lg border team-border px-3 py-2 text-sm font-medium team-ink transition hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
                         [disabled]="contractorsStore.saving()" (click)="markOnboardingInProgress(contractor)">
                         Mark Onboarding
                     </button>
 
-                    <button type="button"
-                        class="cursor-pointer rounded-lg border border-emerald-200 px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    <button mat-stroked-button type="button"
+                        class="team-button cursor-pointer rounded-lg border team-border px-3 py-2 text-sm font-medium team-emerald transition hover:team-emerald-bg disabled:cursor-not-allowed disabled:opacity-60"
                         [disabled]="contractorsStore.saving()" (click)="markAgreementAccepted(contractor)">
                         Agreement Accepted
                     </button>
 
-                    <button type="button"
-                        class="cursor-pointer rounded-lg border border-emerald-200 px-3 py-2 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    <button mat-stroked-button type="button"
+                        class="team-button cursor-pointer rounded-lg border team-border px-3 py-2 text-sm font-medium team-emerald transition hover:team-emerald-bg disabled:cursor-not-allowed disabled:opacity-60"
                         [disabled]="contractorsStore.saving()" (click)="markBackgroundClear(contractor)">
                         Background Clear
                     </button>
 
-                    <button type="button"
-                        class="cursor-pointer rounded-lg bg-gray-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
+                    <button mat-flat-button type="button"
+                        class="team-button primary cursor-pointer rounded-lg bg-gray-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-60"
                         [disabled]="contractorsStore.saving() || !onboarding.canActivate"
                         (click)="toggleContractorStatus(contractor)">
                         Activate Contractor
@@ -398,16 +393,16 @@
 
             @if (contractorsStore.metricsLoading()) {
             <div
-                class="mt-5 flex items-center justify-center gap-3 rounded-2xl border border-gray-200 bg-gray-50 px-6 py-10">
-                <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin text-gray-400"></lucide-icon>
-                <span class="text-sm text-gray-500">Loading contractor metrics...</span>
+                class="mt-5 flex items-center justify-center gap-3 rounded-lg border team-border team-soft px-6 py-10">
+                <lucide-icon [name]="loaderIcon" [size]="18" class="animate-spin team-muted"></lucide-icon>
+                <span class="text-sm team-muted">Loading contractor metrics...</span>
             </div>
             } @else if (contractorsStore.selectedMetrics(); as metrics) {
-            <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
+            <div class="mt-5 rounded-lg border team-border team-surface p-5">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-semibold text-gray-900">Performance & Accountability</h3>
-                        <p class="mt-1 text-xs leading-5 text-gray-500">
+                        <h3 class="text-sm font-semibold team-ink">Performance & Accountability</h3>
+                        <p class="mt-1 text-xs leading-5 team-muted">
                             These numbers are based on contractor assignment history, not general repair status.
                         </p>
                     </div>
@@ -420,84 +415,84 @@
                 </div>
 
                 <div class="mt-5 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Accepted</p>
-                        <p class="mt-1 text-2xl font-semibold text-gray-900">{{ metrics.acceptedJobs }}</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Accepted</p>
+                        <p class="mt-1 text-2xl font-semibold team-ink">{{ metrics.acceptedJobs }}</p>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Completed</p>
-                        <p class="mt-1 text-2xl font-semibold text-gray-900">{{ metrics.completedJobs }}</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Completed</p>
+                        <p class="mt-1 text-2xl font-semibold team-ink">{{ metrics.completedJobs }}</p>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Declined</p>
-                        <p class="mt-1 text-2xl font-semibold text-gray-900">{{ metrics.declinedJobs }}</p>
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Declined</p>
+                        <p class="mt-1 text-2xl font-semibold team-ink">{{ metrics.declinedJobs }}</p>
                     </div>
 
-                    <div class="rounded-xl border border-red-100 bg-red-50 p-4">
-                        <p class="text-xs font-medium text-red-600">Canceled</p>
-                        <p class="mt-1 text-2xl font-semibold text-red-700">{{ metrics.canceledJobs }}</p>
+                    <div class="rounded-xl border team-border team-red-bg p-4">
+                        <p class="text-xs font-medium team-red">Canceled</p>
+                        <p class="mt-1 text-2xl font-semibold team-red">{{ metrics.canceledJobs }}</p>
                     </div>
 
-                    <div class="rounded-xl border border-red-100 bg-red-50 p-4">
-                        <p class="text-xs font-medium text-red-600">Cancel Rate</p>
-                        <p class="mt-1 text-2xl font-semibold text-red-700">{{ formatRate(metrics.cancellationRate) }}
+                    <div class="rounded-xl border team-border team-red-bg p-4">
+                        <p class="text-xs font-medium team-red">Cancel Rate</p>
+                        <p class="mt-1 text-2xl font-semibold team-red">{{ formatRate(metrics.cancellationRate) }}
                         </p>
                     </div>
 
-                    <div class="rounded-xl border border-amber-100 bg-amber-50 p-4">
-                        <p class="text-xs font-medium text-amber-700">No-Shows</p>
-                        <p class="mt-1 text-2xl font-semibold text-amber-800">{{ metrics.noShows }}</p>
+                    <div class="rounded-xl border team-border team-amber-bg p-4">
+                        <p class="text-xs font-medium team-amber">No-Shows</p>
+                        <p class="mt-1 text-2xl font-semibold team-amber">{{ metrics.noShows }}</p>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
-                <h3 class="text-sm font-semibold text-gray-900">Payout Summary</h3>
+            <div class="mt-5 rounded-lg border team-border team-surface p-5">
+                <h3 class="text-sm font-semibold team-ink">Payout Summary</h3>
 
                 <div class="mt-4 grid gap-3 sm:grid-cols-3">
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Pending</p>
-                        <p class="mt-1 text-lg font-semibold text-gray-900">
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Pending</p>
+                        <p class="mt-1 text-lg font-semibold team-ink">
                             {{ formatMoney(metrics.pendingPayoutCents) }}
                         </p>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Approved</p>
-                        <p class="mt-1 text-lg font-semibold text-gray-900">
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Approved</p>
+                        <p class="mt-1 text-lg font-semibold team-ink">
                             {{ formatMoney(metrics.approvedPayoutCents) }}
                         </p>
                     </div>
 
-                    <div class="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                        <p class="text-xs font-medium text-gray-500">Paid</p>
-                        <p class="mt-1 text-lg font-semibold text-gray-900">
+                    <div class="rounded-xl border team-border team-soft p-4">
+                        <p class="text-xs font-medium team-muted">Paid</p>
+                        <p class="mt-1 text-lg font-semibold team-ink">
                             {{ formatMoney(metrics.paidPayoutCents) }}
                         </p>
                     </div>
                 </div>
             </div>
             } @else {
-            <div class="mt-5 rounded-2xl border border-red-100 bg-red-50 p-5">
-                <p class="text-sm font-semibold text-red-700">Metrics unavailable</p>
-                <p class="mt-1 text-sm text-red-600">
+            <div class="mt-5 rounded-lg border team-border team-red-bg p-5">
+                <p class="text-sm font-semibold team-red">Metrics unavailable</p>
+                <p class="mt-1 text-sm team-red">
                     Contractor metrics could not be loaded. Refresh the page or try again later.
                 </p>
             </div>
             }
 
-            <div class="mt-5 rounded-2xl border border-gray-200 bg-white p-5">
+            <div class="mt-5 rounded-lg border team-border team-surface p-5">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-semibold text-gray-900">Service Capabilities</h3>
-                        <p class="mt-1 text-xs leading-5 text-gray-500">
+                        <h3 class="text-sm font-semibold team-ink">Service Capabilities</h3>
+                        <p class="mt-1 text-xs leading-5 team-muted">
                             Services this contractor can be assigned to perform.
                         </p>
                     </div>
 
-                    <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600">
+                    <span class="rounded-full team-soft px-2.5 py-1 text-xs font-semibold team-muted">
                         {{ contractor.capabilities.length }}
                     </span>
                 </div>
@@ -506,23 +501,23 @@
                     @if (contractor.capabilities.length) {
                     @for (capability of contractor.capabilities; track capability.id) {
                     <span
-                        class="rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700">
+                        class="rounded-full border team-border team-soft px-3 py-1.5 text-xs font-medium team-ink">
                         {{ capability.serviceName }}
                     </span>
                     }
                     } @else {
-                    <p class="text-sm text-gray-500">No service capabilities assigned yet.</p>
+                    <p class="text-sm team-muted">No service capabilities assigned yet.</p>
                     }
                 </div>
             </div>
         </div>
 
-        <div class="border-t border-gray-100 px-6 py-4">
-            <button type="button"
-                class="w-full cursor-pointer rounded-xl border px-4 py-3 text-sm font-semibold transition"
-                [class.border-red-200]="contractor.isActive" [class.text-red-600]="contractor.isActive"
-                [class.hover:bg-red-50]="contractor.isActive" [class.border-emerald-200]="!contractor.isActive"
-                [class.text-emerald-700]="!contractor.isActive" [class.hover:bg-emerald-50]="!contractor.isActive"
+        <div class="border-t team-border px-6 py-4">
+            <button mat-stroked-button type="button"
+                class="team-button w-full cursor-pointer rounded-xl border px-4 py-3 text-sm font-semibold transition"
+                [class.team-border]="true" [class.team-red]="contractor.isActive"
+
+                [class.team-emerald]="!contractor.isActive"
                 [disabled]="contractorsStore.saving()" (click)="toggleContractorStatus(contractor)">
                 {{ contractor.isActive ? 'Deactivate Contractor' : 'Activate Contractor' }}
             </button>
@@ -532,114 +527,110 @@
 }
 
 @if (createModalOpen()) {
-<div class="fixed inset-0 z-[80] flex items-center justify-center px-4 py-6">
+<div class="team-overlay fixed inset-0 z-[80]">
     <button type="button" class="absolute inset-0 cursor-pointer bg-gray-900/40 backdrop-blur-sm"
-        aria-label="Close create contractor modal" (click)="closeCreateModal()">
+        aria-label="Close create contractor drawer" (click)="closeCreateModal()">
     </button>
 
     <div
-        class="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[28px] border border-gray-200 bg-white shadow-2xl">
-        <div class="flex items-start justify-between border-b border-gray-100 px-6 py-5">
+        class="team-create-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
+        <div class="flex items-start justify-between border-b team-border px-6 py-5">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Add Contractor</h2>
-                <p class="mt-1 text-sm text-gray-500">
-                    Create a contractor login and profile in one step.
-                </p>
+                <h2 class="text-lg font-semibold team-ink">Add Contractor</h2>
+
             </div>
 
-            <button type="button"
-                class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            <button mat-stroked-button type="button"
+                class="team-button icon-only flex h-10 w-10 cursor-pointer items-center justify-center rounded-full team-muted transition hover:team-soft hover:team-ink"
                 (click)="closeCreateModal()">
                 <lucide-icon [name]="xIcon" [size]="18"></lucide-icon>
             </button>
         </div>
 
-        <form class="space-y-5 px-6 py-6" [formGroup]="createForm" (ngSubmit)="createContractor()">
-            <div class="grid gap-4 sm:grid-cols-2">
+        <form class="team-create-form" [formGroup]="createForm" (ngSubmit)="createContractor()">
+            <div class="team-create-body"><div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
-                    <label class="mb-2 block text-sm font-medium text-gray-700">
+                    <label class="mb-2 block text-sm font-medium team-ink">
                         Full Name
                     </label>
                     <input type="text" formControlName="name"
-                        class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand"
+                        class="w-full rounded-xl border team-border team-surface px-4 py-3 text-sm outline-none transition focus:border-brand"
                         placeholder="Alex Contractor" />
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">
+                    <label class="mb-2 block text-sm font-medium team-ink">
                         Email
                     </label>
                     <input type="email" formControlName="email"
-                        class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand"
+                        class="w-full rounded-xl border team-border team-surface px-4 py-3 text-sm outline-none transition focus:border-brand"
                         placeholder="alex@example.com" />
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">
+                    <label class="mb-2 block text-sm font-medium team-ink">
                         Temporary Password
                     </label>
                     <input type="text" formControlName="password"
-                        class="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-brand" />
+                        class="w-full rounded-xl border team-border team-surface px-4 py-3 text-sm outline-none transition focus:border-brand" />
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">
+                    <label class="mb-2 block text-sm font-medium team-ink">
                         Tier
                     </label>
 
                     <div class="relative">
-                        <select formControlName="tier"
-                            class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-4 py-3 pr-9 text-sm outline-none transition focus:border-brand">
+                        <mat-select panelClass="ops-dark-select-panel" aria-label="Tier" formControlName="tier"
+                            class="w-full appearance-none rounded-xl border team-border team-surface px-4 py-3 pr-9 text-sm outline-none transition focus:border-brand">
                             @for (tier of tiers; track tier) {
-                            <option [value]="tier">{{ prettyTier(tier) }}</option>
+                            <mat-option [value]="tier">{{ prettyTier(tier) }}</mat-option>
                             }
-                        </select>
+                        </mat-select>
 
-                        <lucide-icon [name]="chevronDownIcon" [size]="15"
-                            class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-gray-400">
-                        </lucide-icon>
+
                     </div>
                 </div>
 
                 <div class="flex items-end">
                     <label
-                        class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+                        class="flex w-full cursor-pointer items-center justify-between rounded-xl border team-border team-soft px-4 py-3">
                         <span>
-                            <span class="block text-sm font-medium text-gray-800">Activate immediately</span>
-                            <span class="mt-0.5 block text-xs text-gray-500">Usually leave off until onboarding is
+                            <span class="block text-sm font-medium team-ink">Activate immediately</span>
+                            <span class="mt-0.5 block text-xs team-muted">Usually leave off until onboarding is
                                 complete</span>
                         </span>
 
                         <input type="checkbox" formControlName="isActive"
-                            class="h-4 w-4 rounded border-gray-300 text-brand focus:ring-brand" />
+                            class="h-4 w-4 rounded team-border text-brand focus:ring-brand" />
                     </label>
                 </div>
             </div>
 
-            <div class="rounded-2xl border border-gray-200 bg-gray-50 p-4">
+            <div class="rounded-lg border team-border team-soft p-4">
                 <div class="flex items-start justify-between gap-4">
                     <div>
-                        <h3 class="text-sm font-semibold text-gray-900">
+                        <h3 class="text-sm font-semibold team-ink">
                             Service Capabilities
                         </h3>
-                        <p class="mt-1 text-xs leading-5 text-gray-500">
+                        <p class="mt-1 text-xs leading-5 team-muted">
                             Select the services this contractor can perform.
                         </p>
                     </div>
 
                     @if (loadingServices()) {
-                    <lucide-icon [name]="loaderIcon" [size]="16" class="animate-spin text-gray-400"></lucide-icon>
+                    <lucide-icon [name]="loaderIcon" [size]="16" class="animate-spin team-muted"></lucide-icon>
                     }
                 </div>
 
                 <div class="mt-4 grid gap-2 sm:grid-cols-2">
                     @for (service of services(); track service.id) {
                     <button type="button"
-                        class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-white px-3 py-3 text-left transition"
+                        class="flex cursor-pointer items-center justify-between gap-3 rounded-xl border team-surface px-3 py-3 text-left transition"
                         [class.border-brand]="isServiceSelected(service.id)"
                         [class.bg-brand/5]="isServiceSelected(service.id)"
-                        [class.border-gray-200]="!isServiceSelected(service.id)" (click)="toggleService(service.id)">
-                        <span class="min-w-0 truncate text-sm font-medium text-gray-800">
+                        [class.team-border]="!isServiceSelected(service.id)" (click)="toggleService(service.id)">
+                        <span class="min-w-0 truncate text-sm font-medium team-ink">
                             {{ service.name }}
                         </span>
 
@@ -649,36 +640,36 @@
                             <lucide-icon [name]="checkIcon" [size]="13"></lucide-icon>
                         </span>
                         } @else {
-                        <span class="h-5 w-5 shrink-0 rounded-full border border-gray-300 bg-white"></span>
+                        <span class="h-5 w-5 shrink-0 rounded-full border team-border team-surface"></span>
                         }
                     </button>
                     }
 
                     @if (!loadingServices() && services().length === 0) {
                     <div
-                        class="sm:col-span-2 rounded-xl border border-dashed border-gray-200 bg-white p-4 text-sm text-gray-500">
+                        class="sm:col-span-2 rounded-xl border border-dashed team-border team-surface p-4 text-sm team-muted">
                         No services found. You can create the contractor now and add service capabilities later.
                     </div>
                     }
                 </div>
             </div>
 
-            <div class="rounded-xl border border-amber-100 bg-amber-50 px-4 py-3">
-                <p class="text-sm font-medium text-amber-900">Temporary password</p>
-                <p class="mt-1 text-xs leading-5 text-amber-700">
+            <div class="rounded-xl border team-border team-amber-bg px-4 py-3">
+                <p class="text-sm font-medium team-amber">Temporary password</p>
+                <p class="mt-1 text-xs leading-5 team-amber">
                     Share this password securely with the contractor. They can use it to sign into the contractor app.
                 </p>
             </div>
 
-            <div class="flex items-center justify-end gap-3 border-t border-gray-100 pt-5">
-                <button type="button"
-                    class="cursor-pointer rounded-lg px-4 py-2 text-sm font-medium text-gray-600 transition hover:bg-gray-100 hover:text-gray-900"
+            </div><div class="team-footer">
+                <button mat-stroked-button type="button"
+                    class="team-button cursor-pointer rounded-lg px-4 py-2 text-sm font-medium team-muted transition hover:team-soft hover:team-ink"
                     (click)="closeCreateModal()">
                     Cancel
                 </button>
 
-                <button type="submit"
-                    class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
+                <button mat-flat-button type="submit"
+                    class="team-button primary cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white  transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60"
                     [disabled]="createForm.invalid || contractorsStore.saving()">
                     {{ contractorsStore.saving() ? 'Creating...' : 'Create Contractor' }}
                 </button>
@@ -687,3 +678,4 @@
     </div>
 </div>
 }
+</div>

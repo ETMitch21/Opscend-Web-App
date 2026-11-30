@@ -1,29 +1,27 @@
-<div class="">
+<div id="bui" class="catalog-v2 catalog-list-host">
+<div class="catalog-directory">
     <!-- Top Header -->
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
+    <div class="catalog-header">
         <div>
-            <h1 class="text-2xl font-semibold text-gray-900">Services</h1>
-            <p class="mt-1 text-sm text-gray-500">
-                Manage labor, repair offerings, pricing, duration, and service tags.
-            </p>
+            <h1 class="text-2xl font-semibold text-[#ececef]">Services</h1>
         </div>
 
-        <button
-            class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
+        <button matButton="filled"
+            class="primary catalog-primary"
             (click)="openCreateDrawer()">
             Create Service
         </button>
     </div>
 
     <!-- Tabs -->
-    <div class="px-6">
-        <nav class="flex space-x-6 text-sm font-medium text-gray-600">
+    <div class="px-4">
+        <nav class="catalog-tabs">
             <button (click)="setView('all')" class="cursor-pointer border-b-2 pb-3 transition"
                 [class.border-brand]="activeView() === 'all'" [class.text-brand]="activeView() === 'all'"
                 [class.border-transparent]="activeView() !== 'all'"
                 [class.hover:text-gray-900]="activeView() !== 'all'">
                 All Services
-                <span class="ml-1 text-xs text-gray-400">{{ counts().all }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().all }}</span>
             </button>
 
             <button (click)="setView('active')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -31,7 +29,7 @@
                 [class.border-transparent]="activeView() !== 'active'"
                 [class.hover:text-gray-900]="activeView() !== 'active'">
                 Active
-                <span class="ml-1 text-xs text-gray-400">{{ counts().active }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().active }}</span>
             </button>
 
             <button (click)="setView('inactive')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -39,7 +37,7 @@
                 [class.border-transparent]="activeView() !== 'inactive'"
                 [class.hover:text-gray-900]="activeView() !== 'inactive'">
                 Inactive
-                <span class="ml-1 text-xs text-gray-400">{{ counts().inactive }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().inactive }}</span>
             </button>
 
             <button (click)="setView('archived')" class="cursor-pointer border-b-2 pb-3 transition"
@@ -47,57 +45,45 @@
                 [class.border-transparent]="activeView() !== 'archived'"
                 [class.hover:text-gray-900]="activeView() !== 'archived'">
                 Archived
-                <span class="ml-1 text-xs text-gray-400">{{ counts().archived }}</span>
+                <span class="ml-1 text-xs text-[#a0a1aa]">{{ counts().archived }}</span>
             </button>
         </nav>
     </div>
 
     <!-- Search + Filters -->
-    <div class="flex items-center justify-between gap-4 px-6 py-4">
-        <div class="relative w-80">
-            <input type="text" placeholder="Search services..."
-                class="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2 pl-10 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                [value]="searchTerm()" (input)="setSearchTerm($any($event.target).value)" />
-
-            <svg class="absolute left-3 top-2.5 h-4 w-4 text-gray-400" fill="none" stroke="currentColor"
-                stroke-width="2" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.3-4.3" />
-            </svg>
-        </div>
+    <div class="catalog-toolbar">
+        <app-ops-search placeholder="Search services..." [value]="searchTerm()" (valueChange)="setSearchTerm($event)"></app-ops-search>
 
         <div class="flex items-center gap-2">
             <input type="text" placeholder="Filter tag..."
-                class="w-44 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-44 rounded-md border border-[#303137] bg-[#202126] px-3 py-2 text-sm outline-none focus:border-brand focus:ring-brand"
                 [value]="selectedTag()" (input)="setTag($any($event.target).value)" />
 
             @if (searchTerm() || selectedTag()) {
-            <button (click)="clearFilters()"
-                class="cursor-pointer rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <button matButton="outlined" (click)="clearFilters()"
+                class="secondary catalog-secondary">
                 Clear
             </button>
             }
 
-            <app-table-page-size storageKey="services" [totalItems]="filteredServices().length"></app-table-page-size>
+
         </div>
     </div>
-</div>
-
-<div class="px-6 pb-6">
-    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+<div class="catalog-table-region">
+    <div class="catalog-table-card">
         <!-- Loading state -->
         @if (loading()) {
-        <div class="flex items-center justify-center px-6 py-16">
-            <div class="text-sm text-gray-500">Loading services...</div>
+        <div class="flex items-center justify-center px-4 py-16">
+            <div class="text-sm text-[#a0a1aa]">Loading services...</div>
         </div>
         }
 
         <!-- Error state -->
         @else if (error()) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <p class="text-sm font-medium text-red-600">{{ error() }}</p>
+        <div class="flex flex-col items-center justify-center px-4 py-16 text-center">
+            <p class="text-sm font-medium text-[#f49a9e]">{{ error() }}</p>
             <button (click)="refresh()"
-                class="mt-4 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+                class="mt-4 rounded-md bg-[#303137] px-4 py-2 text-sm font-medium text-white hover:bg-[#303137]">
                 Try Again
             </button>
         </div>
@@ -105,9 +91,9 @@
 
         <!-- Empty state -->
         @else if (filteredServices().length === 0) {
-        <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-            <h3 class="text-base font-semibold text-gray-900">No services found</h3>
-            <p class="mt-1 text-sm text-gray-500">
+        <div class="flex flex-col items-center justify-center px-4 py-16 text-center">
+            <h3 class="text-base font-semibold text-[#ececef]">No services found</h3>
+            <p class="mt-1 text-sm text-[#a0a1aa]">
                 Try adjusting your filters or create a new service.
             </p>
         </div>
@@ -115,57 +101,30 @@
 
         <!-- Table -->
         @else {
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50/80">
-                    <tr>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Service
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Status
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Price
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Duration
-                        </th>
-                        <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            Tags
-                        </th>
-                        <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                            &nbsp;
-                        </th>
-                    </tr>
-                </thead>
-
-                <tbody class="divide-y divide-gray-200 bg-white">
-                    @for (service of tablePagination.slice('services', filteredServices()); track trackByServiceId($index, service)) {
-                    <tr class="transition hover:bg-gray-50/70">
-                        <!-- Service -->
-                        <td class="px-6 py-4 align-top">
-                            <div class="flex flex-col gap-1">
-                                <div class="max-w-[320px] truncate text-sm font-semibold text-gray-900"
+        <div class="catalog-table-scroll">
+            <table mat-table [dataSource]="tablePagination.slice('services', filteredServices())" [trackBy]="trackByServiceId" class="catalog-material-table">
+  <ng-container matColumnDef="service">
+    <th mat-header-cell *matHeaderCellDef>Service</th>
+    <td mat-cell *matCellDef="let service"><div class="flex flex-col gap-1">
+                                <div class="max-w-[320px] truncate text-sm font-semibold text-[#ececef]"
                                     [title]="service.name">
                                     {{ service.name }}
                                 </div>
 
-                                <div class="text-xs text-gray-500">
+                                <div class="text-xs text-[#a0a1aa]">
                                     @if (service.code) {
                                     Code: {{ service.code }}
                                     } @else {
                                     {{ service.id }}
                                     }
                                 </div>
-                            </div>
-                        </td>
-
-                        <!-- Status -->
-                        <td class="px-6 py-4 align-top">
-                            @if (service.deletedAt) {
+                            </div></td>
+  </ng-container>
+  <ng-container matColumnDef="status">
+    <th mat-header-cell *matHeaderCellDef>Status</th>
+    <td mat-cell *matCellDef="let service">@if (service.deletedAt) {
                             <span
-                                class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700">
+                                class="inline-flex items-center rounded-full bg-[#38262b] px-2.5 py-1 text-xs font-medium text-[#f49a9e]">
                                 Archived
                             </span>
                             } @else {
@@ -176,110 +135,83 @@
                                 [class.text-gray-700]="service.status === 'inactive'">
                                 {{ service.status | titlecase }}
                             </span>
-                            }
-                        </td>
-
-                        <!-- Price -->
-                        <td class="px-6 py-4 align-top">
-                            <span class="text-sm font-medium text-gray-900">
+                            }</td>
+  </ng-container>
+  <ng-container matColumnDef="price">
+    <th mat-header-cell *matHeaderCellDef>Price</th>
+    <td mat-cell *matCellDef="let service"><span class="text-sm font-medium text-[#ececef]">
                                 {{ formatMoney(service.price) }}
-                            </span>
-                        </td>
-
-                        <!-- Duration -->
-                        <td class="px-6 py-4 align-top">
-                            <span class="text-sm text-gray-700">
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="duration">
+    <th mat-header-cell *matHeaderCellDef>Duration</th>
+    <td mat-cell *matCellDef="let service"><span class="text-sm text-[#ececef]">
                                 {{ formatDuration(service.duration) }}
-                            </span>
-                        </td>
-
-                        <!-- Tags -->
-                        <td class="px-6 py-4 align-top">
-                            @if (service.tags.length) {
-                            <div class="max-w-[260px] text-sm text-gray-600" [title]="service.tags.join(', ')">
-                                <span class="font-medium text-gray-700">
+                            </span></td>
+  </ng-container>
+  <ng-container matColumnDef="tags">
+    <th mat-header-cell *matHeaderCellDef>Tags</th>
+    <td mat-cell *matCellDef="let service">@if (service.tags.length) {
+                            <div class="max-w-[260px] text-sm text-[#ececef]" [title]="service.tags.join(', ')">
+                                <span class="font-medium text-[#ececef]">
                                     {{ service.tags[0] }}
                                 </span>
 
                                 @if (service.tags.length > 1) {
-                                <span class="text-gray-400">
+                                <span class="text-[#a0a1aa]">
                                     · {{ service.tags[1] }}
                                 </span>
                                 }
 
                                 @if (service.tags.length > 2) {
-                                <span class="text-gray-400">
+                                <span class="text-[#a0a1aa]">
                                     · +{{ service.tags.length - 2 }}
                                 </span>
                                 }
                             </div>
                             } @else {
-                            <span class="text-sm text-gray-400">—</span>
-                            }
-                        </td>
-
-                        <!-- Actions -->
-                        <td class="px-6 py-4 align-top text-right">
-                            <div class="flex items-center justify-end gap-2">
-                                @if (!service.deletedAt) {
-                                <button
-                                    class="cursor-pointer rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
-                                    (click)="openEditDrawer(service)">
-                                    Edit
-                                </button>
-                                }
-
-                                @if (service.deletedAt) {
-                                <button
-                                    class="cursor-pointer rounded-lg border border-emerald-200 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50"
-                                    (click)="restoreService(service.id)">
-                                    Restore
-                                </button>
-                                } @else {
-                                <button
-                                    class="cursor-pointer rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50"
-                                    (click)="archiveService(service.id)">
-                                    Archive
-                                </button>
-                                }
-                            </div>
-                        </td>
-                    </tr>
-                    }
-                </tbody>
-            </table>
+                            <span class="text-sm text-[#a0a1aa]">—</span>
+                            }</td>
+  </ng-container>
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef aria-label="Actions">&nbsp;</th>
+    <td mat-cell *matCellDef="let service"><button matIconButton class="catalog-more" type="button" [matMenuTriggerFor]="serviceActions" aria-label="Service actions">⋯</button>
+                            <mat-menu #serviceActions="matMenu">
+                              @if (service.deletedAt) {<button mat-menu-item (click)="restoreService(service.id)">Restore</button>}
+                              @else {<button mat-menu-item (click)="openEditDrawer(service)">Edit service</button><button mat-menu-item (click)="archiveService(service.id)">Archive</button>}
+                            </mat-menu></td>
+  </ng-container>
+  <tr mat-header-row *matHeaderRowDef="catalogColumns; sticky: true"></tr>
+  <tr mat-row *matRowDef="let row; columns: catalogColumns"></tr>
+</table>
         </div>
 
         <!-- Footer / pagination -->
-        <app-table-pagination storageKey="services" [totalItems]="filteredServices().length" singularLabel="service" pluralLabel="services" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
+        <app-table-pagination [compactDark]="true" storageKey="services" [totalItems]="filteredServices().length" singularLabel="service" pluralLabel="services" [hasMore]="!!nextCursor()" [loadingMore]="loadingMore()" (loadMoreRequested)="loadMore()"></app-table-pagination>
         }
     </div>
 </div>
 
+</div>
 @if (drawerOpen()) {
 <div class="fixed inset-0 z-50">
     <button class="absolute inset-0 cursor-default bg-gray-900/40" type="button" aria-label="Close service drawer"
         (click)="closeDrawer()"></button>
 
     <aside
-        class="absolute right-0 top-0 flex h-full w-full max-w-xl flex-col overflow-hidden bg-white shadow-2xl">
+        class="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-hidden bg-[#191a1e]" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <!-- Drawer header -->
-        <div class="border-b border-gray-200 px-6 py-5">
+        <div class="border-b border-[#303137] px-4 py-3">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-wide text-brand">
+                    <h2 class="text-base font-semibold text-[#ececef]">
                         {{ drawerMode() === 'create' ? 'New service' : 'Edit service' }}
-                    </p>
-                    <h2 class="mt-1 text-xl font-semibold text-gray-900">
-                        {{ drawerMode() === 'create' ? 'Create Service' : form().name || 'Edit Service' }}
                     </h2>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Set the service name, price, default duration, and searchable tags.
-                    </p>
+
                 </div>
 
                 <button type="button"
-                    class="cursor-pointer rounded-lg p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                    class="cursor-pointer rounded-md p-2 text-[#a0a1aa] transition hover:bg-[#202126] hover:text-[#ececef]"
                     (click)="closeDrawer()">
                     <span class="sr-only">Close</span>
                     <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -291,104 +223,97 @@
         </div>
 
         <!-- Drawer body -->
-        <div class="flex-1 overflow-y-auto px-6 py-6">
+        <div class="flex-1 overflow-y-auto px-4 py-4">
             @if (drawerError()) {
-            <div class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <div class="mb-5 rounded-md border border-[#38262b] bg-[#38262b] px-4 py-3 text-sm font-medium text-[#f49a9e]">
                 {{ drawerError() }}
             </div>
             }
 
-            <div class="space-y-5">
+            <div class="space-y-3">
                 <label class="block">
-                    <span class="text-sm font-medium text-gray-700">Service name</span>
+                    <span class="text-sm font-medium text-[#ececef]">Service name</span>
                     <input type="text"
-                        class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                        class="mt-1 w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm outline-none focus:border-brand focus:ring-brand"
                         placeholder="Screen Replacement" [value]="form().name"
                         (input)="updateForm('name', $any($event.target).value)" />
                 </label>
 
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div class="grid grid-cols-1 gap-3" [class]="drawerMode() === 'edit' ? 'sm:grid-cols-2' : ''">
                     <label class="block">
-                        <span class="text-sm font-medium text-gray-700">Service code</span>
+                        <span class="text-sm font-medium text-[#ececef]">Service code</span>
                         <input type="text"
-                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                            class="mt-1 w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm outline-none focus:border-brand focus:ring-brand"
                             placeholder="SCREEN" [value]="form().code"
                             (input)="updateForm('code', $any($event.target).value)" />
-                        <span class="mt-1 block text-xs text-gray-400">
+                        <span class="mt-1 block text-xs text-[#a0a1aa]">
                             Optional. Letters, numbers, dashes, or underscores.
                         </span>
                     </label>
 
                     @if (drawerMode() === 'edit') {
                     <label class="block">
-                        <span class="text-sm font-medium text-gray-700">Status</span>
-                        <select
-                            class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                            [value]="form().status" (change)="updateForm('status', $any($event.target).value)">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
-                        </select>
+                        <span class="text-sm font-medium text-[#ececef]">Status</span>
+                        <mat-select panelClass="ops-select-panel"
+                            class="mt-1 w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm outline-none focus:border-brand focus:ring-brand"
+                            [value]="form().status" (valueChange)="updateForm('status', $event)">
+                            <mat-option value="active">Active</mat-option>
+                            <mat-option value="inactive">Inactive</mat-option>
+                        </mat-select>
                     </label>
-                    } @else {
-                    <div class="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3">
-                        <p class="text-sm font-medium text-emerald-800">Created as active</p>
-                        <p class="mt-1 text-xs text-emerald-700">
-                            You can make it inactive later from the edit drawer.
-                        </p>
-                    </div>
                     }
                 </div>
 
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <label class="block">
-                        <span class="text-sm font-medium text-gray-700">Price</span>
+                        <span class="text-sm font-medium text-[#ececef]">Price</span>
                         <div class="relative mt-1">
-                            <span class="absolute left-3 top-2 text-sm text-gray-400">$</span>
+                            <span class="absolute left-3 top-2 text-sm text-[#a0a1aa]">$</span>
                             <input type="text" inputmode="decimal"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pl-7 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                                class="w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 pl-7 text-sm outline-none focus:border-brand focus:ring-brand"
                                 placeholder="129.00" [value]="form().price"
                                 (input)="updateForm('price', $any($event.target).value)" />
                         </div>
                     </label>
 
                     <label class="block">
-                        <span class="text-sm font-medium text-gray-700">Default duration</span>
+                        <span class="text-sm font-medium text-[#ececef]">Default duration</span>
                         <div class="relative mt-1">
                             <input type="number" min="1" step="1" inputmode="numeric"
-                                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 pr-14 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                                class="w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 pr-14 text-sm outline-none focus:border-brand focus:ring-brand"
                                 placeholder="60" [value]="form().duration"
                                 (input)="updateForm('duration', $any($event.target).value)" />
-                            <span class="absolute right-3 top-2 text-sm text-gray-400">mins</span>
+                            <span class="absolute right-3 top-2 text-sm text-[#a0a1aa]">mins</span>
                         </div>
-                        <span class="mt-1 block text-xs text-gray-400">
+                        <span class="mt-1 block text-xs text-[#a0a1aa]">
                             Leave blank if duration varies.
                         </span>
                     </label>
                 </div>
 
                 <label class="block">
-                    <span class="text-sm font-medium text-gray-700">Tags</span>
-                    <textarea rows="4"
-                        class="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
+                    <span class="text-sm font-medium text-[#ececef]">Tags</span>
+                    <input type="text"
+                        class="mt-1 w-full rounded-md border border-[#303137] bg-[#191a1e] px-3 py-2 text-sm outline-none focus:border-brand focus:ring-brand"
                         placeholder="iphone, screen, repair" [value]="form().tags"
-                        (input)="updateForm('tags', $any($event.target).value)"></textarea>
-                    <span class="mt-1 block text-xs text-gray-400">
-                        Separate tags with commas or new lines. Tags are saved lowercase.
+                        (input)="updateForm('tags', $any($event.target).value)" />
+                    <span class="mt-1 block text-xs text-[#a0a1aa]">
+                        Separate tags with commas.
                     </span>
                 </label>
             </div>
         </div>
 
         <!-- Drawer footer -->
-        <div class="flex items-center justify-between gap-3 border-t border-gray-200 px-6 py-4">
-            <button type="button"
-                class="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+        <div class="flex items-center justify-end gap-2 border-t border-[#303137] px-4 py-3">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeDrawer()" [disabled]="saving()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 (click)="saveService()" [disabled]="saving() || !formValid()">
                 @if (saving()) {
                 Saving...
@@ -400,3 +325,5 @@
     </aside>
 </div>
 }
+
+</div>

@@ -1,38 +1,39 @@
-<div class="px-6 py-6" (click)="closeItemActionMenu()">
+<div id="bui" class="catalog-v2 catalog-detail-host po-workspace">
+<div class="po-content">
     @if (loading()) {
-    <div class="flex items-center justify-center rounded-2xl border border-gray-200 bg-white px-6 py-16 shadow-sm">
-        <div class="text-sm text-gray-500">Loading purchase order...</div>
+    <div class="flex items-center justify-center rounded-md border border-[#303137] bg-[#191a1e] px-4 py-16">
+        <div class="text-sm text-[#a0a1aa]">Loading purchase order...</div>
     </div>
     }
 
     @else if (error()) {
     <div
-        class="flex flex-col items-center justify-center rounded-2xl border border-gray-200 bg-white px-6 py-16 text-center shadow-sm">
-        <p class="text-sm font-medium text-red-600">{{ error() }}</p>
+        class="flex flex-col items-center justify-center rounded-md border border-[#303137] bg-[#191a1e] px-4 py-16 text-center">
+        <p class="text-sm font-medium text-[#f49a9e]">{{ error() }}</p>
 
         <a [routerLink]="['/products', 'inventory', 'purchase-orders']"
-            class="mt-4 cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            class="mt-4 cursor-pointer rounded-md border border-[#303137] px-4 py-2 text-sm font-medium text-[#ececef] hover:bg-[#202126]">
             Back to Purchase Orders
         </a>
     </div>
     }
 
     @else if (order(); as po) {
-    <div class="mx-auto max-w-6xl space-y-6">
+    <div class="po-layout">
         <!-- Header -->
-        <div class="flex flex-col gap-6">
+        <div class="flex flex-col gap-3">
             <div class="flex items-start justify-between gap-4">
                 <div class="flex items-center gap-2">
-                    <button type="button" class="cursor-pointer text-sm font-medium hover:text-brand"
+                    <button type="button" class="cursor-pointer text-sm font-medium hover:text-[#ff9554]"
                         [routerLink]="['/products', 'inventory', 'purchase-orders']">
                         <lucide-icon [name]="leftChevronIcon"></lucide-icon>
                     </button>
 
                     <div>
-                        <h1 class="text-2xl font-semibold text-gray-900">
+                        <h1 class="text-2xl font-semibold text-[#ececef]">
                             {{ po.poNumber }}
                         </h1>
-                        <p class="mt-1 text-sm text-gray-500">
+                        <p class="mt-1 text-sm text-[#a0a1aa]">
                             {{ po.supplier?.name || po.supplierNameSnapshot || 'No supplier selected' }}
                         </p>
                     </div>
@@ -40,35 +41,36 @@
 
                 <div class="flex flex-wrap items-center justify-end gap-3">
                     @if (canEditDraft()) {
-                    <button type="button"
-                        class="cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        [disabled]="saving()" (click)="saveMeta()">
-                        {{ saving() ? 'Saving...' : 'Save' }}
+                    <button matButton="outlined" type="button"
+                        class="secondary catalog-secondary"
+                        [disabled]="saving()" (click)="openMeta()">
+                        Edit details
                     </button>
                     }
 
                     @if (canSubmit()) {
-                    <button type="button"
-                        class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+                    <button matButton="filled" type="button"
+                        class="primary catalog-primary"
                         [disabled]="saving()" (click)="submitOrder()">
                         {{ saving() ? 'Submitting...' : 'Submit PO' }}
                     </button>
                     }
 
                     @if (canReceive()) {
-                    <button type="button"
-                        class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+                    <button matButton="filled" type="button"
+                        class="primary catalog-primary"
                         [disabled]="saving()" (click)="openReceive()">
                         Receive Items
                     </button>
                     }
 
                     @if (canCancel()) {
-                    <button type="button"
-                        class="cursor-pointer rounded-lg border border-rose-200 px-4 py-2 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                        [disabled]="saving()" (click)="openCancel()">
-                        Cancel
+                    <button matButton="outlined" type="button" class="catalog-more" [matMenuTriggerFor]="poActions" [disabled]="saving()" aria-label="Purchase order actions">
+                        <lucide-icon [name]="moreHorizontalIcon" [size]="16"></lucide-icon>
                     </button>
+                    <mat-menu #poActions="matMenu" class="ops-v2-menu" xPosition="before" [overlapTrigger]="false">
+                        <button mat-menu-item (click)="openCancel()"><lucide-icon [name]="trashIcon" [size]="16" class="text-[#f49a9e]"></lucide-icon><span>Cancel purchase order</span></button>
+                    </mat-menu>
                     }
                 </div>
             </div>
@@ -89,28 +91,23 @@
                     {{ statusLabel(po.status) }}
                 </span>
 
-                <span
-                    class="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-600">
-                    Created {{ po.createdAt | date:'MMM d, y' }}
-                </span>
-
                 @if (po.submittedAt) {
                 <span
-                    class="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                    class="rounded-full border border-[#282e3b] bg-[#282e3b] px-3 py-1 text-xs font-medium text-[#a8b7db]">
                     Submitted {{ po.submittedAt | date:'MMM d, y' }}
                 </span>
                 }
 
                 @if (po.receivedAt) {
                 <span
-                    class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                    class="rounded-full border border-[#24352f] bg-[#24352f] px-3 py-1 text-xs font-medium text-[#86c9a6]">
                     Received {{ po.receivedAt | date:'MMM d, y' }}
                 </span>
                 }
 
                 @if (po.canceledAt) {
                 <span
-                    class="rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-medium text-rose-700">
+                    class="rounded-full border border-[#38262b] bg-[#38262b] px-3 py-1 text-xs font-medium text-[#f49a9e]">
                     Canceled {{ po.canceledAt | date:'MMM d, y' }}
                 </span>
                 }
@@ -118,55 +115,52 @@
         </div>
 
         @if (error()) {
-        <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-4 text-sm text-rose-700">
+        <div class="rounded-md border border-[#38262b] bg-[#38262b] px-4 py-4 text-sm text-[#f49a9e]">
             {{ error() }}
         </div>
         }
 
         <!-- Summary -->
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Subtotal</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ formatMoney(po.subtotalCents) }}</p>
-                <p class="mt-1 text-sm text-gray-500">{{ po.items?.length || 0 }} item(s)</p>
+        <div class="catalog-stats">
+            <section class="catalog-stat">
+                <p class="text-xs font-semibold text-[#a0a1aa]">Subtotal</p>
+                <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ formatMoney(po.subtotalCents) }}</p>
+                <p class="mt-1 text-sm text-[#a0a1aa]">{{ po.items?.length || 0 }} item(s)</p>
             </section>
 
-            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Shipping</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ formatMoney(po.shippingCents) }}</p>
-                <p class="mt-1 text-sm text-gray-500">Supplier shipping</p>
+            <section class="catalog-stat">
+                <p class="text-xs font-semibold text-[#a0a1aa]">Shipping</p>
+                <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ formatMoney(po.shippingCents) }}</p>
+
             </section>
 
-            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Tax</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ formatMoney(po.taxCents) }}</p>
-                <p class="mt-1 text-sm text-gray-500">Estimated tax</p>
+            <section class="catalog-stat">
+                <p class="text-xs font-semibold text-[#a0a1aa]">Tax</p>
+                <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ formatMoney(po.taxCents) }}</p>
+
             </section>
 
-            <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">Total</p>
-                <p class="mt-2 text-2xl font-semibold text-gray-900">{{ formatMoney(po.totalCents) }}</p>
-                <p class="mt-1 text-sm text-gray-500">Purchase order total</p>
+            <section class="catalog-stat">
+                <p class="text-xs font-semibold text-[#a0a1aa]">Total</p>
+                <p class="mt-2 text-2xl font-semibold text-[#ececef]">{{ formatMoney(po.totalCents) }}</p>
+
             </section>
         </div>
 
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.5fr_0.9fr]">
+        <div class="po-main-grid">
             <!-- Left: Items -->
-            <section class="rounded-2xl border border-gray-200 bg-white shadow-sm">
-                <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
+            <section class="po-items rounded-md border border-[#303137] bg-[#191a1e]">
+                <div class="flex items-center justify-between gap-2 border-b border-[#303137] px-3 py-2">
                     <div>
-                        <h2 class="text-base font-semibold text-gray-900">Items</h2>
-                        <p class="mt-1 text-sm text-gray-500">
-                            Products being ordered from the supplier.
-                        </p>
+                        <h2 class="text-base font-semibold text-[#ececef]">Items</h2>
                     </div>
 
                     <div class="flex items-center gap-3">
-                        <app-table-page-size storageKey="purchase-order-detail-items" [totalItems]="po.items?.length ?? 0"></app-table-page-size>
+
 
                         @if (canEditDraft()) {
-                        <button type="button"
-                            class="cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+                        <button matButton="filled" type="button"
+                            class="primary catalog-primary"
                             [disabled]="saving()" (click)="openAddItem()">
                             Add Item
                         </button>
@@ -175,63 +169,53 @@
                 </div>
 
                 @if (!(po.items?.length)) {
-                <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
-                    <h3 class="text-base font-semibold text-gray-900">No items yet</h3>
-                    <p class="mt-1 text-sm text-gray-500">
-                        Add products before submitting this purchase order.
-                    </p>
-
-                    @if (canEditDraft()) {
-                    <button type="button"
-                        class="mt-5 cursor-pointer rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-brand-soft"
-                        (click)="openAddItem()">
-                        Add Item
-                    </button>
-                    }
+                <div class="po-empty">
+                    <h3 class="text-sm font-medium text-[#ececef]">No items yet</h3>
+                    <p class="text-xs text-[#a0a1aa]">Add products to this purchase order.</p>
                 </div>
                 } @else {
                 <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50/80">
+                    <table class="min-w-full divide-y divide-[#303137]">
+                        <thead class="bg-[#202126]">
                             <tr>
                                 <th
-                                    class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-left text-xs font-semibold text-[#a0a1aa]">
                                     Product
                                 </th>
                                 <th
-                                    class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-left text-xs font-semibold text-[#a0a1aa]">
                                     Qty
                                 </th>
                                 <th
-                                    class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-left text-xs font-semibold text-[#a0a1aa]">
                                     Received
                                 </th>
                                 <th
-                                    class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-left text-xs font-semibold text-[#a0a1aa]">
                                     Unit Cost
                                 </th>
                                 <th
-                                    class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-left text-xs font-semibold text-[#a0a1aa]">
                                     Line Total
                                 </th>
                                 <th
-                                    class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    class="px-4 py-3.5 text-right text-xs font-semibold text-[#a0a1aa]">
                                     &nbsp;
                                 </th>
                             </tr>
                         </thead>
 
-                        <tbody class="divide-y divide-gray-200 bg-white">
+                        <tbody class="divide-y divide-[#303137] bg-[#191a1e]">
                             @for (item of tablePagination.slice('purchase-order-detail-items', po.items); track trackByItemId($index, item)) {
-                            <tr class="transition hover:bg-gray-50/70">
-                                <td class="px-6 py-4 align-top">
+                            <tr class="transition hover:bg-[#202126]">
+                                <td class="px-4 py-4 align-top">
                                     <div class="flex flex-col gap-1">
-                                        <div class="max-w-[280px] truncate text-sm font-semibold text-gray-900"
+                                        <div class="max-w-[280px] truncate text-sm font-semibold text-[#ececef]"
                                             [title]="item.nameSnapshot">
                                             {{ item.nameSnapshot }}
                                         </div>
 
-                                        <div class="text-xs text-gray-500">
+                                        <div class="text-xs text-[#a0a1aa]">
                                             @if (item.supplierSkuSnapshot) {
                                             Supplier SKU: {{ item.supplierSkuSnapshot }}
                                             } @else if (item.skuSnapshot) {
@@ -242,68 +226,41 @@
                                         </div>
 
                                         @if (item.notes) {
-                                        <div class="mt-1 text-xs text-gray-400">
+                                        <div class="mt-1 text-xs text-[#a0a1aa]">
                                             {{ item.notes }}
                                         </div>
                                         }
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
-                                    <span class="text-sm font-medium text-gray-900">{{ item.quantityOrdered }}</span>
+                                <td class="px-4 py-4 align-top">
+                                    <span class="text-sm font-medium text-[#ececef]">{{ item.quantityOrdered }}</span>
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
-                                    <div class="text-sm font-medium text-gray-900">
+                                <td class="px-4 py-4 align-top">
+                                    <div class="text-sm font-medium text-[#ececef]">
                                         {{ item.quantityReceived }}
                                     </div>
-                                    <div class="mt-1 text-xs text-gray-500">
+                                    <div class="mt-1 text-xs text-[#a0a1aa]">
                                         {{ remainingQty(item) }} remaining
                                     </div>
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
-                                    <span class="text-sm text-gray-700">{{ formatMoney(item.unitCostCents) }}</span>
+                                <td class="px-4 py-4 align-top">
+                                    <span class="text-sm text-[#ececef]">{{ formatMoney(item.unitCostCents) }}</span>
                                 </td>
 
-                                <td class="px-6 py-4 align-top">
-                                    <span class="text-sm font-semibold text-gray-900">{{ formatMoney(item.lineCostCents)
+                                <td class="px-4 py-4 align-top">
+                                    <span class="text-sm font-semibold text-[#ececef]">{{ formatMoney(item.lineCostCents)
                                         }}</span>
                                 </td>
 
-                                <td class="px-6 py-4 align-top text-right">
+                                <td class="px-4 py-4 align-top text-right">
                                     @if (canEditDraft()) {
-                                    <div class="relative flex items-center justify-end"
-                                        (click)="$event.stopPropagation()">
-                                        <button type="button"
-                                            class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-600 transition hover:bg-gray-50 hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
-                                            [disabled]="saving()" (click)="toggleItemActionMenu(item.id, $event)">
-                                            <lucide-icon [name]="moreHorizontalIcon" [size]="18"></lucide-icon>
-                                        </button>
-
-                                        @if (openItemActionMenuForItemId() === item.id) {
-                                        <div class="fixed z-[9999] w-52 overflow-hidden rounded-2xl border border-gray-200 bg-white py-1 shadow-xl shadow-black/10 ring-1 ring-black/5"
-                                            [style.top.px]="itemActionMenuPosition()?.top"
-                                            [style.right.px]="itemActionMenuPosition()?.right">
-
-                                            <button type="button"
-                                                class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-                                                (click)="openEditItemFromMenu(item)">
-                                                <lucide-icon [name]="pencilIcon" [size]="16"
-                                                    class="text-gray-400"></lucide-icon>
-                                                <span>Edit item</span>
-                                            </button>
-
-                                            <button type="button"
-                                                class="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left text-sm font-medium text-rose-700 transition hover:bg-rose-50"
-                                                (click)="deleteItemFromMenu(item)">
-                                                <lucide-icon [name]="trashIcon" [size]="16"
-                                                    class="text-rose-500"></lucide-icon>
-                                                <span>Remove item</span>
-                                            </button>
-                                        </div>
-                                        }
-                                    </div>
+                                    <button matButton="outlined" type="button" class="catalog-more" [disabled]="saving()"
+                                        [matMenuTriggerFor]="itemActions" [matMenuTriggerData]="{ item: item }" aria-label="Item actions">
+                                        <lucide-icon [name]="moreHorizontalIcon" [size]="16"></lucide-icon>
+                                    </button>
                                     }
                                 </td>
                             </tr>
@@ -311,139 +268,26 @@
                         </tbody>
                     </table>
                 </div>
-                <app-table-pagination storageKey="purchase-order-detail-items" [totalItems]="po.items?.length ?? 0" singularLabel="item" pluralLabel="items"></app-table-pagination>
+                <app-table-pagination [compactDark]="true" storageKey="purchase-order-detail-items" [totalItems]="po.items?.length ?? 0" singularLabel="item" pluralLabel="items"></app-table-pagination>
                 }
             </section>
 
-            <!-- Right: Details -->
-            <div class="space-y-6">
-                <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-base font-semibold text-gray-900">Purchase Details</h2>
-
-                    <div>
-                        <label class="mb-2 block text-sm font-medium text-gray-700">Supplier</label>
-
-                        @if (suppliersLoading()) {
-                        <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500">
-                            Loading suppliers...
-                        </div>
-                        } @else if (suppliersError()) {
-                        <div class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                            {{ suppliersError() }}
-                        </div>
-                        } @else {
-                        <select
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-gray-50 disabled:text-gray-500"
-                            [disabled]="!canEditDraft()" [ngModel]="selectedSupplierId()"
-                            (ngModelChange)="selectedSupplierId.set($event || null)">
-                            <option [ngValue]="null">No supplier</option>
-
-                            @for (supplier of suppliers(); track supplier.id) {
-                            <option [value]="supplier.id">
-                                {{ supplier.name }} · {{ supplierProviderLabel(supplier.provider) }}
-                            </option>
-                            }
-                        </select>
-                        }
-                    </div>
-
-                    <div class="mt-5 space-y-4">
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700">Shipping</label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
-                                <input type="text" inputmode="decimal"
-                                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 pl-7 text-sm focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-gray-50 disabled:text-gray-500"
-                                    [disabled]="!canEditDraft()" [value]="shippingDisplay()"
-                                    (input)="onShippingChange($any($event.target).value)"
-                                    (blur)="normalizeShippingDisplay()" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700">Tax</label>
-                            <div class="relative">
-                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
-                                <input type="text" inputmode="decimal"
-                                    class="w-full rounded-xl border border-gray-300 px-4 py-2.5 pl-7 text-sm focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-gray-50 disabled:text-gray-500"
-                                    [disabled]="!canEditDraft()" [value]="taxDisplay()"
-                                    (input)="onTaxChange($any($event.target).value)" (blur)="normalizeTaxDisplay()" />
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="mb-2 block text-sm font-medium text-gray-700">Notes</label>
-                            <textarea rows="4"
-                                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand disabled:bg-gray-50 disabled:text-gray-500"
-                                [disabled]="!canEditDraft()" [ngModel]="notesDraft()"
-                                (ngModelChange)="notesDraft.set($event)">
-                </textarea>
-                        </div>
-
-                        @if (canEditDraft()) {
-                        <button type="button"
-                            class="w-full cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            [disabled]="saving()" (click)="saveMeta()">
-                            {{ saving() ? 'Saving...' : 'Save Details' }}
-                        </button>
-                        }
-                    </div>
+            <div class="po-side">
+                <section class="po-card">
+                    <h2>Purchase details</h2>
+                    <dl>
+                        <div><dt>Supplier</dt><dd>{{ po.supplier?.name || po.supplierNameSnapshot || 'No supplier selected' }}</dd></div>
+                        <div><dt>Notes</dt><dd class="po-notes">{{ po.notes || '—' }}</dd></div>
+                    </dl>
                 </section>
-
-                <section class="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
-                    <h2 class="text-base font-semibold text-gray-900">Workflow</h2>
-
-                    <div class="mt-5 space-y-4 text-sm">
-                        <div class="flex items-center justify-between">
-                            <span class="text-gray-500">Created</span>
-                            <span class="font-medium text-gray-900">{{ po.createdAt | date:'MMM d, y' }}</span>
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <span class="text-gray-500">Submitted</span>
-                            <span class="font-medium text-gray-900">
-                                {{ po.submittedAt ? (po.submittedAt | date:'MMM d, y') : '—' }}
-                            </span>
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <span class="text-gray-500">Received</span>
-                            <span class="font-medium text-gray-900">{{ po.receivedAt ? (po.receivedAt | date:'MMM d, y')
-                                : '—' }}</span>
-                        </div>
-
-                        <div class="flex items-center justify-between">
-                            <span class="text-gray-500">Canceled</span>
-                            <span class="font-medium text-gray-900">{{ po.canceledAt ? (po.canceledAt | date:'MMM d, y')
-                                : '—' }}</span>
-                        </div>
-                    </div>
-
-                    <div class="mt-6 space-y-2">
-                        @if (canSubmit()) {
-                        <button type="button"
-                            class="w-full cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
-                            [disabled]="saving()" (click)="submitOrder()">
-                            {{ saving() ? 'Submitting...' : 'Submit Purchase Order' }}
-                        </button>
-                        }
-
-                        @if (canReceive()) {
-                        <button type="button"
-                            class="w-full cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
-                            [disabled]="saving()" (click)="openReceive()">
-                            Receive Items
-                        </button>
-                        }
-
-                        @if (canCancel()) {
-                        <button type="button"
-                            class="w-full cursor-pointer rounded-xl border border-rose-200 px-4 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            [disabled]="saving()" (click)="openCancel()">
-                            Cancel Purchase Order
-                        </button>
-                        }
-                    </div>
+                <section class="po-card">
+                    <h2>Activity</h2>
+                    <dl>
+                        <div><dt>Created</dt><dd>{{ po.createdAt | date:'MMM d, y' }}</dd></div>
+                        @if (po.submittedAt) { <div><dt>Submitted</dt><dd>{{ po.submittedAt | date:'MMM d, y' }}</dd></div> }
+                        @if (po.receivedAt) { <div><dt>Received</dt><dd>{{ po.receivedAt | date:'MMM d, y' }}</dd></div> }
+                        @if (po.canceledAt) { <div><dt>Canceled</dt><dd>{{ po.canceledAt | date:'MMM d, y' }}</dd></div> }
+                    </dl>
                 </section>
             </div>
         </div>
@@ -451,49 +295,136 @@
     }
 </div>
 
+<mat-menu #itemActions="matMenu" class="ops-v2-menu" xPosition="before" [overlapTrigger]="false">
+    <ng-template matMenuContent let-item="item">
+        <button mat-menu-item (click)="openEditItemFromMenu(item)"><lucide-icon [name]="pencilIcon" [size]="16"></lucide-icon><span>Edit item</span></button>
+        <button mat-menu-item (click)="deleteItemFromMenu(item)"><lucide-icon [name]="trashIcon" [size]="16" class="text-[#f49a9e]"></lucide-icon><span>Remove item</span></button>
+    </ng-template>
+</mat-menu>
+
+@if (metaOpen()) {
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <section class="catalog-drawer po-meta-drawer" role="dialog" aria-modal="true" aria-label="Edit purchase details" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" (keydown.escape)="closeMeta()">
+        <div class="flex items-center justify-between gap-2">
+            <h2>Edit purchase details</h2>
+            <button matButton="outlined" type="button" class="catalog-more" aria-label="Close" (click)="closeMeta()">×</button>
+        </div>
+        <div class="catalog-drawer-body space-y-3">
+            @if (error()) { <p class="text-sm text-[#f49a9e]" role="alert">{{ error() }}</p> }
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-[#ececef]">Supplier</label>
+
+                        @if (suppliersLoading()) {
+                        <div class="rounded-md border border-[#303137] bg-[#202126] px-4 py-3 text-sm text-[#a0a1aa]">
+                            Loading suppliers...
+                        </div>
+                        } @else if (suppliersError()) {
+                        <div class="rounded-md border border-[#38262b] bg-[#38262b] px-4 py-3 text-sm text-[#f49a9e]">
+                            {{ suppliersError() }}
+                        </div>
+                        } @else {
+                        <mat-select panelClass="ops-select-panel"
+                            class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand disabled:bg-[#202126] disabled:text-[#a0a1aa]"
+                            [disabled]="!canEditDraft()" [ngModel]="selectedSupplierId() || ''"
+                            (ngModelChange)="selectedSupplierId.set($event || null)">
+                            <mat-option value="">No supplier</mat-option>
+
+                            @for (supplier of suppliers(); track supplier.id) {
+                            <mat-option [value]="supplier.id">
+                                {{ supplier.name }} · {{ supplierProviderLabel(supplier.provider) }}
+                            </mat-option>
+                            }
+                        </mat-select>
+                        }
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-[#ececef]">Shipping</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#a0a1aa]">$</span>
+                                <input type="text" inputmode="decimal"
+                                    class="w-full rounded-md border border-[#303137] px-4 py-2.5 pl-7 text-sm focus:border-brand focus:ring-brand disabled:bg-[#202126] disabled:text-[#a0a1aa]"
+                                    [disabled]="!canEditDraft()" [value]="shippingDisplay()"
+                                    (input)="onShippingChange($any($event.target).value)"
+                                    (blur)="normalizeShippingDisplay()" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-[#ececef]">Tax</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#a0a1aa]">$</span>
+                                <input type="text" inputmode="decimal"
+                                    class="w-full rounded-md border border-[#303137] px-4 py-2.5 pl-7 text-sm focus:border-brand focus:ring-brand disabled:bg-[#202126] disabled:text-[#a0a1aa]"
+                                    [disabled]="!canEditDraft()" [value]="taxDisplay()"
+                                    (input)="onTaxChange($any($event.target).value)" (blur)="normalizeTaxDisplay()" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-[#ececef]">Notes</label>
+                            <textarea rows="4"
+                                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand disabled:bg-[#202126] disabled:text-[#a0a1aa]"
+                                [disabled]="!canEditDraft()" [ngModel]="notesDraft()"
+                                (ngModelChange)="notesDraft.set($event)">
+                </textarea>
+                        </div>
+
+                    </div>
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" class="secondary catalog-secondary" type="button" [disabled]="saving()" (click)="closeMeta()">Cancel</button>
+            <button matButton="filled" class="primary catalog-primary" type="button" [disabled]="saving()" (click)="saveMeta()">{{ saving() ? 'Saving...' : 'Save changes' }}</button>
+        </div>
+    </section>
+</div>
+}
+
 <!-- Add Item Modal -->
 @if (addItemOpen()) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-3xl rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer catalog-drawer-wide" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Add Item</h2>
-                <p class="mt-1 text-sm text-gray-500">Search your product catalog and add a product to this PO.</p>
+                <h2 class="text-lg font-semibold text-[#ececef]">Add Item</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">Search your product catalog and add a product to this PO.</p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeAddItem()">
                 Close
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
-        <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+        <div class="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">Search Products</label>
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">Search Products</label>
                 <input type="text"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     placeholder="Search by name, SKU, supplier SKU..." [ngModel]="productSearch()"
                     (ngModelChange)="productSearch.set($event)" />
 
-                <div class="mt-3 max-h-72 overflow-y-auto rounded-2xl border border-gray-200">
+                <div class="mt-3 max-h-72 overflow-y-auto rounded-md border border-[#303137]">
                     @if (productsLoading()) {
-                    <div class="px-4 py-6 text-center text-sm text-gray-500">
+                    <div class="px-4 py-4 text-center text-sm text-[#a0a1aa]">
                         Loading products...
                     </div>
                     } @else if (!filteredProducts().length) {
-                    <div class="px-4 py-6 text-center text-sm text-gray-500">
+                    <div class="px-4 py-4 text-center text-sm text-[#a0a1aa]">
                         No products found.
                     </div>
                     } @else {
                     @for (product of filteredProducts(); track trackByProductId($index, product)) {
                     <button type="button"
-                        class="block w-full cursor-pointer border-b border-gray-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-gray-50"
+                        class="block w-full cursor-pointer border-b border-[#303137] px-4 py-3 text-left transition last:border-b-0 hover:bg-[#202126]"
                         [class.bg-brand-50]="selectedProductId() === product.id" (click)="selectProduct(product)">
-                        <div class="text-sm font-semibold text-gray-900">
+                        <div class="text-sm font-semibold text-[#ececef]">
                             {{ product.name }}
                         </div>
 
-                        <div class="mt-1 text-xs text-gray-500">
+                        <div class="mt-1 text-xs text-[#a0a1aa]">
                             @if (product.supplierLinks?.[0]?.supplierSku) {
                             Supplier SKU: {{ product.supplierLinks?.[0]?.supplierSku }}
                             } @else if (product.sku) {
@@ -507,11 +438,11 @@
                     }
                 </div>
                 @if (order()?.supplier; as supplier) {
-                <p class="mt-2 text-xs text-gray-500">
+                <p class="mt-2 text-xs text-[#a0a1aa]">
                     Showing products linked to {{ supplier.name }}.
                 </p>
                 } @else {
-                <p class="mt-2 text-xs text-gray-500">
+                <p class="mt-2 text-xs text-[#a0a1aa]">
                     No supplier selected, so all active products are shown.
                 </p>
                 }
@@ -519,70 +450,71 @@
 
             <div class="space-y-4">
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">Selected Product</label>
-                    <div class="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
+                    <label class="mb-2 block text-sm font-medium text-[#ececef]">Selected Product</label>
+                    <div class="rounded-md border border-[#303137] bg-[#202126] px-4 py-3">
                         @if (selectedProduct(); as product) {
-                        <p class="text-sm font-semibold text-gray-900">{{ product.name }}</p>
-                        <p class="mt-1 text-xs text-gray-500">
+                        <p class="text-sm font-semibold text-[#ececef]">{{ product.name }}</p>
+                        <p class="mt-1 text-xs text-[#a0a1aa]">
                             {{ product.sku || product.id }}
                         </p>
                         } @else {
-                        <p class="text-sm text-gray-500">No product selected.</p>
+                        <p class="text-sm text-[#a0a1aa]">No product selected.</p>
                         }
                     </div>
                 </div>
 
                 @if (selectedProductSupplierLinks().length) {
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">Supplier Link</label>
-                    <select
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    <label class="mb-2 block text-sm font-medium text-[#ececef]">Supplier Link</label>
+                    <mat-select panelClass="ops-select-panel"
+                        class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                         [ngModel]="selectedProductSupplierId()" (ngModelChange)="selectedProductSupplierId.set($event)">
                         @for (link of selectedProductSupplierLinks(); track link.id) {
-                        <option [value]="link.id">
+                        <mat-option [value]="link.id">
                             {{ link.supplierName || link.supplierProvider || 'Supplier' }} · {{ link.supplierSku }}
-                        </option>
+                        </mat-option>
                         }
-                    </select>
+                    </mat-select>
                 </div>
                 }
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">Quantity</label>
+                    <label class="mb-2 block text-sm font-medium text-[#ececef]">Quantity</label>
                     <input type="number" min="1"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                        class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                         [ngModel]="itemQty()" (ngModelChange)="itemQty.set($event)" />
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">Unit Cost</label>
+                    <label class="mb-2 block text-sm font-medium text-[#ececef]">Unit Cost</label>
                     <div class="relative">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#a0a1aa]">$</span>
                         <input type="text" inputmode="decimal"
-                            class="w-full rounded-xl border border-gray-300 px-4 py-3 pl-7 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                            class="w-full rounded-md border border-[#303137] px-4 py-3 pl-7 text-sm focus:border-brand focus:ring-brand"
                             [ngModel]="itemUnitCostDisplay()" (ngModelChange)="itemUnitCostDisplay.set($event)" />
                     </div>
                 </div>
 
                 <div>
-                    <label class="mb-2 block text-sm font-medium text-gray-700">Notes</label>
+                    <label class="mb-2 block text-sm font-medium text-[#ececef]">Notes</label>
                     <textarea rows="3"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                        class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                         [ngModel]="itemNotes()" (ngModelChange)="itemNotes.set($event)">
             </textarea>
                 </div>
             </div>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeAddItem()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving() || !selectedProduct() || !itemQty()" (click)="submitAddItem()">
                 {{ saving() ? 'Adding...' : 'Add Item' }}
             </button>
@@ -593,48 +525,49 @@
 
 <!-- Receive Modal -->
 @if (labelMessage()) {
-<div class="mx-6 my-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700" role="status">
+<div class="mx-6 my-3 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#303137] bg-[#191a1e] px-4 py-3 text-sm text-[#ececef]" role="status">
   <span>{{ labelMessage() }}</span>
   <div class="flex items-center gap-2">
     @if (recentlyReceivedLabels().length) {
-      <button type="button" class="rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white disabled:opacity-50" [disabled]="receivingLabelBusy()" (click)="printReceivedLabels()">Preview received labels</button>
+      <button matButton="filled" type="button" class="primary catalog-primary" [disabled]="receivingLabelBusy()" (click)="printReceivedLabels()">Preview received labels</button>
     }
-    <button type="button" class="rounded-lg border border-gray-200 px-2 py-2" (click)="labelMessage.set('')">Dismiss</button>
+    <button matButton="outlined" type="button" class="secondary catalog-secondary" (click)="labelMessage.set('')">Dismiss</button>
   </div>
 </div>
 }
 
 @if (receiveOpen() && order(); as po) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer catalog-drawer-wide" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Receive Items</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Receive Items</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     Receiving items will increase inventory on hand.
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeReceive()">
                 Close
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
         <div class="mt-5 space-y-3">
             @for (item of po.items ?? []; track trackByItemId($index, item)) {
             @if (remainingQty(item) > 0) {
-            <div class="grid grid-cols-[1fr_120px] gap-3 rounded-2xl border border-gray-200 px-4 py-3">
+            <div class="grid grid-cols-[1fr_120px] gap-3 rounded-md border border-[#303137] px-4 py-3">
                 <div>
-                    <p class="text-sm font-semibold text-gray-900">{{ item.nameSnapshot }}</p>
-                    <p class="mt-1 text-xs text-gray-500">
+                    <p class="text-sm font-semibold text-[#ececef]">{{ item.nameSnapshot }}</p>
+                    <p class="mt-1 text-xs text-[#a0a1aa]">
                         Ordered {{ item.quantityOrdered }} · Received {{ item.quantityReceived }} · Remaining {{
                         remainingQty(item) }}
                     </p>
                 </div>
 
                 <input type="number" min="0" [max]="remainingQty(item)"
-                    class="rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="rounded-md border border-[#303137] px-3 py-2 text-sm focus:border-brand focus:ring-brand"
                     [ngModel]="receiveQtyFor(item)" (ngModelChange)="setReceiveQty(item.id, $event)" />
             </div>
             }
@@ -642,22 +575,23 @@
         </div>
 
         <div class="mt-5">
-            <label class="mb-2 block text-sm font-medium text-gray-700">Receiving Notes</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Receiving Notes</label>
             <textarea rows="3"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 [ngModel]="receiveNotes()" (ngModelChange)="receiveNotes.set($event)">
         </textarea>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeReceive()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving()" (click)="submitReceive()">
                 {{ saving() ? 'Receiving...' : 'Receive Items' }}
             </button>
@@ -669,39 +603,39 @@
 <!-- Cancel Modal -->
 @if (cancelOpen()) {
 <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+    <div class="w-full max-w-lg rounded-md bg-[#191a1e] p-4">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Cancel Purchase Order</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Cancel Purchase Order</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     This will cancel the purchase order. Received purchase orders cannot be canceled.
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeCancel()">
                 Close
             </button>
         </div>
 
         <div class="mt-5">
-            <label class="mb-2 block text-sm font-medium text-gray-700">Reason</label>
+            <label class="mb-2 block text-sm font-medium text-[#ececef]">Reason</label>
             <textarea rows="3"
-                class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                 placeholder="Optional cancellation reason" [ngModel]="cancelReason()"
                 (ngModelChange)="cancelReason.set($event)">
         </textarea>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeCancel()">
                 Never mind
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary catalog-danger"
                 [disabled]="saving()" (click)="submitCancel()">
                 {{ saving() ? 'Canceling...' : 'Cancel PO' }}
             </button>
@@ -712,27 +646,28 @@
 
 <!-- Edit Item Modal -->
 @if (editItemOpen() && selectedItem(); as item) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4">
-    <div class="w-full max-w-2xl rounded-3xl bg-white p-6 shadow-xl">
+<div class="catalog-overlay" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave">
+    <div class="catalog-drawer" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
         <div class="flex items-start justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold text-gray-900">Edit Item</h2>
-                <p class="mt-1 text-sm text-gray-500">
+                <h2 class="text-lg font-semibold text-[#ececef]">Edit Item</h2>
+                <p class="mt-1 text-sm text-[#a0a1aa]">
                     {{ item.nameSnapshot }}
                 </p>
             </div>
 
-            <button type="button" class="cursor-pointer rounded-lg px-2 py-1 text-sm text-gray-500 hover:bg-gray-100"
+            <button type="button" class="cursor-pointer rounded-md px-2 py-1 text-sm text-[#a0a1aa] hover:bg-[#202126]"
                 (click)="closeEditItem()">
                 Close
             </button>
         </div>
+        <div class="catalog-drawer-body">
 
         <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div class="sm:col-span-2 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3">
-                <p class="text-sm font-semibold text-gray-900">{{ item.nameSnapshot }}</p>
+            <div class="sm:col-span-2 rounded-md border border-[#303137] bg-[#202126] px-4 py-3">
+                <p class="text-sm font-semibold text-[#ececef]">{{ item.nameSnapshot }}</p>
 
-                <p class="mt-1 text-xs text-gray-500">
+                <p class="mt-1 text-xs text-[#a0a1aa]">
                     @if (item.supplierSkuSnapshot) {
                     Supplier SKU: {{ item.supplierSkuSnapshot }}
                     } @else if (item.skuSnapshot) {
@@ -743,7 +678,7 @@
                 </p>
 
                 @if (item.quantityReceived > 0) {
-                <p class="mt-2 text-xs font-medium text-amber-700">
+                <p class="mt-2 text-xs font-medium text-[#e7b66c]">
                     {{ item.quantityReceived }} already received. Ordered quantity cannot be lower than received
                     quantity.
                 </p>
@@ -752,57 +687,58 @@
 
             @if (selectedItemSupplierLinks().length) {
             <div class="sm:col-span-2">
-                <label class="mb-2 block text-sm font-medium text-gray-700">Supplier Link</label>
-                <select
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
-                    [ngModel]="editItemProductSupplierId()"
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">Supplier Link</label>
+                <mat-select panelClass="ops-select-panel"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
+                    [ngModel]="editItemProductSupplierId() || ''"
                     (ngModelChange)="editItemProductSupplierId.set($event || null)">
-                    <option [ngValue]="null">No supplier link</option>
+                    <mat-option value="">No supplier link</mat-option>
 
                     @for (link of selectedItemSupplierLinks(); track link.id) {
-                    <option [value]="link.id">
+                    <mat-option [value]="link.id">
                         {{ link.supplierName || link.supplierProvider || 'Supplier' }} · {{ link.supplierSku }}
-                    </option>
+                    </mat-option>
                     }
-                </select>
+                </mat-select>
             </div>
             }
 
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">Quantity Ordered</label>
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">Quantity Ordered</label>
                 <input type="number" min="1"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     [ngModel]="editItemQty()" (ngModelChange)="editItemQty.set($event)" />
             </div>
 
             <div>
-                <label class="mb-2 block text-sm font-medium text-gray-700">Unit Cost</label>
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">Unit Cost</label>
                 <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">$</span>
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#a0a1aa]">$</span>
                     <input type="text" inputmode="decimal"
-                        class="w-full rounded-xl border border-gray-300 px-4 py-3 pl-7 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                        class="w-full rounded-md border border-[#303137] px-4 py-3 pl-7 text-sm focus:border-brand focus:ring-brand"
                         [ngModel]="editItemUnitCostDisplay()" (ngModelChange)="editItemUnitCostDisplay.set($event)" />
                 </div>
             </div>
 
             <div class="sm:col-span-2">
-                <label class="mb-2 block text-sm font-medium text-gray-700">Notes</label>
+                <label class="mb-2 block text-sm font-medium text-[#ececef]">Notes</label>
                 <textarea rows="3"
-                    class="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand focus:ring-1 focus:ring-brand"
+                    class="w-full rounded-md border border-[#303137] px-4 py-3 text-sm focus:border-brand focus:ring-brand"
                     [ngModel]="editItemNotes()" (ngModelChange)="editItemNotes.set($event)">
           </textarea>
             </div>
         </div>
 
-        <div class="mt-6 flex justify-end gap-3">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        </div>
+        <div class="catalog-drawer-footer">
+            <button matButton="outlined" type="button"
+                class="secondary catalog-secondary"
                 (click)="closeEditItem()">
                 Cancel
             </button>
 
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-50"
+            <button matButton="filled" type="button"
+                class="primary catalog-primary"
                 [disabled]="saving() || !editItemQty()" (click)="submitEditItem()">
                 {{ saving() ? 'Saving...' : 'Save Item' }}
             </button>
@@ -810,3 +746,4 @@
     </div>
 </div>
 }
+</div>

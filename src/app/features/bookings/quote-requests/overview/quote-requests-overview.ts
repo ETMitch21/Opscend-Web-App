@@ -7,13 +7,14 @@ import {
 } from "@angular/core";
 import { CommonModule, DatePipe } from "@angular/common";
 import { Router } from "@angular/router";
+import { AuthService } from "../../../../core/auth/auth.service";
 import { firstValueFrom } from "rxjs";
 import {
   Building2,
+  Plus, ChevronRight, ListFilter, RefreshCw,
   ChevronDownIcon,
   House,
   OpscendIconComponent,
-  Search,
 } from '../../../../core/ui/opscend-icon/index';
 
 import { BookingAdminService } from "../../../../core/booking/service";
@@ -24,7 +25,8 @@ import {
 } from "../../../../core/booking/model";
 
 import { TablePagination } from '../../../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../../../shared/table-pagination/table-page-size';
+import { MatSelectModule } from "@angular/material/select";
+import { OpsSearch } from "../../../../core/ui/ops-search";
 import { TablePaginationStateService } from '../../../../shared/table-pagination/table-pagination-state.service';
 
 type QuoteRequestViewFilter = "all" | "new" | "contacted" | "canceled";
@@ -40,20 +42,26 @@ type SortDirection = "asc" | "desc";
 @Component({
   selector: "app-quote-requests-overview",
   standalone: true,
-  imports: [CommonModule, DatePipe, OpscendIconComponent, PhonePipe, TablePagination, TablePageSize],
+  imports: [CommonModule, DatePipe, OpscendIconComponent, PhonePipe, TablePagination, MatSelectModule, OpsSearch],
   templateUrl: "./quote-requests-overview.html",
   styleUrl: "./quote-requests-overview.scss",
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuoteRequestsOverview {
+  private readonly auth = inject(AuthService);
+  canCreateQuote(): boolean { return this.auth.hasPermission("quotes:write"); }
+  newQuote(): void { void this.router.navigate(["/quote-requests/create"]); }
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly bookingApi = inject(BookingAdminService);
   private readonly router = inject(Router);
 
+  readonly plusIcon = Plus;
+  readonly rowChevron = ChevronRight;
+  readonly filterIcon = ListFilter;
+  readonly refreshIcon = RefreshCw;
   readonly chevronDownIcon = ChevronDownIcon;
   readonly buildingIcon = Building2;
   readonly houseIcon = House;
-  readonly searchIcon = Search;
 
   readonly requests = signal<BookingQuoteRequest[]>([]);
   readonly loading = signal(false);
@@ -308,8 +316,11 @@ export class QuoteRequestsOverview {
         return "bg-emerald-50 text-emerald-700 ring-emerald-100";
       case "declined":
         return "bg-rose-50 text-rose-700 ring-rose-100";
-      case "sent":
       case "deposit_pending":
+        return "bg-amber-50 text-amber-700 ring-amber-100";
+      case "expired":
+        return "bg-gray-50 text-gray-600 ring-gray-100";
+      case "sent":
         return "bg-sky-50 text-sky-700 ring-sky-100";
       default:
         if (request.requestStatus === "contacted") {

@@ -1,162 +1,32 @@
-<div class="mt-4 mx-auto max-w-1/2">
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
-        <div>
-            <h1 class="text-2xl font-semibold text-gray-900">
-                Create Customer
-            </h1>
-        </div>
-
-        <div class="flex flex-wrap gap-2">
-            <button type="button"
-                class="cursor-pointer rounded-xl border border-app-border px-4 py-2 text-sm font-medium"
-                (click)="cancel()">
-                Cancel
-            </button>
-            <button type="button"
-                class="cursor-pointer rounded-xl bg-brand px-4 py-2 text-sm font-medium text-white disabled:opacity-80 disabled:cursor-not-allowed"
-                [disabled]="!newCustomerForm.valid || working" (click)="create()">
-                {{ working ? 'Creating...' : 'Create Customer' }}
-            </button>
-        </div>
-    </div>
-
-    <form [formGroup]="newCustomerForm">
-        <div class="flex items-center justify-between gap-4 px-6 py-4">
-            <div class="relative w-full">
-                <input type="text" id="name" placeholder=" " formControlName="name"
-                    class="peer w-full px-4 pt-5 pb-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
-                <label for="name"
-                    class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500">
-                    Full Name<sup class="text-danger text-xs">*</sup>
-                </label>
-            </div>
-        </div>
-        <div class="flex items-center justify-between gap-4 px-6 py-4">
-            <div class="relative w-full">
-                <input type="email" id="email" placeholder=" " formControlName="email"
-                    class="peer w-full px-4 pt-5 pb-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
-                <label for="email"
-                    class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500">
-                    Email address<sup class="text-danger text-xs">*</sup>
-                </label>
-            </div>
-            <div class="relative w-full">
-                <input type="tel" id="phone" placeholder=" " formControlName="phone"
-                    class="peer w-full px-4 pt-5 pb-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500" />
-                <label for="phone"
-                    class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500">
-                    Phone Number<sup class="text-danger text-xs">*</sup>
-                </label>
-            </div>
-        </div>
-        @if (customerIdentityChecking) {
-        <div class="mx-6 mb-4 rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-500">
-            Checking for existing customers...
-        </div>
-        }
-
-        @if (customerIdentityConflicts.length && duplicateCustomer(); as duplicate) {
-        <div class="mx-6 mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-            <div class="flex items-start justify-between gap-4">
-                <div class="min-w-0">
-                    <p class="text-sm font-semibold text-amber-900">Existing customer found</p>
-                    <p class="mt-1 text-sm text-amber-800">{{ duplicateSummary() }}</p>
-                    <p class="mt-2 truncate text-sm font-medium text-gray-900">{{ duplicate.name }}</p>
-                    <p class="truncate text-xs text-gray-600">
-                        {{ duplicate.email || 'No email' }} · {{ duplicate.phone || 'No phone' }}
-                    </p>
-                </div>
-                <button type="button"
-                    class="cursor-pointer shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-amber-900 shadow-sm ring-1 ring-amber-200 hover:bg-amber-100"
-                    (click)="openDuplicateCustomer()">
-                    Open existing
-                </button>
-            </div>
-        </div>
-        }
-
-        <div class="border-t border-gray-200 my-2 mx-8"></div>
-        <div class="flex items-center justify-between gap-4 px-6 py-4">
-            <div class="relative w-full">
-                <textarea id="notes" rows="4" placeholder=" " formControlName="notes"
-                    class="peer w-full px-4 pt-6 pb-2 text-sm text-gray-900 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 resize-none"></textarea>
-                <label for="notes"
-                    class="absolute left-4 top-2 text-xs text-gray-500 transition-all peer-placeholder-shown:top-3.5 peer-placeholder-shown:text-sm peer-placeholder-shown:text-gray-400 peer-focus:top-2 peer-focus:text-xs peer-focus:text-orange-500">
-                    Notes
-                </label>
-                <div class="flex justify-between mt-1 me-2 text-xs text-gray-400">
-                    <span></span>
-                    <span>{{ newCustomerForm.controls['notes'].value.length }} / 500</span>
-                </div>
-            </div>
-        </div>
+<section class="ops-new-customer-drawer">
+  <header><h2 id="ops-new-customer-title">New customer</h2><button class="nc-icon" type="button" aria-label="Close" [disabled]="working" (click)="cancel()">×</button></header>
+  <div class="nc-body">
+    <form [formGroup]="newCustomerForm" class="nc-fields" (ngSubmit)="create()">
+      <label>Full name <span>*</span><input autocomplete="name" formControlName="name" /></label>
+      <label>Email address <span>*</span><input type="email" autocomplete="email" formControlName="email" /></label>
+      <label>Phone number <span>*</span><input type="tel" autocomplete="tel" formControlName="phone" /></label>
+      @if (customerIdentityChecking) { <small role="status">Checking for existing customers…</small> }
+      @if (customerIdentityConflicts.length && duplicateCustomer(); as duplicate) {
+        <div class="nc-warning" role="alert"><strong>Existing customer found</strong><p>{{ duplicateSummary() }}</p><p>{{ duplicate.name }} · {{ duplicate.email || duplicate.phone }}</p><button type="button" (click)="openDuplicateCustomer()">Open existing</button></div>
+      }
+      <label>Internal notes <small>Optional</small><textarea rows="3" formControlName="notes" maxlength="500"></textarea><small>{{ newCustomerForm.controls.notes.value.length }} / 500</small></label>
     </form>
-
-    <div class="border-t border-gray-200 my-4 mx-8"></div>
-
-    <div class="flex items-center justify-between px-6 pt-1 pb-4">
-        <div>
-            <h2 class="text-2xl font-semibold text-gray-900">
-                Address
-            </h2>
-        </div>
-
-        <button type="button" class="cursor-pointer rounded-xl border border-app-border px-4 py-2 text-sm font-medium"
-            (click)="toggleAddAddress()">
-            {{ addAddress ? 'Remove Address' : 'Add Address' }}
-        </button>
-    </div>
-
+    <div class="nc-section"><strong>Address</strong><button type="button" (click)="toggleAddAddress()">{{ addAddress ? 'Remove' : '+ Add address' }}</button></div>
     @if (addAddress) {
-    <form [formGroup]="addressForm">
-        <div class="space-y-4 px-6 pb-6">
-            <div>
-                <input type="text" formControlName="label" placeholder="Label (Home, Work, Office)"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500" />
-            </div>
-
-            <div>
-                <input type="text" formControlName="line1" placeholder="Address line 1"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500" />
-            </div>
-
-            <div>
-                <input type="text" formControlName="line2" placeholder="Address line 2"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500" />
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <input type="text" formControlName="city" placeholder="City"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500" />
-
-                <select formControlName="state"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500">
-                    <option value="">State</option>
-                    @for (state of states; track state.value) {
-                    <option [value]="state.value">
-                        {{ state.label }}
-                    </option>
-                    }
-                </select>
-            </div>
-
-            <div class="grid gap-4 sm:grid-cols-2">
-                <input type="text" formControlName="postalCode" placeholder="Postal Code"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500" />
-
-                <input type="text" [value]="shopCountry" disabled
-                    class="w-full rounded-xl border border-gray-300 bg-gray-50 px-4 py-3 text-sm text-gray-500 outline-none" />
-            </div>
-
-            <div>
-                <textarea rows="3" formControlName="notes" placeholder="Address notes"
-                    class="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500 resize-none"></textarea>
-            </div>
-
-            <label class="inline-flex items-center gap-2 text-sm text-gray-700">
-                <input type="checkbox" formControlName="isDefault" />
-                Set as default address
-            </label>
+      <form [formGroup]="addressForm" class="nc-fields">
+        <label>Label<input formControlName="label" placeholder="Home, work, office" /></label>
+        <label>Address line 1 <span>*</span><input formControlName="line1" /></label>
+        <label>Address line 2<input formControlName="line2" /></label>
+        <div class="nc-grid">
+          <label>City <span>*</span><input formControlName="city" /></label>
+          <label>State <span>*</span><mat-select class="nc-select" panelClass="ops-select-panel" formControlName="state" placeholder="Select state">@for (state of states; track state.value) { <mat-option [value]="state.value">{{ state.label }}</mat-option> }</mat-select></label>
+          <label>Postal code <span>*</span><input formControlName="postalCode" /></label>
+          <label>Country<input [value]="shopCountry" disabled /></label>
         </div>
-    </form>
+        <label>Address notes<textarea rows="2" formControlName="notes"></textarea></label>
+        <label class="nc-checkbox"><input type="checkbox" formControlName="isDefault" /> Set as default address</label>
+      </form>
     }
+  </div>
+  <footer><button type="button" [disabled]="working" (click)="cancel()">Cancel</button><button class="nc-primary" type="button" [disabled]="newCustomerForm.invalid || working || customerIdentityChecking || customerIdentityConflicts.length > 0 || (addAddress && (!addressForm.controls.line1.value.trim() || !addressForm.controls.city.value.trim() || !addressForm.controls.state.value.trim() || !addressForm.controls.postalCode.value.trim()))" (click)="create()">{{ working ? 'Creating…' : 'Create customer' }}</button></footer>
+</section>

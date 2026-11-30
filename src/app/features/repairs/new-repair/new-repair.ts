@@ -1,3 +1,4 @@
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -31,7 +32,8 @@ import {
   tap,
 } from 'rxjs';
 import {
-  ChevronLeftIcon,
+  ChevronLeftIcon, BatteryCharging, MessageSquare, ChevronDownIcon,
+  CheckIcon, UserIcon, SmartphoneIcon, WrenchIcon, CalendarClockIcon, StoreIcon, MapPinIcon, ShoppingCartIcon,
   OpscendIconComponent,
   LucideIconData,
 } from '../../../core/ui/opscend-icon/index';
@@ -214,6 +216,7 @@ interface SelectedPartDraft {
   selector: 'app-new-repair',
   imports: [
     CommonModule,
+    MatSelectModule,
     OpscendIconComponent,
     RouterModule,
     FormsModule,
@@ -223,9 +226,10 @@ interface SelectedPartDraft {
   ],
   templateUrl: './new-repair.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './new-repair.scss',
+  styleUrls: ['./new-repair.scss', '../../../core/ui/flow-v2.css'],
 })
 export class NewRepair implements OnInit {
+  collapsedCreationSections = { repair: false, service: false };
   private readonly appConfig = inject(AppConfigService);
   private readonly customersStore = inject(CustomersStore);
   private readonly customerDevicesStore = inject(CustomerDevicesStore);
@@ -315,6 +319,13 @@ export class NewRepair implements OnInit {
 
   private deviceCatalogCategoriesLoadPromise: Promise<void> | null = null;
 
+  readonly locationIcons = { Shop: StoreIcon, Mobile: MapPinIcon, Order: ShoppingCartIcon };
+  readonly flowIcons = { Check: CheckIcon, Customer: UserIcon, Device: SmartphoneIcon, Repair: WrenchIcon, Service: CalendarClockIcon, Notes: MessageSquare, Down: ChevronDownIcon };
+  repairNeedIcon(label: string): LucideIconData {
+    if (/battery/i.test(label)) return BatteryCharging;
+    if (/screen|display/i.test(label)) return SmartphoneIcon;
+    return WrenchIcon;
+  }
   public readonly leftChevronIcon: LucideIconData = ChevronLeftIcon;
 
   public readonly steps: Array<{
@@ -329,6 +340,10 @@ export class NewRepair implements OnInit {
     { key: 'review', label: 'Review', eyebrow: 'Confirm details' },
   ];
 
+  get quoteMode(): boolean { return this.route.snapshot.data['creationMode'] === 'quote'; }
+  private pricingRequestSequence = 0;
+  private bookingConfigurationLoaded = false;
+  private depositConfigurationLoaded = false;
   public readonly currentStep = signal<RepairWizardStep>('customer');
   public readonly bookingEnabled = signal(false);
   public readonly onsiteEnabled = signal(false);
@@ -840,7 +855,7 @@ export class NewRepair implements OnInit {
       return;
     }
 
-    this.selectCustomer(customer);
+    this.selectCustomer(customer, false);
     this.currentStep.set('device');
 
     const deviceId = params.get('deviceId')?.trim();
@@ -849,7 +864,6 @@ export class NewRepair implements OnInit {
       if (device && device.customerId === customer.id) {
         this.selectDevice(device);
         this.currentStep.set('repair');
-        void this.loadPricingOptionsForCurrentDevice();
         return;
       }
 
@@ -858,7 +872,6 @@ export class NewRepair implements OnInit {
         'Choose a device for this business account before continuing.',
       );
     }
-
     this.prepareDeviceStep();
   }
 
@@ -954,7 +967,7 @@ export class NewRepair implements OnInit {
   };
 
   readonly canCreateRepair = (): boolean => {
-    if (this.creatingRepair || this.depositRequestSent) return false;
+    if (!this.bookingConfigurationLoaded || !this.depositConfigurationLoaded || this.creatingRepair || this.depositRequestSent) return false;
     if (!this.newRepairForm.valid) return false;
     if (!this.isCustomerStepValid()) return false;
     if (!this.isDeviceStepValid()) return false;
@@ -1209,6 +1222,19 @@ export class NewRepair implements OnInit {
     return 'None';
   }
 
+  private readonly customRepairKey = '__manual_custom_repair__';
+
+  private customRepairNeed(): RepairNeedOption {
+    return { id: this.customRepairKey, key: this.customRepairKey, shortLabel: 'Custom repair',
+      label: 'Custom repair', description: 'Enter your own repair description and price.',
+      defaultLaborCents: null, defaultDurationMins: null, requiresManualReview: true,
+      supplierSearchTerms: [] };
+  }
+
+  isCustomRepair(): boolean {
+    return this.newRepairForm.controls.repairNeedKey.value === this.customRepairKey;
+  }
+
   private async loadRepairServices(): Promise<void> {
     this.loadingRepairServices = true;
     this.repairServicesLookupFailed = false;
@@ -1226,6 +1252,7 @@ export class NewRepair implements OnInit {
         )
         .map((repairType) => this.mapRepairTypeOption(repairType));
 
+      if (!this.quoteMode) this.repairNeeds.push(this.customRepairNeed());
       await this.loadPricingOptionsForCurrentDevice();
     } catch (error) {
       console.error('Repair pricing could not be loaded.', error);
@@ -1265,6 +1292,8 @@ export class NewRepair implements OnInit {
 
   private async loadPricingOptionsForCurrentDevice(): Promise<void> {
     const modelId = this.currentDeviceCatalogRef();
+    const request = ++this.pricingRequestSequence;
+    this.quickQuotePricingSelectionApplied = false;
 
     this.repairServicesLookupFailed = false;
     this.pricingOptions = [];
@@ -1293,6 +1322,7 @@ export class NewRepair implements OnInit {
         }),
       );
 
+      if (request !== this.pricingRequestSequence || modelId !== this.currentDeviceCatalogRef()) return;
       this.pricingOptions = response.data ?? [];
       this.repairServices = [
         ...this.pricingOptions.map((option) =>
@@ -1302,6 +1332,7 @@ export class NewRepair implements OnInit {
       ];
       this.applyQuickQuotePricingSelection();
     } catch (error) {
+      if (request !== this.pricingRequestSequence || modelId !== this.currentDeviceCatalogRef()) return;
       console.error('Device pricing options could not be loaded.', error);
       this.repairServices = this.buildManualPricingOptions();
       this.repairServicesLookupFailed = true;
@@ -1492,6 +1523,10 @@ export class NewRepair implements OnInit {
     });
 
     this.resetPartLookup();
+    if (need.key === this.customRepairKey) {
+      const manual = this.repairServicesForSelectedNeed().find(service => service.key === `manual:${this.customRepairKey}`);
+      if (manual) this.selectRepairService(manual);
+    }
     this.updateProblemSummaryFromStructuredFields();
   }
 
@@ -1886,7 +1921,7 @@ export class NewRepair implements OnInit {
     }
   }
 
-  selectCustomer(customer: Customer): void {
+  selectCustomer(customer: Customer, prepare = true): void {
     this.selectedCustomer = customer;
     this.newCustomer = false;
     this.showCustomerResults = false;
@@ -1912,6 +1947,7 @@ export class NewRepair implements OnInit {
     this.updateCustomerValidators();
     this.updateDeviceValidators();
     void this.loadCustomerAddresses(customer.id);
+    if (prepare) this.prepareDeviceStep();
   }
 
   startNewCustomer(): void {
@@ -1999,6 +2035,7 @@ export class NewRepair implements OnInit {
     );
 
     this.updateDeviceValidators();
+    void this.loadPricingOptionsForCurrentDevice();
   }
 
   startNewDevice(): void {
@@ -2154,6 +2191,7 @@ export class NewRepair implements OnInit {
     );
 
     this.updateDeviceValidators();
+    void this.loadPricingOptionsForCurrentDevice();
   }
 
   clearTechSpecsModel(): void {
@@ -2285,10 +2323,11 @@ export class NewRepair implements OnInit {
     );
 
     this.updateDeviceValidators();
+    void this.loadPricingOptionsForCurrentDevice();
   }
 
   private applyQuickQuotePricingSelection(): void {
-    if (this.quickQuotePricingSelectionApplied) return;
+    if (this.quickQuotePricingSelectionApplied || this.currentDeviceCatalogRef() !== this.quickQuoteModelPrefill?.id) return;
     const repairNeedId = this.quickQuoteRepairNeedId;
     const pricingTemplateId = this.quickQuotePricingTemplateId;
     if (!repairNeedId || !pricingTemplateId) return;
@@ -2325,7 +2364,7 @@ export class NewRepair implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (devices) => {
-          if (this.currentStep() !== 'device') return;
+          if (this.selectedCustomer?.id !== customerId || this.selectedDevice || this.newDevice) return;
 
           this.searchingDevices = false;
 
@@ -2348,7 +2387,7 @@ export class NewRepair implements OnInit {
           this.showDeviceResults = true;
         },
         error: () => {
-          if (this.currentStep() !== 'device') return;
+          if (this.selectedCustomer?.id !== customerId || this.selectedDevice || this.newDevice) return;
 
           this.searchingDevices = false;
           this.deviceResults = [];
@@ -2578,6 +2617,69 @@ export class NewRepair implements OnInit {
     }
   }
 
+  creationTotalSummary(): string {
+    if (!this.selectedRepairService() || this.newRepairForm.controls.quotedPriceDollars.value == null) return '—';
+    return this.formatCents(this.creationItems().reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0));
+  }
+
+  creationItems() {
+    return this.buildOrderItems(this.onsiteEnabled() ? this.newRepairForm.controls.serviceMode.value : 'in_shop');
+  }
+
+  creationLabel(): string {
+    if (this.quoteMode) return this.creatingRepair ? 'Creating…' : 'Create quote';
+    if (this.creatingRepair) return 'Creating…';
+    if (this.depositRequestSent) return 'Deposit request sent';
+    if (this.shouldEnforceSelectedDeposit()) return this.adminDepositAction === 'override' ? 'Create with override' : 'Send deposit request';
+    return 'Create repair';
+  }
+
+  canCreateQuote(): boolean {
+    const amount = this.newRepairForm.controls.quotedPriceDollars.value;
+    const deposit = this.selectedDepositAmountCents();
+    const total = this.creationItems().reduce((sum, item) => sum + item.quantity * item.unitPriceCents, 0);
+    return this.bookingConfigurationLoaded && !this.creatingRepair && this.isCustomerStepValid() && this.isDeviceStepValid() && this.isRepairStepValid()
+      && !!this.currentDeviceCatalogRef() && !!this.selectedRepairNeed() && !!this.selectedRepairService()
+      && amount != null && Number.isFinite(amount) && amount >= 0 && !this.selectedDepositConfigurationError()
+      && (deposit == null || deposit <= total);
+  }
+
+  submitCreation(): void {
+    if (this.quoteMode) void this.createStaffQuote();
+    else void this.createRepair();
+  }
+
+  private async createStaffQuote(): Promise<void> {
+    if (!this.canCreateQuote()) return;
+    const modelId = this.currentDeviceCatalogRef()!;
+    const need = this.selectedRepairNeed()!;
+    const pricing = this.selectedRepairService()!;
+    const deposit = this.selectedDepositAmountCents();
+    const items = this.creationItems().map(item => ({ type: item.type, productId: item.productId, name: item.name.slice(0,160), quantity: item.quantity, unitPriceCents: item.unitPriceCents, description: item.notes }));
+    const serviceMode = this.onsiteEnabled() ? this.newRepairForm.controls.serviceMode.value : 'in_shop';
+    const internalNotes = [this.buildProblemSummary(), this.selectedPartSummary()].filter(Boolean).join(' · ').slice(0,4000) || null;
+    const part = this.selectedPart;
+    this.creatingRepair = true;
+    try {
+      const customerId = await this.ensureCustomer();
+      if (!customerId) return;
+      const result = await firstValueFrom(this.http.post<{id:string}>(`${this.apiBase}/booking/quote-requests`, {
+        customerId, deviceCatalogModelId: modelId, repairNeedId: need.id,
+        pricingTemplateId: pricing.pricingOptionId, variantName: pricing.label.slice(0,120),
+        confidence: pricing.pricingOptionId && !pricing.requiresManualReview ? 'approved' : 'review',
+        lineItems: items, estimatedTotalCents: items.reduce((sum,item) => sum + item.quantity * item.unitPriceCents,0),
+        depositRequired: deposit != null, depositAmountCents: deposit,
+        serviceMode, internalNotes,
+        partCostCents: part?.costCents ?? null,
+        matchedPart: part?.source === 'mobilesentrix' ? { supplierProvider: 'mobilesentrix', supplierName: 'MobileSentrix', supplierSku: part.sku ?? null, supplierProductId: part.id ?? null } : null,
+      }));
+      await this.router.navigate(['/quote-requests', result.id]);
+    } catch (error) {
+      console.error('Quote creation failed', error);
+      this.toastService.error('Quote could not be created', 'Review the quote details and try again.');
+    } finally { this.creatingRepair = false; }
+  }
+
   async createRepair(): Promise<void> {
     if (!this.canCreateRepair()) {
       this.newRepairForm.markAllAsTouched();
@@ -2670,7 +2772,7 @@ export class NewRepair implements OnInit {
         customerId,
         customerDeviceId: deviceId,
         problemSummary: this.buildProblemSummary(),
-        repairNeedId: selectedRepairType?.id ?? undefined,
+        repairNeedId: this.isCustomRepair() ? undefined : selectedRepairType?.id ?? undefined,
         pricingTemplateId: selectedPricingOption?.pricingOptionId ?? undefined,
         serviceId: selectedPricingOption?.serviceId ?? undefined,
         assignedTo: this.bookingEnabled()
@@ -3300,7 +3402,12 @@ export class NewRepair implements OnInit {
       this.newRepairForm.controls.repairServiceKey.valid &&
       this.newRepairForm.controls.customerNotes.valid &&
       this.newRepairForm.controls.problemSummary.valid &&
-      this.newRepairForm.controls.quotedPriceDollars.valid
+      this.newRepairForm.controls.quotedPriceDollars.valid &&
+      (!this.isCustomRepair() || (
+        !!this.newRepairForm.controls.customerNotes.value.trim() &&
+        this.newRepairForm.controls.quotedPriceDollars.value != null &&
+        Number.isFinite(this.newRepairForm.controls.quotedPriceDollars.value)
+      ))
     );
   }
 
@@ -3967,6 +4074,7 @@ export class NewRepair implements OnInit {
       this.onsiteTripFeeEnabled.set(false);
       this.onsiteDefaultTripFeeCents.set(null);
     } finally {
+      this.bookingConfigurationLoaded = true;
       this.updateSchedulingValidators();
       this.updateServiceValidators();
     }
@@ -3989,6 +4097,8 @@ export class NewRepair implements OnInit {
       this.adminDepositEnforcement = 'allow_override';
       this.fullPrepaymentEnabled = false;
       this.fullPrepaymentDiscountPercent = 0;
+    } finally {
+      this.depositConfigurationLoaded = true;
     }
   }
 
@@ -4035,7 +4145,7 @@ export class NewRepair implements OnInit {
 
     const selectedRepairType = this.selectedRepairNeed();
     const selectedPricingOption = this.selectedRepairService();
-    const serviceLineName = [
+    const serviceLineName = (this.isCustomRepair() ? this.newRepairForm.controls.customerNotes.value.trim().slice(0,160) : '') || [
       selectedRepairType?.label,
       selectedPricingOption?.label,
     ]

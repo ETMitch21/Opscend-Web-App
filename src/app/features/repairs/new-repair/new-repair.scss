@@ -1,0 +1,212 @@
+
+:host { display:block; min-height:100%; }
+
+/* Compact creation summaries */
+.ops-create-compact { display:flex; align-items:center; gap:12px; min-width:0; }
+.ops-create-icon { display:grid; place-items:center; width:36px; height:36px; flex:none; border-radius:6px; color:#a0a1aa; background:#202126; }
+.ops-create-check { color:#86c9a6; flex:none; }
+.ops-create-edit { color:#ff9554; font-size:12px; font-weight:500; cursor:pointer; padding:6px 8px; border-radius:6px; flex:none; }
+.ops-create-edit:hover { background:#302820; }
+.ops-create-collapse { display:flex; justify-content:flex-end; margin-top:12px; }
+.ops-create-section [hidden] { display:none!important; }
+.ops-create-section:has(> .ops-create-compact) > .mb-6 { margin-bottom:10px; }
+.ops-v2-intake .ops-intake-grid, .ops-v2-intake > div:first-child { max-width:none; }
+.ops-v2-intake .ops-create-sections { gap:12px; }
+.ops-v2-intake .ops-create-total { margin-top:12px; }
+
+/* Repair Builder — existing form and submission logic remain intact. */
+.ops-repair-builder.ops-v2-intake > div:first-child { max-width:none; margin:0 0 20px; }
+.ops-repair-builder .ops-builder-grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.ops-builder-grid > .ops-create-section { grid-column:1/-1; }
+.ops-builder-grid > :is(.ops-builder-customer,.ops-builder-device) { grid-column:auto; }
+.ops-builder-grid > .ops-builder-customer:only-child { grid-column:1/-1; }
+.ops-repair-builder .ops-builder-grid > .ops-create-section > .mb-6 { margin-bottom:12px; }
+.ops-repair-builder .ops-create-section h2 { font-size:14px; }
+.ops-builder-catalog-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:8px; }
+.ops-repair-builder .ops-builder-option { padding:10px 12px; }
+.ops-repair-builder .ops-builder-option.border-brand { border-color:#ff9554; background:#382a23; }
+.ops-repair-builder .ops-builder-repair > div:not(.mb-6) > .space-y-6 > div.rounded-2xl { border:0; background:transparent; padding:0; }
+.ops-builder-items { display:grid; gap:10px; margin-top:16px; }
+.ops-builder-line { display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:12px; }
+.ops-builder-line span { min-width:0; overflow-wrap:anywhere; color:#a0a1aa; }
+.ops-builder-line strong { white-space:nowrap; font-variant-numeric:tabular-nums; font-weight:500; }
+.ops-builder-hint { font-size:12px; color:#e7b66c; margin-bottom:10px; }
+.ops-repair-builder .ops-create-total p { font-variant-numeric:tabular-nums; }
+@media(max-width:800px) { .ops-repair-builder .ops-builder-grid { grid-template-columns:minmax(0,1fr); } }
+
+/* Compact, selectable pricing plans; inputs are siblings of the selection button. */
+.ops-price-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:10px; align-items:start; }
+.ops-price-card { min-width:0; border:1px solid #303137; border-radius:8px; background:#191a1e; overflow:hidden; }
+.ops-price-card:hover { border-color:#62636a; }
+.ops-price-card.is-selected { border-color:#ff9554; background:#211d1b; }
+.ops-price-choice { display:flex; flex-direction:column; gap:8px; width:100%; text-align:left; padding:14px; cursor:pointer; background:transparent; border:0; color:#ececef; }
+.ops-price-choice:focus-visible { outline:2px solid #ff9554; outline-offset:-3px; border-radius:7px; }
+.ops-price-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; font-weight:600; }
+.ops-price-indicator { display:grid; place-items:center; width:17px; height:17px; border:1px solid #62636a; border-radius:50%; flex:none; }
+.is-selected .ops-price-indicator { background:#ff9554; color:#20140e; border-color:#ff9554; }
+.ops-price-amount { font-size:26px; line-height:1.2; font-weight:600; letter-spacing:-.025em; font-variant-numeric:tabular-nums; }
+.ops-price-meta { display:flex; flex-wrap:wrap; gap:4px 8px; min-height:16px; font-size:11px; color:#a0a1aa; }
+.ops-price-manual { color:#e7b66c; }
+.ops-price-product { font-size:11px; color:#a0a1aa; overflow-wrap:anywhere; }
+.ops-price-editor { border-top:1px solid #454039; padding:12px 14px; display:grid; gap:6px; }
+.ops-price-editor label { color:#a0a1aa; font-size:12px; }
+.ops-price-editor textarea,.ops-price-notes textarea { width:100%; padding:8px 10px; min-width:0; resize:vertical; }
+.ops-price-input { position:relative; }
+.ops-price-input > span { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:#a0a1aa; pointer-events:none; }
+.ops-price-input input { width:100%; min-width:0; height:36px; padding:6px 10px 6px 24px; font-variant-numeric:tabular-nums; }
+.ops-price-notes summary { cursor:pointer; color:#a0a1aa; font-size:12px; margin-bottom:8px; }
+.ops-price-count { display:block; text-align:right; font-size:11px; color:#a0a1aa; }
+
+/* Transaction builder — compact service selectors and clear financial hierarchy. */
+.ops-builder-catalog-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); }
+.ops-repair-builder .ops-builder-option { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:38px; padding:8px 12px; font-size:13px; font-weight:500; }
+.ops-builder-option lucide-icon { color:#ff9554; flex:none; }
+.ops-need-label { overflow-wrap:anywhere; }
+.ops-price-adjust { display:block; }
+.ops-price-adjust summary { cursor:pointer; font-size:12px; color:#ff9554; list-style-position:inside; }
+.ops-price-adjust[open] summary { margin-bottom:10px; }
+.ops-price-adjust label { display:block; margin:8px 0 5px; }
+.ops-builder-location > .grid { margin-top:8px; }
+.ops-builder-location button { padding:10px 12px; }
+.ops-builder-location button.border-brand { background:#302820; border-color:#ff9554; }
+.ops-location-choice { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:500; }
+.ops-location-choice > lucide-icon:first-child { color:#a0a1aa; }
+.ops-builder-location button.border-brand lucide-icon { color:#ff9554; }
+.ops-location-choice > span { flex:1; }
+.ops-order-summary-heading { display:flex; align-items:center; gap:8px; font-size:15px; font-weight:600; }
+.ops-order-summary-heading lucide-icon { color:#a0a1aa; }
+.ops-summary-deposit { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:#a0a1aa; margin-top:12px; }
+.ops-summary-deposit strong { color:#ececef; font-weight:500; white-space:nowrap; }
+.ops-price-card .ops-price-product { min-height:2.6em; }
+
+/* Full-width builder with a single transaction action bar. */
+.ops-create-full { grid-template-columns:minmax(0,1fr); }
+.ops-create-footer { position:sticky; bottom:0; z-index:5; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px 0; border-top:1px solid #303137; background:#101113; }
+.ops-create-footer-total,.ops-create-footer-actions { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.ops-create-footer-total strong { font-size:20px; font-weight:600; font-variant-numeric:tabular-nums; }
+.ops-create-footer-actions .ops-builder-hint { margin:0; }
+@media(max-width:640px) { .ops-create-footer-actions { width:100%; justify-content:space-between; } }
+
+/* Flat transaction layout: preserve selection cards, remove surrounding panels. */
+.ops-repair-builder .ops-builder-grid > :is(.ops-builder-repair,.ops-builder-service,.ops-deposit-section) {
+  background:transparent; border:0; border-top:1px solid #303137; border-radius:0; padding:16px 0 8px;
+}
+.ops-repair-builder .ops-builder-grid > .ops-identity-selected { padding:12px; align-self:stretch; }
+.ops-identity-label { display:block; font-size:11px; color:#a0a1aa; margin-bottom:3px; }
+.ops-identity-selected .ops-create-compact { min-height:44px; }
+.ops-parts-section,.ops-booking-section { border-top:1px solid #303137; margin-top:14px; padding-top:14px; }
+.ops-repair-builder .ops-price-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); }
+.ops-price-card .ops-price-product { min-height:0; }
+.ops-price-notes:not([open]) summary { margin-bottom:0; }
+.ops-repair-builder .ops-create-collapse { margin-top:8px; }
+.ops-repair-builder .ops-create-footer { padding-block:10px; }
+.ops-repair-builder .ops-create-footer button { min-width:120px; }
+
+
+/* Compact transaction workspace: only the form body scrolls. */
+:host { height:100%; min-height:0; }
+.ops-repair-builder.ops-v2-intake {
+  height:100%; min-height:0; display:flex; flex-direction:column;
+  padding:16px 24px 0;
+}
+.ops-repair-builder.ops-v2-intake > .ops-builder-header {
+  flex:none; margin:0 0 14px;
+}
+.ops-builder-title { font-size:22px; line-height:1.3; }
+.ops-repair-builder .ops-create-full {
+  display:flex; flex-direction:column; flex:1; min-height:0; gap:0; width:100%; align-items:stretch;
+}
+.ops-builder-body { flex:1 1 0; min-height:0; overflow:auto; overscroll-behavior:contain; padding-bottom:16px; }
+.ops-repair-builder .ops-builder-grid { gap:10px; }
+.ops-repair-builder .ops-builder-grid > .ops-identity-selected { padding:9px 12px; }
+.ops-identity-selected .ops-create-compact { min-height:36px; gap:10px; }
+.ops-identity-selected .ops-create-icon { width:32px; height:32px; }
+.ops-identity-selected .ops-identity-label { margin-bottom:1px; }
+.ops-repair-builder .ops-builder-grid > :is(.ops-builder-repair,.ops-builder-service,.ops-deposit-section) { padding:12px 0 4px; }
+.ops-pricing-workspace > :not([hidden]) ~ :not([hidden]) { margin-block-start:12px; margin-block-end:0; }
+.ops-need-row { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+.ops-need-heading { margin:0; flex:none; }
+.ops-need-row > .ops-builder-catalog { flex:1; min-width:min(100%,240px); }
+.ops-need-row .ops-builder-catalog-list { display:flex; flex-wrap:wrap; gap:6px; }
+.ops-repair-builder .ops-need-row .ops-builder-option { min-height:32px; padding:5px 12px; min-width:88px; justify-content:center; }
+.ops-need-row > p { flex-basis:100%; }
+.ops-price-section > .mb-3 { margin-bottom:8px; }
+.ops-price-choice { padding:11px 12px; gap:6px; }
+.ops-price-heading { font-size:13px; }
+.ops-price-amount { font-size:25px; }
+.ops-price-editor { padding:8px 12px; }
+.ops-price-card .ops-price-product { line-height:1.35; }
+.ops-parts-section,.ops-booking-section { margin-top:10px; padding-top:10px; }
+.ops-repair-builder .ops-create-footer { position:static; flex:none; padding:10px 0; }
+@media(max-width:640px) {
+  .ops-repair-builder.ops-v2-intake { padding:12px 12px 0; }
+  .ops-need-row > .ops-builder-catalog { flex-basis:100%; }
+  .ops-repair-builder .ops-price-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); }
+}
+/* On unusually short windows, preserve normal document scrolling. */
+@media(max-height:360px) {
+  :host { height:auto; }
+  .ops-repair-builder.ops-v2-intake { height:auto; min-height:100%; }
+  .ops-builder-body { flex:auto; overflow:visible; }
+  .ops-repair-builder .ops-create-footer { position:sticky; bottom:0; }
+}
+
+/* Pending builder sections keep the workspace structure visible from the start. */
+.ops-repair-builder .ops-builder-grid > .ops-create-placeholder {
+  background: #151619; border: 1px dashed #303137; border-radius: 6px;
+  padding: 12px; align-self: stretch; cursor: default;
+}
+.ops-create-placeholder .ops-create-compact { min-height: 36px; gap: 10px; }
+.ops-create-placeholder .ops-create-icon { width: 32px; height: 32px; color: #85858f; }
+.ops-create-placeholder .ops-identity-label { color: #b4b4bd; }
+.ops-placeholder-hint { margin: 0; font-size: 12px; color: #85858f; }
+
+/* Equal-height pricing options, including the selected option's editor. */
+.ops-repair-builder .ops-price-grid { align-items: stretch; grid-auto-rows: 1fr; }
+.ops-repair-builder .ops-price-card { display: flex; flex-direction: column; }
+.ops-repair-builder .ops-price-choice { flex: 1 1 auto; justify-content: flex-start; }
+.ops-repair-builder .ops-price-editor { flex: 0 0 auto; margin-top: auto; }
+/* Keep the deposit as readable as the total without implying it was paid. */
+.ops-create-footer-total .ops-footer-deposit {
+  display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px;
+  padding-inline-start: 14px; margin-inline-start: 4px;
+  border-inline-start: 1px solid #45464e; color: #b4b4bd; font-size: 13px;
+}
+.ops-create-footer-total .ops-footer-deposit b {
+  color: #ececef; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .ops-repair-builder .ops-price-grid { grid-auto-rows: auto; }
+  .ops-create-footer-total .ops-footer-deposit { padding-inline-start: 8px; margin-inline-start: 0; }
+}
+
+/* Icon-led repair choices and readable deposit actions. */
+.ops-repair-builder .ops-need-row { display:block; }
+.ops-repair-builder .ops-need-heading { margin-bottom:10px; }
+.ops-repair-builder .ops-need-row .ops-builder-catalog-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:8px; }
+.ops-repair-builder .ops-need-row .ops-builder-option { min-height:66px; padding:12px; justify-content:flex-start; gap:10px; border-radius:8px; }
+.ops-builder-option .ops-need-icon { color:#a0a1aa; }
+.ops-builder-option[aria-pressed="true"] .ops-need-icon { color:#ff9554; }
+.ops-builder-option .ops-need-label { flex:1; font-weight:600; }
+.ops-price-notes summary { display:inline-flex; align-items:center; gap:8px; list-style:none; color:#b4b4bd; padding:6px 0; }
+.ops-price-notes summary::-webkit-details-marker { display:none; }
+.ops-price-notes[open] .ops-notes-chevron { transform:rotate(180deg); }
+.ops-repair-builder .ops-deposit-section .ops-deposit-panel { background:#191a1e; border-color:#303137; }
+.ops-deposit-label { color:#b4b4bd; font-size:12px; }
+.ops-deposit-amount { color:#ececef; font-size:26px; font-weight:600; line-height:1.25; font-variant-numeric:tabular-nums; margin:4px 0 8px; }
+.ops-deposit-panel .text-amber-800 { color:#b4b4bd; }
+.ops-deposit-panel button { background:#202126; border-color:#45464e; }
+.ops-deposit-panel button.border-brand { border-color:#ff9554; background:#302820; }
+.ops-deposit-panel button .text-gray-900 { color:#ececef; }
+.ops-deposit-panel button .text-gray-500 { color:#b4b4bd; }
+.ops-create-footer-total :is(.ops-footer-stat,.ops-footer-deposit) { display:flex; flex-direction:column; align-items:flex-start; gap:2px; color:#b4b4bd; font-size:12px; }
+.ops-create-footer-total :is(.ops-footer-stat strong,.ops-footer-deposit b) { color:#ececef; font-size:22px; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* Hide scrollbar without disabling scrolling. */
+.ops-repair-builder .ops-builder-body {
+  scrollbar-width: none;
+}
+
+.ops-repair-builder .ops-builder-body::-webkit-scrollbar {
+  display: none;
+}

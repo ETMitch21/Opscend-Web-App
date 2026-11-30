@@ -1,23 +1,10 @@
-<div class="settings-shell">
-  <header class="settings-page-header">
-    <div class="settings-page-header-copy">
-      <a [routerLink]="resolvedBackRoute()" class="settings-back-link cursor-pointer">
-        <lucide-icon [img]="icons.ArrowLeft" [size]="15"></lucide-icon>
-        {{ resolvedBackLabel() }}
-      </a>
-
-      <h1 class="settings-title">{{ resolvedTitle() }}</h1>
-      @if (resolvedDescription()) {
-        <p class="settings-description">{{ resolvedDescription() }}</p>
-      }
+<div id="bui" class="settings-shell settings-shell-v2">
+  <header class="settings-v2-header">
+    <div class="settings-v2-heading">
+      <a matIconButton [routerLink]="resolvedBackRoute()" class="settings-v2-back" [attr.aria-label]="'Back to ' + resolvedBackLabel()" [title]="'Back to ' + resolvedBackLabel()"><lucide-icon [img]="icons.ArrowLeft" [size]="18"></lucide-icon></a>
+      <h1>{{ resolvedTitle() }}</h1>
     </div>
-
-    <div class="settings-header-actions">
-      <ng-content select="[settings-actions]"></ng-content>
-    </div>
+    <div class="settings-header-actions"><ng-content select="[settings-actions]"></ng-content></div>
   </header>
-
-  <section class="settings-content">
-    <ng-content></ng-content>
-  </section>
+  <section class="settings-content"><ng-content></ng-content></section>
 </div>

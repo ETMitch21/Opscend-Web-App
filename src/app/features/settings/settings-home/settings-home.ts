@@ -1,3 +1,6 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../../core/ui/ops-search';
 
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -19,7 +22,7 @@ import {
 @Component({
   selector: 'app-settings-home',
   standalone: true,
-  imports: [RouterLink, OpscendIconComponent],
+  imports: [RouterLink, OpscendIconComponent, MatCardModule, MatButtonModule, OpsSearch],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings-home.html',
 })

@@ -1,3 +1,6 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import { CommonModule, DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -16,15 +19,15 @@ import { SupplierStore } from '../../../core/suppliers/suppliers.store';
 import { DocumentsService } from '../../../core/documents/documents.service';
 
 import { TablePagination } from '../../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../../shared/table-pagination/table-pagination-state.service';
 
 @Component({
   selector: 'app-purchase-order-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, DatePipe, OpscendIconComponent, TablePagination, TablePageSize],
+  imports: [MatMenuModule, MatSelectModule, MatButtonModule, CommonModule, FormsModule, RouterLink, DatePipe, OpscendIconComponent, TablePagination],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './purchase-order-detail.html',
+  styleUrl: './purchase-order-detail.scss',
 })
 export class PurchaseOrderDetail implements OnInit, OnDestroy {
   readonly tablePagination = inject(TablePaginationStateService);
@@ -64,6 +67,20 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
 
   readonly products = this.productsStore.products;
   readonly productsLoading = this.productsStore.productsLoading;
+
+  readonly metaOpen = signal(false);
+  openMeta(): void {
+    const po = this.order();
+    if (!po || !this.canEditDraft()) return;
+    this.syncEditableFields(po);
+    this.metaOpen.set(true);
+  }
+  closeMeta(): void {
+    if (this.saving()) return;
+    const po = this.order();
+    if (po) this.syncEditableFields(po);
+    this.metaOpen.set(false);
+  }
 
   readonly addItemOpen = signal(false);
   readonly receiveOpen = signal(false);
@@ -317,7 +334,10 @@ export class PurchaseOrderDetail implements OnInit, OnDestroy {
       notes: this.notesDraft().trim() || null,
     });
 
-    if (updated) this.syncEditableFields(updated);
+    if (updated) {
+      this.syncEditableFields(updated);
+      this.metaOpen.set(false);
+    }
   }
 
   openAddItem(): void {

@@ -1,3 +1,4 @@
+import { MatButtonModule } from '@angular/material/button';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +26,6 @@ import {
 } from '../../core/contractor-payout/contractor-payout.model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type PayoutFilter =
@@ -48,7 +48,7 @@ type PayoutActivityEvent = {
 @Component({
   selector: 'app-contractor-payouts',
   standalone: true,
-  imports: [RouterLink, OpscendIconComponent, TablePagination, TablePageSize],
+  imports: [MatButtonModule, RouterLink, OpscendIconComponent, TablePagination],
   templateUrl: './contractor-payouts.html',
   styleUrl: './contractor-payouts.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -270,14 +270,14 @@ export class ContractorPayouts {
   activityCardClasses(tone: ActivityTone): string {
     switch (tone) {
       case 'done':
-        return 'border-emerald-100 bg-emerald-50/50';
+        return 'team-border team-emerald-bg';
       case 'active':
-        return 'border-blue-100 bg-blue-50/50';
+        return 'team-border team-blue-bg';
       case 'error':
-        return 'border-red-100 bg-red-50/70';
+        return 'team-border team-red-bg';
       case 'muted':
       default:
-        return 'border-gray-100 bg-gray-50/70';
+        return 'team-border team-soft';
     }
   }
 
@@ -315,29 +315,29 @@ export class ContractorPayouts {
   statusPillClasses(status: ContractorPayoutStatus): string {
     switch (status) {
       case 'pending':
-        return 'border-amber-200 bg-amber-50 text-amber-700';
+        return 'team-border team-amber-bg team-amber';
       case 'approved':
-        return 'border-blue-200 bg-blue-50 text-blue-700';
+        return 'team-border team-blue-bg team-blue';
       case 'processing':
-        return 'border-purple-200 bg-purple-50 text-purple-700';
+        return 'team-border team-purple-bg team-purple';
       case 'paid':
-        return 'border-emerald-200 bg-emerald-50 text-emerald-700';
+        return 'team-border team-emerald-bg team-emerald';
       case 'failed':
       case 'disputed':
-        return 'border-red-200 bg-red-50 text-red-700';
+        return 'team-border team-red-bg team-red';
       case 'held':
-        return 'border-orange-200 bg-orange-50 text-orange-700';
+        return 'team-border team-orange-bg team-orange';
       case 'canceled':
-        return 'border-gray-200 bg-gray-50 text-gray-600';
+        return 'team-border team-soft team-muted';
       default:
-        return 'border-gray-200 bg-gray-50 text-gray-600';
+        return 'team-border team-soft team-muted';
     }
   }
 
   filterButtonClasses(filter: PayoutFilter): string {
     return this.activeFilter() === filter
       ? 'border-brand text-brand'
-      : 'border-transparent text-gray-500 hover:text-gray-900';
+      : 'border-transparent team-muted hover:team-ink';
   }
 
   formatMoney(cents: number | null | undefined): string {

@@ -108,9 +108,9 @@
         @if (overrideDrawerOpen()) {
         <div class="fixed inset-0 z-50">
             <button type="button" class="cursor-pointer absolute inset-0 bg-black/25 backdrop-blur-[1px]"
-                (click)="closeOverrideDrawer()" aria-label="Close exception drawer"></button>
+                (click)="closeOverrideDrawer()" aria-label="Close exception drawer" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></button>
 
-            <div class="absolute inset-y-0 right-0 w-full max-w-lg bg-app-surface shadow-2xl">
+            <div class="absolute inset-y-0 right-0 w-full max-w-lg bg-app-surface shadow-2xl" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
                 <div class="flex h-full flex-col">
                     <div class="flex items-center justify-between border-b border-app-border px-5 py-4">
                         <div>

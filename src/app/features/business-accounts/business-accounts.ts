@@ -1,3 +1,4 @@
+import { MatSelectModule } from '@angular/material/select';
 
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -31,7 +32,7 @@ import { ToastService } from '../../core/toast/toast-service';
 @Component({
   selector: 'app-business-accounts',
   standalone: true,
-  imports: [FormsModule, RouterLink, OpscendIconComponent],
+  imports: [MatSelectModule, FormsModule, RouterLink, OpscendIconComponent],
   templateUrl: './business-accounts.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './business-accounts.scss',

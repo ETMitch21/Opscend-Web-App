@@ -1,3 +1,5 @@
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import {
   Component,
@@ -87,7 +89,7 @@ type DepositPreview = {
 @Component({
   selector: 'app-repair-pricing-editor',
   standalone: true,
-  imports: [
+  imports: [MatSelectModule, MatButtonModule,
     CommonModule,
     ReactiveFormsModule,
     OpscendIconComponent,

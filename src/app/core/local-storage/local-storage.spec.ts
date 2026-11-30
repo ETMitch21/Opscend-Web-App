@@ -4,7 +4,6 @@ import {
   TransferState,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WINDOW } from '../window';
 import { LocalStorage } from './local-storage';
 
@@ -105,8 +104,8 @@ describe('LocalStorage', () => {
     let window: { localStorage: Storage };
 
     const transferState = {
-      get: vi.fn(() => [['testKeyInitial', 'testValueInitial']]),
-      set: vi.fn(),
+      get: jasmine.createSpy().and.callFake(() => [['testKeyInitial', 'testValueInitial']]),
+      set: jasmine.createSpy(),
     };
 
     beforeEach(() => {
@@ -178,8 +177,8 @@ describe('LocalStorage', () => {
     let storage: LocalStorage;
 
     const transferState = {
-      get: vi.fn(() => [['testKeyInitial', 'testValueInitial']]),
-      set: vi.fn(),
+      get: jasmine.createSpy().and.callFake(() => [['testKeyInitial', 'testValueInitial']]),
+      set: jasmine.createSpy(),
     };
 
     beforeEach(() => {
@@ -226,8 +225,8 @@ describe('LocalStorage', () => {
 
   describe('Browser Environment (storage access denied)', () => {
     const transferState = {
-      get: vi.fn(() => [['testKeyInitial', 'testValueInitial']]),
-      set: vi.fn(),
+      get: jasmine.createSpy().and.callFake(() => [['testKeyInitial', 'testValueInitial']]),
+      set: jasmine.createSpy(),
     };
 
     const window = {

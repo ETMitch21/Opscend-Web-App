@@ -1,6 +1,8 @@
 /* Scoped BuilderKit pilot. Existing Tailwind scales remain intact. */
 @import './builderkit/material/button.css';
+@import './builderkit/material/card.css';
 @import './builderkit/material/icon-button.css';
+@import './builderkit/material/table.css';
 
 .ops-v2-shell, #bui {
   color-scheme: light;
@@ -112,6 +114,18 @@
   --color-black-a2: rgb(0 0 0 / .1);
   font: 400 13px/1.5 Inter, system-ui, sans-serif;
   color: var(--ops-ink);
+}
+
+/* Authenticated workspace only. Public booking, tracking and checkout retain their theme. */
+.ops-v2-shell,
+.ops-v2-shell #bui {
+  color-scheme: dark;
+  --scheme: dark;
+  --ops-ink: #ececef;
+  --ops-muted: #a0a1aa;
+  --ops-border: #303137;
+  --ops-surface: #191a1e;
+  --ops-canvas: #101113;
 }
 
 /* Legacy native select support plus refined Material select treatment for migrated screens. */
@@ -348,4 +362,104 @@
 
 .ops-v2-shell :is(button:disabled, [aria-disabled="true"], input:disabled, select:disabled) {
   cursor: not-allowed;
+}
+
+/* V2 aligned control rows */
+.ops-control-row { --ops-row-control-height: 36px; align-items: center; }
+.ops-v2-shell .ops-control-row > :is(button, .ops-action-button, .ops-select-shell, .ops-search-field),
+.ops-v2-shell .ops-control-row > :is(div, label) > input:not([type="checkbox"]):not([type="radio"]),
+.ops-v2-shell .ops-control-row > input:not([type="checkbox"]):not([type="radio"]) {
+  box-sizing: border-box;
+  height: var(--ops-row-control-height);
+  min-height: var(--ops-row-control-height);
+  max-height: var(--ops-row-control-height);
+  margin-block: 0;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.ops-v2-shell .ops-control-row > button {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding-block: 0; white-space: nowrap;
+  border: 1px solid #45464e;
+}
+.ops-v2-shell .ops-control-row > button.bg-brand {
+  background: #ff9554; border-color: #ff9554; color: #20140e;
+}
+.ops-v2-shell .ops-control-row > button[aria-label="Customer actions"] {
+  width: var(--ops-row-control-height); min-width: var(--ops-row-control-height);
+  padding: 0; flex-shrink: 0;
+}
+.ops-v2-shell .ops-control-row .ops-select-shell {
+  display: flex; align-items: center; min-width: 0;
+  --ops-ink: #ececef; --ops-control: #202126;
+  --mat-select-enabled-trigger-text-color: #ececef;
+  --mat-select-placeholder-text-color: #a0a1aa;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select {
+  display: block; width: 100%; color: #ececef; font-size: 13px;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select .mat-mdc-select-trigger {
+  box-sizing: border-box; height: calc(var(--ops-row-control-height) - 2px);
+  min-height: 0; max-height: none; align-items: center;
+}
+.ops-v2-shell .ops-control-row .ops-mat-select :is(.mat-mdc-select-value, .mat-mdc-select-value-text, .mat-mdc-select-min-line) { color: #ececef; }
+.ops-v2-shell .ops-control-row .ops-mat-select .mat-mdc-select-placeholder { color: #a0a1aa; }
+.ops-v2-shell .ops-control-row .ops-mat-select.mat-mdc-select-disabled :is(.mat-mdc-select-value, .mat-mdc-select-value-text, .mat-mdc-select-min-line) { color: #85858f; }
+.ops-v2-shell .ops-control-row > button:disabled { cursor: not-allowed; }
+
+/* Products workspace: match the actual routed host. */
+.ops-v2-main:has(app-products-overview) { padding:0; background:#101113; overflow:hidden; }
+.ops-v2-main:has(app-products-overview) > div { height:100%; min-height:0; background:#101113; }
+
+/* Settings uses BuilderKit's dark scheme, not its legacy light pilot. */
+#bui:is(.settings-home-v2, .settings-shell-v2) {
+  color-scheme: dark;
+  --scheme: dark;
+  --ops-ink: #ececef;
+  --ops-muted: #a0a1aa;
+  --ops-border: #303137;
+  --ops-surface: #191a1e;
+  --ops-canvas: #101113;
+  --color-neutral-12: #ececef;
+  --color-neutral-a11: #a0a1aa;
+  color: var(--ops-ink);
+}
+#bui:is(.settings-home-v2, .settings-shell-v2) .settings-v2-header h1 {
+  color: #ececef;
+}
+#bui.settings-shell-v2 .settings-v2-back.mat-mdc-icon-button {
+  --icon-button-text-color: #a0a1aa;
+  color: #a0a1aa;
+}
+#bui.settings-shell-v2 .settings-v2-back:hover { color: #ececef; }
+#bui.settings-home-v2 .settings-v2-links.mat-mdc-card.mat-mdc-card-outlined {
+  --card-bg-color: #191a1e;
+  --card-border-color: #303137;
+  --card-text-color: #ececef;
+  --card-padding: 0px;
+  --card-gap-y: 0px;
+  --card-border-radius: 8px;
+  --card-shadow-color: transparent;
+  background: var(--card-bg-color);
+  border-color: var(--card-border-color);
+  color: var(--card-text-color);
+  padding: 0;
+  gap: 0;
+  box-shadow: none;
+}
+#bui.settings-home-v2 .settings-v2-links.mat-mdc-card.mat-mdc-card-outlined::before {
+  display: none;
+}
+#bui.settings-home-v2 .settings-v2-link { color: #ececef; }
+#bui.settings-home-v2 .settings-v2-link:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: 0;
+}
+#bui.settings-home-v2 .settings-v2-link:last-child,
+#bui.settings-home-v2 .settings-v2-link:nth-last-child(2):nth-child(odd) {
+  border-bottom: 0;
+}
+@media (max-width: 760px) {
+  #bui.settings-home-v2 .settings-v2-link:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid #303137; }
 }

@@ -13,7 +13,7 @@
 }
 
 .kb-page-header {
-  min-height: 4.5rem;
+  min-height: 3.5rem;
   flex: 0 0 auto;
 }
 
@@ -117,11 +117,11 @@
 .kb-search-input {
   height: 2.5rem;
   width: 100%;
-  border: 1px solid rgb(226 232 240);
+  border: 1px solid #303137;
   border-radius: 0.75rem;
-  background: rgb(248 250 252);
+  background: #202126;
   padding: 0 0.75rem 0 2.5rem;
-  color: rgb(30 41 59);
+  color: #ececef;
   font-size: 0.75rem;
   outline: none;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
@@ -133,7 +133,7 @@
 
 .kb-search-input:focus {
   border-color: var(--color-brand, rgb(249 115 22));
-  background: white;
+  background: #28292f;
   box-shadow: 0 0 0 3px rgb(249 115 22 / 0.1);
 }
 
@@ -143,12 +143,12 @@
 }
 
 .kb-article-row:hover {
-  background: rgb(248 250 252);
+  background: #202126;
 }
 
 .kb-article-row.is-selected {
-  background: rgb(249 115 22 / 0.055);
-  box-shadow: inset 3px 0 0 var(--color-brand, rgb(249 115 22));
+  background: #28292f;
+  box-shadow: none;
 }
 
 .kb-reader-header {
@@ -171,7 +171,7 @@
   justify-content: center;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  color: rgb(71 85 105);
+  color: #a0a1aa;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
 
@@ -181,9 +181,9 @@
 }
 
 .editor-tool:hover {
-  border-color: rgb(226 232 240);
-  background: white;
-  color: rgb(15 23 42);
+  border-color: #303137;
+  background: #28292f;
+  color: #ececef;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
 }
 
@@ -200,7 +200,7 @@
 }
 
 :host ::ng-deep .knowledge-rich-text {
-  color: rgb(51 65 85);
+  color: #ececef;
   font-size: 0.925rem;
   line-height: 1.75;
   word-break: break-word;
@@ -226,7 +226,7 @@
 
 :host ::ng-deep .knowledge-rich-text :where(h2, h3, h4) {
   display: block;
-  color: rgb(15 23 42);
+  color: #ececef;
   font-weight: 750;
   line-height: 1.25;
   letter-spacing: -0.025em;
@@ -286,9 +286,9 @@
   margin: 1.15rem 0;
   border-left: 4px solid rgb(249 115 22 / 0.5);
   border-radius: 0 0.75rem 0.75rem 0;
-  background: rgb(255 247 237);
+  background: #28292f;
   padding: 0.9rem 1.1rem;
-  color: rgb(71 85 105);
+  color: #a0a1aa;
   font-style: italic;
 }
 
@@ -306,9 +306,9 @@
   overflow-x: auto;
   white-space: pre-wrap;
   border-radius: 0.85rem;
-  background: rgb(15 23 42);
+  background: #202126;
   padding: 1rem;
-  color: rgb(241 245 249);
+  color: #ececef;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
   line-height: 1.6;
@@ -316,9 +316,9 @@
 
 :host ::ng-deep .knowledge-rich-text code:not(pre code) {
   border-radius: 0.35rem;
-  background: rgb(241 245 249);
+  background: #202126;
   padding: 0.1rem 0.35rem;
-  color: rgb(30 41 59);
+  color: #ececef;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.88em;
 }
@@ -333,7 +333,7 @@
 :host ::ng-deep .knowledge-rich-text hr {
   margin: 1.5rem 0;
   border: 0;
-  border-top: 1px solid rgb(226 232 240);
+  border-top: 1px solid #303137;
 }
 
 .knowledge-editor {
@@ -405,7 +405,7 @@
   .kb-filter-sidebar,
   .kb-article-list {
     border-right: 0;
-    border-bottom: 1px solid rgb(226 232 240);
+    border-bottom: 1px solid #303137;
   }
 
   .kb-pane-scroll {

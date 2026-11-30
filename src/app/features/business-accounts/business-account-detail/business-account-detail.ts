@@ -1,3 +1,4 @@
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -69,7 +70,7 @@ import { TablePaginationStateService } from '../../../shared/table-pagination/ta
 @Component({
   selector: 'app-business-account-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, OpscendIconComponent, TablePagination, TablePageSize],
+  imports: [MatSelectModule, CommonModule, FormsModule, RouterLink, OpscendIconComponent, TablePagination, TablePageSize],
   templateUrl: './business-account-detail.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './business-account-detail.scss',
@@ -106,6 +107,7 @@ export class BusinessAccountDetail implements OnInit {
   readonly chevronIcon = ChevronRight;
   readonly loaderIcon = LoaderCircle;
 
+  readonly workspaceTab = signal('overview');
   readonly account = signal<BusinessAccountDetailModel | null>(null);
   readonly loading = signal(true);
   readonly saving = signal(false);

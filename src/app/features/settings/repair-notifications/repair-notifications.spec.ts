@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RepairNotifications } from './repair-notifications';
@@ -8,6 +9,7 @@ describe('RepairNotifications', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [RepairNotifications]
     })
     .compileComponents();

@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
-import { CheckIcon, OpscendIconComponent } from '../../../core/ui/opscend-icon/index';
 
 import { GoogleCalendarService } from '../../../core/google-calendar/google-calendar-service';
 import {
@@ -20,7 +19,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-shop-integrations',
-  imports: [SettingsLayoutComponent, CommonModule, OpscendIconComponent],
+  imports: [SettingsLayoutComponent, CommonModule],
   templateUrl: './shop-integrations.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shop-integrations.scss',
@@ -35,8 +34,6 @@ export class ShopIntegrations {
   private readonly auth = inject(AuthService);
 
   readonly canManageIntegrations = () => this.auth.hasPermission('shops:write');
-
-  checkmarkIcon = CheckIcon;
 
   status: MobileSentrixStatusResponse | null = null;
   stripeStatus: StripeStatusResponse | null = null;

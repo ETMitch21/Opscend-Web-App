@@ -1,3 +1,5 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -46,8 +48,9 @@ type PageTab = 'automations' | 'templates' | 'history';
 @Component({
   selector: 'app-automations',
   standalone: true,
-  imports: [CommonModule, FormsModule, OpscendIconComponent],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, OpscendIconComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../tools-workspace.css',
   templateUrl: './automations.html',
 })
 export class Automations implements OnInit {

@@ -491,12 +491,12 @@
     /* Color */
     --option-extra-items-opacity-disabled: 0.5;
 
-    --option-text-color: var(--color-neutral-12);
-    --option-text-color-selected: var(--color-primary-contrast);
-    --option-text-color-disabled: var(--color-neutral-a9);
+    --option-text-color: #ececef;
+    --option-text-color-selected: #ececef;
+    --option-text-color-disabled: #777981;
 
-    --option-bg-color-hover: var(--color-neutral-a3);
-    --option-bg-color-active: var(--color-neutral-a3);
+    --option-bg-color-hover: #35363d;
+    --option-bg-color-active: #35363d;
 
     /* Disabled */
     &.mdc-list-item--disabled {

@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { Palette } from '../models';
 import { generatePalette } from './generate-palette';
 

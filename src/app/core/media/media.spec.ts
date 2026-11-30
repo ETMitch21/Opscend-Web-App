@@ -6,7 +6,6 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Media } from './media';
 
 type ChangeListener = (event: MediaQueryListEvent) => void;
@@ -14,9 +13,9 @@ type ChangeListener = (event: MediaQueryListEvent) => void;
 const createMediaQueryList = (query: string, matches = false) => ({
   matches,
   media: query,
-  addEventListener: vi.fn<(type: string, listener: ChangeListener) => void>(),
+  addEventListener: jasmine.createSpy<(type: string, listener: ChangeListener) => void>(),
   removeEventListener:
-    vi.fn<(type: string, listener: ChangeListener) => void>(),
+    jasmine.createSpy<(type: string, listener: ChangeListener) => void>(),
 });
 
 const createMediaMatcher = () => {
@@ -24,7 +23,7 @@ const createMediaMatcher = () => {
 
   return {
     lists,
-    matchMedia: vi.fn((query: string) => {
+    matchMedia: jasmine.createSpy().and.callFake((query: string) => {
       const list = lists.get(query) ?? createMediaQueryList(query);
       lists.set(query, list);
 
@@ -35,7 +34,7 @@ const createMediaMatcher = () => {
 
 const changeListenerOf = (
   list: ReturnType<typeof createMediaQueryList>
-): ChangeListener => list.addEventListener.mock.calls[0][1];
+): ChangeListener => list.addEventListener.calls.argsFor(0)[1];
 
 describe('Media', () => {
   let media: Media;
@@ -55,10 +54,10 @@ describe('Media', () => {
     });
 
     // Store the destroy callbacks so we can call them later
-    vi.spyOn(
+    spyOn(
       TestBed.inject(EnvironmentInjector).get(DestroyRef),
       'onDestroy'
-    ).mockImplementation((callback) => {
+    ).and.callFake((callback) => {
       destroyCallbacks.push(callback);
       return () => void 0;
     });
@@ -90,7 +89,7 @@ describe('Media', () => {
 
       expect(
         mediaMatcher.lists.get(query)!.addEventListener
-      ).toHaveBeenCalledWith('change', expect.any(Function));
+      ).toHaveBeenCalledWith('change', jasmine.any(Function));
     });
 
     it('should update the signal when the media query changes', () => {
@@ -153,7 +152,7 @@ describe('Media', () => {
     it('should not register destroy cleanup', () => {
       media.match('(prefers-color-scheme: dark)');
 
-      expect(destroyCallbacks).toHaveLength(0);
+      expect(destroyCallbacks.length).toBe(0);
     });
   });
 });

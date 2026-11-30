@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { MyAvailabilityComponent } from './my-availability.component';
@@ -8,6 +9,7 @@ describe('MyAvailabilityComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [MyAvailabilityComponent]
     })
     .compileComponents();

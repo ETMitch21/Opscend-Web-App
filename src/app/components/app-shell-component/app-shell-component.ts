@@ -1446,6 +1446,10 @@ export class AppShellComponent implements OnInit, OnDestroy {
     return this.isCommunicationsRoute() || this.isKnowledgeBaseRoute();
   }
 
+  isCreationRoute(): boolean {
+    return ['/repairs/create', '/quote-requests/create'].includes(this.router.url.split('?')[0].split('#')[0]);
+  }
+
   isFullBleedRoute(): boolean {
     return this.isKnowledgeBaseRoute();
   }

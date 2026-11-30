@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../testing/test-providers';
 import { TestBed } from '@angular/core/testing';
 import { HttpInterceptorFn } from '@angular/common/http';
 
@@ -8,7 +9,8 @@ describe('tenantInterceptor', () => {
     TestBed.runInInjectionContext(() => tenantInterceptor(req, next));
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),});
   });
 
   it('should be created', () => {

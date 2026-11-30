@@ -1,3 +1,5 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -8,8 +10,9 @@ import { DocumentsService, type DocumentSettings, type SavedDocumentRow, type Sc
 @Component({
   selector: 'app-documents-page',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule, SettingsLayoutComponent],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, RouterLink, FormsModule, SettingsLayoutComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../tools-workspace.css',
   templateUrl: './documents.html',
 })
 export class DocumentsPage implements OnInit {

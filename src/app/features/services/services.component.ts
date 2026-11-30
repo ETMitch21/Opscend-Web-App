@@ -1,3 +1,8 @@
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../core/ui/ops-search';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +22,6 @@ import {
 } from '../../core/services/model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type ServiceViewFilter = 'all' | 'active' | 'inactive' | 'archived';
@@ -54,11 +58,12 @@ const EMPTY_FORM: ServiceFormState = {
 @Component({
   selector: 'app-services-overview',
   standalone: true,
-  imports: [CommonModule, TitleCasePipe, TablePagination, TablePageSize],
+  imports: [MatTableModule, MatMenuModule, MatSelectModule, MatButtonModule, OpsSearch, CommonModule, TitleCasePipe, TablePagination],
   templateUrl: './services.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Services {
+  readonly catalogColumns = ['service', 'status', 'price', 'duration', 'tags', 'actions'];
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly servicesService = inject(ServicesService);
 

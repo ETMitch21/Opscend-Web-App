@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DashboardComponent } from './dashboard';
@@ -8,6 +9,7 @@ describe('Dashboard', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [DashboardComponent]
     })
     .compileComponents();

@@ -26,6 +26,14 @@
       </div>
     </header>
 
+    <nav class="relationship-tabs" aria-label="Business account sections">
+      <button type="button" [class.active]="workspaceTab() === 'overview'" (click)="workspaceTab.set('overview')">Overview</button>
+      <button type="button" [class.active]="workspaceTab() === 'devices'" (click)="workspaceTab.set('devices')">Devices</button>
+      <button type="button" [class.active]="workspaceTab() === 'contacts'" (click)="workspaceTab.set('contacts')">Contacts</button>
+      <button type="button" [class.active]="workspaceTab() === 'billing'" (click)="workspaceTab.set('billing')">Plan & billing</button>
+      <button type="button" [class.active]="workspaceTab() === 'operations'" (click)="workspaceTab.set('operations')">Operations</button>
+    </nav>
+    @if (workspaceTab() === 'overview') {
     <section class="metric-grid">
       <article class="metric-card"><span class="metric-icon"><lucide-icon [img]="deviceIcon" [size]="18"></lucide-icon></span><div><strong>{{ current.stats.activeDevices }}</strong><span>Managed devices</span></div></article>
       <article class="metric-card"><span class="metric-icon"><lucide-icon [img]="wrenchIcon" [size]="18"></lucide-icon></span><div><strong>{{ current.stats.openRepairs }}</strong><span>Open repairs</span></div></article>
@@ -63,9 +71,70 @@
       </section>
     </div>
 
+    <div class="activity-grid">
+      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Work</span><h2>Recent repairs</h2></div></div>
+        @if(!current.recentRepairs.length){<div class="inline-empty small">No repair history yet.</div>}@else{<div class="activity-list">@for(repair of current.recentRepairs;track repair.id){<a [routerLink]="['/repairs/detail', repair.id]" class="activity-row"><span class="activity-icon"><lucide-icon [img]="wrenchIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ repair.deviceLabel }}</strong><span>{{ repair.problemSummary }}</span></div><div class="activity-meta"><strong>{{ repair.orderNumber || repair.status }}</strong><span>{{ dateTime(repair.createdAt) }}</span></div><lucide-icon [img]="chevronIcon" [size]="16"></lucide-icon></a>}</div>}
+      </section>
+      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Billing</span><h2>Recent orders</h2></div></div>
+        @if(!current.recentOrders.length){<div class="inline-empty small">No orders yet.</div>}@else{<div class="activity-list">@for(order of current.recentOrders;track order.id){<div class="activity-row"><span class="activity-icon"><lucide-icon [img]="receiptIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ order.orderNumber }}</strong><span>{{ order.fulfillmentStatus }} · {{ order.paymentStatus }}</span></div><div class="activity-meta"><strong>{{ money(order.totalCents) }}</strong>@if(order.balanceCents>0){<span class="balance-due">{{ money(order.balanceCents) }} due</span>}@else{<span>{{ date(order.createdAt) }}</span>}</div></div>}</div>}
+      </section>
+      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Sales</span><h2>Recent quotes</h2></div></div>
+        @if(!current.recentQuotes.length){<div class="inline-empty small">No quotes yet.</div>}@else{<div class="activity-list">@for(quote of current.recentQuotes;track quote.id){<a [routerLink]="['/quote-requests', quote.id]" class="activity-row"><span class="activity-icon"><lucide-icon [img]="quoteIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ quote.model || 'Repair quote' }}</strong><span>{{ quote.repairNeedLabel || quote.status }}</span></div><div class="activity-meta"><strong>{{ quote.estimatedTotalCents === null ? 'Pending' : money(quote.estimatedTotalCents) }}</strong><span>{{ date(quote.createdAt) }}</span></div><lucide-icon [img]="chevronIcon" [size]="16"></lucide-icon></a>}</div>}
+      </section>
+    </div>
+    }
+    @if (workspaceTab() === 'devices') {
+    <section class="panel section-panel">
+      <div class="panel-header">
+        <div><span class="panel-kicker">Fleet</span><h2>Managed devices</h2></div>
+        <div class="header-actions">
+          <app-table-page-size storageKey="business-account-devices" [totalItems]="current.devices.length"></app-table-page-size>
+          @if(canWrite){<input #fleetCsv type="file" accept=".csv,text/csv" hidden (change)="onFleetCsvSelected($event)"/><button class="secondary-btn" (click)="fleetCsv.click()">Import CSV</button>@if(selectedDeviceIds().length){<button class="secondary-btn" (click)="openBulkEditor()">Update {{ selectedDeviceIds().length }}</button>}<button class="secondary-btn" (click)="openDeviceEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add device</button>}
+        </div>
+      </div>
+      @if (!current.devices.length) { <div class="inline-empty"><span>No managed devices yet.</span>@if(canWrite){<button class="text-link" (click)="openDeviceEditor()">Add the first device</button>}</div> }
+      @else {
+        <div class="device-table-wrap"><table class="device-table"><thead><tr>@if(canWrite){<th class="select-col"></th>}<th>Device</th><th>Asset / identifiers</th><th>Assigned to</th><th>Department / location</th><th>Status</th><th></th></tr></thead><tbody>
+          @for (device of tablePagination.slice('business-account-devices', current.devices); track device.id) {
+            <tr>@if(canWrite){<td class="select-col"><input type="checkbox" [checked]="deviceSelected(device.id)" (change)="toggleDeviceSelection(device.id)" [attr.aria-label]="'Select ' + deviceLabel(device)"/></td>}<td><div class="device-name"><span class="device-glyph"><lucide-icon [img]="deviceIcon" [size]="16"></lucide-icon></span><div><strong>{{ deviceLabel(device) }}</strong><small>@if(device.brand || device.model){ {{ device.brand }} {{ device.model }} } @else { {{ device.displayName }} }</small></div></div></td>
+              <td><strong class="mono">{{ device.assetTag || '—' }}</strong>@if(device.serial){<small>Serial {{ device.serial }}</small>}</td>
+              <td><strong>{{ device.assignedToName || 'Unassigned' }}</strong>@if(device.assignedToEmail){<small>{{ device.assignedToEmail }}</small>}</td>
+              <td><strong>{{ device.department || '—' }}</strong>@if(device.businessLocationId && operations()){<small>{{ locationName(device.businessLocationId) }}</small>}@if(device.warrantyExpiresAt){<small>Warranty {{ date(device.warrantyExpiresAt) }}</small>}</td>
+              <td><span class="device-status" [class.spare]="device.fleetStatus === 'spare'" [class.retired]="device.fleetStatus === 'retired'" [class.lost]="device.fleetStatus === 'lost'">{{ deviceStatusLabel(device.fleetStatus) }}</span><small class="coverage-label" [class.off]="!device.isPlanCovered">{{ device.isPlanCovered ? 'Plan covered' : 'Not plan covered' }}</small></td>
+              <td><div class="table-actions"><button class="repair-btn" (click)="startRepair(device)"><lucide-icon [img]="wrenchIcon" [size]="14"></lucide-icon>Repair</button>@if(canWrite){<button class="icon-action" title="Edit device" (click)="openDeviceEditor(device)"><lucide-icon [img]="editIcon" [size]="14"></lucide-icon></button><button class="icon-action danger" title="Archive device" (click)="archiveDevice(device)"><lucide-icon [img]="trashIcon" [size]="14"></lucide-icon></button>}</div></td>
+            </tr>
+          }
+        </tbody></table></div>
+        <app-table-pagination storageKey="business-account-devices" [totalItems]="current.devices.length" singularLabel="device" pluralLabel="devices"></app-table-pagination>
+      }
+    </section>
+
+
+    }
+    @if (workspaceTab() === 'contacts') {
+    <section class="panel section-panel">
+      <div class="panel-header"><div><span class="panel-kicker">People</span><h2>Contacts</h2></div>@if(canWrite){<button class="secondary-btn" (click)="openContactEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add contact</button>}</div>
+      @if (!current.contacts.length) { <div class="inline-empty">No contacts have been added.</div> }
+      @else {
+        <div class="contact-grid">
+          @for (contact of current.contacts; track contact.id) {
+            <article class="contact-card">
+              <div class="contact-top"><div class="avatar">{{ contact.name.slice(0,2).toUpperCase() }}</div><div class="contact-name"><strong>{{ contact.name }}</strong><span>{{ contact.title || 'Contact' }}</span></div><div class="contact-badges">@if(contact.isPrimary){<span>Primary</span>}@if(contact.isBilling){<span>Billing</span>}</div></div>
+              <div class="contact-info">@if(contact.email){<a [href]="'mailto:' + contact.email"><lucide-icon [img]="mailIcon" [size]="14"></lucide-icon>{{ contact.email }}</a>}@if(contact.phone){<a [href]="'tel:' + contact.phone"><lucide-icon [img]="phoneIcon" [size]="14"></lucide-icon>{{ contact.phone }}</a>}</div>
+              <div class="contact-rights"><span [class.on]="contact.canAuthorizeRepairs">Can authorize repairs</span><span [class.on]="contact.receivesUpdates">Receives updates</span></div>
+              @if(canWrite){<div class="card-actions"><button (click)="openContactEditor(contact)">Edit</button><button class="danger" (click)="removeContact(contact)"><lucide-icon [img]="trashIcon" [size]="13"></lucide-icon>Remove</button></div>}
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+
+    }
+    @if (workspaceTab() === 'billing') {
     <section class="panel section-panel enrollment-panel">
       <div class="panel-header">
-        <div><span class="panel-kicker">Enrollment</span><h2>Agreement & onboarding</h2><p>Track the customer from invitation through signature, company setup, billing, and activation.</p></div>
+        <div><span class="panel-kicker">Enrollment</span><h2>Agreement & onboarding</h2></div>
         @if (canWrite && enrollmentState()?.enrollmentId) {
           <div class="panel-actions">
             @if (enrollmentState()?.stage !== 'active') {
@@ -103,7 +172,7 @@
 
     <section class="panel section-panel billing-panel">
       <div class="panel-header">
-        <div><span class="panel-kicker">Plan & billing</span><h2>Fleet subscription</h2><p>Plan enrollment, covered-device billing, payment status, and Stripe invoices.</p></div>
+        <div><span class="panel-kicker">Plan & billing</span><h2>Fleet subscription</h2></div>
         @if (canWrite && !billingLoading()) {
           @if (!billing()?.enrollment || billing()?.enrollment?.status === 'canceled' || billing()?.enrollment?.status === 'expired') {
             <button class="secondary-btn" type="button" (click)="openEnrollmentEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Enroll in plan</button>
@@ -166,6 +235,9 @@
       }
     </section>
 
+
+    }
+    @if (workspaceTab() === 'operations') {
     <section class="panel section-panel operations-panel">
       <div class="panel-header">
         <div><span class="panel-kicker">Business operations</span><h2>Service rules & account health @if (operations(); as headerOps) { <span class="health-score">{{ headerOps.healthScore }}/100</span> }</h2><p>Billing policy, authorization, contracts, service levels, and fleet account ownership.</p></div>
@@ -199,13 +271,13 @@
     @if (operations(); as ops) {
       <div class="operations-grid-layout">
         <section class="panel section-panel compact-panel">
-          <div class="panel-header"><div><span class="panel-kicker">Plan benefits</span><h2>Service entitlements</h2><p>Tracked benefits included with the active fleet plan.</p></div></div>
+          <div class="panel-header"><div><span class="panel-kicker">Plan benefits</span><h2>Service entitlements</h2></div></div>
           @if (!ops.entitlements.length) { <div class="inline-empty small">No tracked entitlements on the active plan.</div> }
           @else { <div class="entitlement-list">@for(entitlement of ops.entitlements;track entitlement.id){<div class="entitlement-row"><div><strong>{{ entitlement.nameSnapshot }}</strong><span>{{ entitlement.descriptionSnapshot || (entitlement.allowanceQuantity === null ? 'Unlimited benefit' : entitlement.allowanceQuantity + ' ' + entitlement.unitLabel + ' per period') }}</span></div><div class="entitlement-use"><strong>{{ entitlement.allowanceQuantity === null ? 'Included' : (entitlement.allowanceQuantity - entitlement.usedQuantity) + ' left' }}</strong>@if(entitlement.periodEndAt){<small>Resets {{ date(entitlement.periodEndAt) }}</small>}@if(canWrite){<button class="text-link" (click)="useEntitlement(entitlement.id)">Use 1</button>}</div></div>}</div> }
         </section>
 
         <section class="panel section-panel compact-panel">
-          <div class="panel-header"><div><span class="panel-kicker">Performance</span><h2>Fleet snapshot</h2><p>Quick commercial and service metrics.</p></div></div>
+          <div class="panel-header"><div><span class="panel-kicker">Performance</span><h2>Fleet snapshot</h2></div></div>
           <div class="ops-grid compact">
             <div><span>Plan MRR</span><strong>{{ money(ops.reporting.monthlyRecurringRevenueCents) }}</strong></div>
             <div><span>Repair revenue</span><strong>{{ money(ops.reporting.repairRevenueCents) }}</strong></div>
@@ -243,7 +315,7 @@
       </section>
 
       <section class="panel section-panel">
-        <div class="panel-header"><div><span class="panel-kicker">Company sites</span><h2>Business locations</h2><p>Track offices, stores, warehouses, and where managed devices belong.</p></div>@if(canWrite){<button class="secondary-btn" (click)="openLocationEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add location</button>}</div>
+        <div class="panel-header"><div><span class="panel-kicker">Company sites</span><h2>Business locations</h2></div>@if(canWrite){<button class="secondary-btn" (click)="openLocationEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add location</button>}</div>
         @if (!ops.locations.length) {
           <div class="inline-empty small">No company locations have been added.</div>
         } @else {
@@ -265,70 +337,20 @@
       </section>
     }
 
-    <section class="panel section-panel">
-      <div class="panel-header"><div><span class="panel-kicker">People</span><h2>Contacts</h2><p>Who can authorize repairs, receive updates, and handle billing.</p></div>@if(canWrite){<button class="secondary-btn" (click)="openContactEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add contact</button>}</div>
-      @if (!current.contacts.length) { <div class="inline-empty">No contacts have been added.</div> }
-      @else {
-        <div class="contact-grid">
-          @for (contact of current.contacts; track contact.id) {
-            <article class="contact-card">
-              <div class="contact-top"><div class="avatar">{{ contact.name.slice(0,2).toUpperCase() }}</div><div class="contact-name"><strong>{{ contact.name }}</strong><span>{{ contact.title || 'Contact' }}</span></div><div class="contact-badges">@if(contact.isPrimary){<span>Primary</span>}@if(contact.isBilling){<span>Billing</span>}</div></div>
-              <div class="contact-info">@if(contact.email){<a [href]="'mailto:' + contact.email"><lucide-icon [img]="mailIcon" [size]="14"></lucide-icon>{{ contact.email }}</a>}@if(contact.phone){<a [href]="'tel:' + contact.phone"><lucide-icon [img]="phoneIcon" [size]="14"></lucide-icon>{{ contact.phone }}</a>}</div>
-              <div class="contact-rights"><span [class.on]="contact.canAuthorizeRepairs">Can authorize repairs</span><span [class.on]="contact.receivesUpdates">Receives updates</span></div>
-              @if(canWrite){<div class="card-actions"><button (click)="openContactEditor(contact)">Edit</button><button class="danger" (click)="removeContact(contact)"><lucide-icon [img]="trashIcon" [size]="13"></lucide-icon>Remove</button></div>}
-            </article>
-          }
-        </div>
-      }
-    </section>
 
-    <section class="panel section-panel">
-      <div class="panel-header">
-        <div><span class="panel-kicker">Fleet</span><h2>Managed devices</h2><p>Company-owned equipment, assignments, asset tags, lifecycle, and repair history.</p></div>
-        <div class="header-actions">
-          <app-table-page-size storageKey="business-account-devices" [totalItems]="current.devices.length"></app-table-page-size>
-          @if(canWrite){<input #fleetCsv type="file" accept=".csv,text/csv" hidden (change)="onFleetCsvSelected($event)"/><button class="secondary-btn" (click)="fleetCsv.click()">Import CSV</button>@if(selectedDeviceIds().length){<button class="secondary-btn" (click)="openBulkEditor()">Update {{ selectedDeviceIds().length }}</button>}<button class="secondary-btn" (click)="openDeviceEditor()"><lucide-icon [img]="plusIcon" [size]="16"></lucide-icon>Add device</button>}
-        </div>
-      </div>
-      @if (!current.devices.length) { <div class="inline-empty"><span>No managed devices yet.</span>@if(canWrite){<button class="text-link" (click)="openDeviceEditor()">Add the first device</button>}</div> }
-      @else {
-        <div class="device-table-wrap"><table class="device-table"><thead><tr>@if(canWrite){<th class="select-col"></th>}<th>Device</th><th>Asset / identifiers</th><th>Assigned to</th><th>Department / location</th><th>Status</th><th></th></tr></thead><tbody>
-          @for (device of tablePagination.slice('business-account-devices', current.devices); track device.id) {
-            <tr>@if(canWrite){<td class="select-col"><input type="checkbox" [checked]="deviceSelected(device.id)" (change)="toggleDeviceSelection(device.id)" [attr.aria-label]="'Select ' + deviceLabel(device)"/></td>}<td><div class="device-name"><span class="device-glyph"><lucide-icon [img]="deviceIcon" [size]="16"></lucide-icon></span><div><strong>{{ deviceLabel(device) }}</strong><small>@if(device.brand || device.model){ {{ device.brand }} {{ device.model }} } @else { {{ device.displayName }} }</small></div></div></td>
-              <td><strong class="mono">{{ device.assetTag || '—' }}</strong>@if(device.serial){<small>Serial {{ device.serial }}</small>}</td>
-              <td><strong>{{ device.assignedToName || 'Unassigned' }}</strong>@if(device.assignedToEmail){<small>{{ device.assignedToEmail }}</small>}</td>
-              <td><strong>{{ device.department || '—' }}</strong>@if(device.businessLocationId && operations()){<small>{{ locationName(device.businessLocationId) }}</small>}@if(device.warrantyExpiresAt){<small>Warranty {{ date(device.warrantyExpiresAt) }}</small>}</td>
-              <td><span class="device-status" [class.spare]="device.fleetStatus === 'spare'" [class.retired]="device.fleetStatus === 'retired'" [class.lost]="device.fleetStatus === 'lost'">{{ deviceStatusLabel(device.fleetStatus) }}</span><small class="coverage-label" [class.off]="!device.isPlanCovered">{{ device.isPlanCovered ? 'Plan covered' : 'Not plan covered' }}</small></td>
-              <td><div class="table-actions"><button class="repair-btn" (click)="startRepair(device)"><lucide-icon [img]="wrenchIcon" [size]="14"></lucide-icon>Repair</button>@if(canWrite){<button class="icon-action" title="Edit device" (click)="openDeviceEditor(device)"><lucide-icon [img]="editIcon" [size]="14"></lucide-icon></button><button class="icon-action danger" title="Archive device" (click)="archiveDevice(device)"><lucide-icon [img]="trashIcon" [size]="14"></lucide-icon></button>}</div></td>
-            </tr>
-          }
-        </tbody></table></div>
-        <app-table-pagination storageKey="business-account-devices" [totalItems]="current.devices.length" singularLabel="device" pluralLabel="devices"></app-table-pagination>
-      }
-    </section>
+    }
 
-    <div class="activity-grid">
-      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Work</span><h2>Recent repairs</h2></div></div>
-        @if(!current.recentRepairs.length){<div class="inline-empty small">No repair history yet.</div>}@else{<div class="activity-list">@for(repair of current.recentRepairs;track repair.id){<a [routerLink]="['/repairs/detail', repair.id]" class="activity-row"><span class="activity-icon"><lucide-icon [img]="wrenchIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ repair.deviceLabel }}</strong><span>{{ repair.problemSummary }}</span></div><div class="activity-meta"><strong>{{ repair.orderNumber || repair.status }}</strong><span>{{ dateTime(repair.createdAt) }}</span></div><lucide-icon [img]="chevronIcon" [size]="16"></lucide-icon></a>}</div>}
-      </section>
-      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Billing</span><h2>Recent orders</h2></div></div>
-        @if(!current.recentOrders.length){<div class="inline-empty small">No orders yet.</div>}@else{<div class="activity-list">@for(order of current.recentOrders;track order.id){<div class="activity-row"><span class="activity-icon"><lucide-icon [img]="receiptIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ order.orderNumber }}</strong><span>{{ order.fulfillmentStatus }} · {{ order.paymentStatus }}</span></div><div class="activity-meta"><strong>{{ money(order.totalCents) }}</strong>@if(order.balanceCents>0){<span class="balance-due">{{ money(order.balanceCents) }} due</span>}@else{<span>{{ date(order.createdAt) }}</span>}</div></div>}</div>}
-      </section>
-      <section class="panel section-panel compact-panel"><div class="panel-header"><div><span class="panel-kicker">Sales</span><h2>Recent quotes</h2></div></div>
-        @if(!current.recentQuotes.length){<div class="inline-empty small">No quotes yet.</div>}@else{<div class="activity-list">@for(quote of current.recentQuotes;track quote.id){<a [routerLink]="['/quote-requests', quote.id]" class="activity-row"><span class="activity-icon"><lucide-icon [img]="quoteIcon" [size]="15"></lucide-icon></span><div class="activity-main"><strong>{{ quote.model || 'Repair quote' }}</strong><span>{{ quote.repairNeedLabel || quote.status }}</span></div><div class="activity-meta"><strong>{{ quote.estimatedTotalCents === null ? 'Pending' : money(quote.estimatedTotalCents) }}</strong><span>{{ date(quote.createdAt) }}</span></div><lucide-icon [img]="chevronIcon" [size]="16"></lucide-icon></a>}</div>}
-      </section>
-    </div>
   </div>
 }
 
 @if (editor()) {
-  <div class="modal-backdrop" (mousedown)="closeEditor()">
-    <section class="modal" role="dialog" aria-modal="true" (mousedown)="$event.stopPropagation()">
+  <div class="modal-backdrop relationship-drawer-backdrop" animate.enter="ops-drawer-overlay-enter" animate.leave="ops-drawer-overlay-leave" (mousedown)="closeEditor()">
+    <section class="modal relationship-drawer wide" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave" role="dialog" aria-modal="true" (mousedown)="$event.stopPropagation()">
       @if (editor() === 'account') {
         <header class="modal-header"><div><span class="panel-kicker">Business account</span><h2>Edit business account</h2></div><button class="icon-btn" (click)="closeEditor()"><lucide-icon [img]="closeIcon" [size]="20"></lucide-icon></button></header>
         <div class="modal-body">
-          <div class="form-section"><h3>Company</h3><div class="form-grid two"><label><span>Company name *</span><input [(ngModel)]="accountForm.name" /></label><label><span>Legal name</span><input [(ngModel)]="accountForm.legalName" /></label><label><span>Account status</span><select [(ngModel)]="accountForm.status"><option value="active">Active</option><option value="paused">Paused</option><option value="closed">Closed</option></select></label></div></div>
-          <div class="form-section"><h3>Billing</h3><div class="form-grid two"><label><span>Billing email</span><input type="email" [(ngModel)]="accountForm.billingEmail" /></label><label><span>Billing phone</span><input [(ngModel)]="accountForm.billingPhone" /></label><label><span>Payment terms</span><select [(ngModel)]="accountForm.billingTerms"><option value="due_on_receipt">Due on receipt</option><option value="net_15">Net 15</option><option value="net_30">Net 30</option><option value="net_45">Net 45</option><option value="net_60">Net 60</option></select></label><label><span>Credit limit</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="accountForm.creditLimit" /></div></label></div><div class="check-grid"><label class="check-row"><input type="checkbox" [(ngModel)]="accountForm.purchaseOrderRequired"/><span><strong>PO required</strong><small>Show this requirement on the account.</small></span></label><label class="check-row"><input type="checkbox" [(ngModel)]="accountForm.taxExempt"/><span><strong>Tax exempt</strong><small>Mark this business as tax exempt.</small></span></label></div>@if(accountForm.taxExempt){<label class="top-label"><span>Tax exemption ID</span><input [(ngModel)]="accountForm.taxExemptId"/></label>}</div>
+          <div class="form-section"><h3>Company</h3><div class="form-grid two"><label><span>Company name *</span><input [(ngModel)]="accountForm.name" /></label><label><span>Legal name</span><input [(ngModel)]="accountForm.legalName" /></label><label><span>Account status</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="accountForm.status"><mat-option value="active">Active</mat-option><mat-option value="paused">Paused</mat-option><mat-option value="closed">Closed</mat-option></mat-select></div></label></div></div>
+          <div class="form-section"><h3>Billing</h3><div class="form-grid two"><label><span>Billing email</span><input type="email" [(ngModel)]="accountForm.billingEmail" /></label><label><span>Billing phone</span><input [(ngModel)]="accountForm.billingPhone" /></label><label><span>Payment terms</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="accountForm.billingTerms"><mat-option value="due_on_receipt">Due on receipt</mat-option><mat-option value="net_15">Net 15</mat-option><mat-option value="net_30">Net 30</mat-option><mat-option value="net_45">Net 45</mat-option><mat-option value="net_60">Net 60</mat-option></mat-select></div></label><label><span>Credit limit</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="accountForm.creditLimit" /></div></label></div><div class="check-grid"><label class="check-row"><input type="checkbox" [(ngModel)]="accountForm.purchaseOrderRequired"/><span><strong>PO required</strong><small>Show this requirement on the account.</small></span></label><label class="check-row"><input type="checkbox" [(ngModel)]="accountForm.taxExempt"/><span><strong>Tax exempt</strong><small>Mark this business as tax exempt.</small></span></label></div>@if(accountForm.taxExempt){<label class="top-label"><span>Tax exemption ID</span><input [(ngModel)]="accountForm.taxExemptId"/></label>}</div>
           <div class="form-section"><label><span>Internal notes</span><textarea rows="4" [(ngModel)]="accountForm.notes"></textarea></label></div>
         </div><footer class="modal-footer"><button class="secondary-btn" (click)="closeEditor()">Cancel</button><button class="primary-btn" [disabled]="saving()" (click)="saveAccount()">{{ saving() ? 'Saving…' : 'Save changes' }}</button></footer>
       } @else if (editor() === 'contact') {
@@ -340,9 +362,9 @@
             <h3>Device library</h3>
             <p class="form-help">Choose the exact device from your shop's device catalog. Brand, model, and device name stay standardized everywhere in Opscend.</p>
             <div class="form-grid three catalog-grid">
-              <label><span>Category *</span><select [(ngModel)]="selectedCatalogCategoryId" (ngModelChange)="onCatalogCategoryChange()" [disabled]="loadingCatalog()"><option value="">{{ loadingCatalog() ? 'Loading…' : 'Select category' }}</option>@for(category of catalogCategories(); track category.id){<option [value]="category.id">{{ category.name }}</option>}</select></label>
-              <label><span>Brand *</span><select [(ngModel)]="selectedCatalogBrandId" (ngModelChange)="onCatalogBrandChange()" [disabled]="!selectedCatalogCategoryId || loadingCatalogBrands()"><option value="">{{ loadingCatalogBrands() ? 'Loading…' : 'Select brand' }}</option>@for(brand of catalogBrands(); track brand.id){<option [value]="brand.id">{{ brand.name }}</option>}</select></label>
-              <label><span>Model *</span><select [(ngModel)]="deviceForm.catalogRef" [disabled]="!selectedCatalogBrandId || loadingCatalogModels()"><option value="">{{ loadingCatalogModels() ? 'Loading…' : 'Select model' }}</option>@for(model of catalogModels(); track model.id){<option [value]="model.id">{{ model.name }}</option>}</select></label>
+              <label><span>Category *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="selectedCatalogCategoryId" (ngModelChange)="onCatalogCategoryChange()" [disabled]="loadingCatalog()"><mat-option value="">{{ loadingCatalog() ? 'Loading…' : 'Select category' }}</mat-option>@for(category of catalogCategories(); track category.id){<mat-option [value]="category.id">{{ category.name }}</mat-option>}</mat-select></div></label>
+              <label><span>Brand *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="selectedCatalogBrandId" (ngModelChange)="onCatalogBrandChange()" [disabled]="!selectedCatalogCategoryId || loadingCatalogBrands()"><mat-option value="">{{ loadingCatalogBrands() ? 'Loading…' : 'Select brand' }}</mat-option>@for(brand of catalogBrands(); track brand.id){<mat-option [value]="brand.id">{{ brand.name }}</mat-option>}</mat-select></div></label>
+              <label><span>Model *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="deviceForm.catalogRef" [disabled]="!selectedCatalogBrandId || loadingCatalogModels()"><mat-option value="">{{ loadingCatalogModels() ? 'Loading…' : 'Select model' }}</mat-option>@for(model of catalogModels(); track model.id){<mat-option [value]="model.id">{{ model.name }}</mat-option>}</mat-select></div></label>
             </div>
             @if (!loadingCatalog() && !catalogCategories().length) {
               <div class="catalog-note warning">No active devices are available in the device library. Add or activate models under Settings → Device catalog first.</div>
@@ -353,12 +375,12 @@
             }
             <div class="form-grid two device-options">
               <label><span>Nickname</span><input [(ngModel)]="deviceForm.nickname" placeholder="Reception iPad"/></label>
-              <label><span>Fleet status</span><select [(ngModel)]="deviceForm.fleetStatus"><option value="active">Active</option><option value="spare">Spare</option><option value="retired">Retired</option><option value="lost">Lost</option></select></label>
+              <label><span>Fleet status</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="deviceForm.fleetStatus"><mat-option value="active">Active</mat-option><mat-option value="spare">Spare</mat-option><mat-option value="retired">Retired</mat-option><mat-option value="lost">Lost</mat-option></mat-select></div></label>
             </div>
             <label class="check-row plan-covered-row"><input type="checkbox" [(ngModel)]="deviceForm.isPlanCovered"/><span><strong>Covered by fleet plan</strong><small>Count this active/spare device toward per-device plan billing and coverage.</small></span></label>
           </div>
           <div class="form-section"><h3>Asset tracking</h3><div class="form-grid two"><label><span>Asset tag</span><input [(ngModel)]="deviceForm.assetTag" placeholder="ACME-014"/></label><label><span>Serial number</span><input [(ngModel)]="deviceForm.serial"/></label><label><span>IMEI</span><input [(ngModel)]="deviceForm.imei"/></label></div></div>
-          <div class="form-section"><h3>Assignment</h3><div class="form-grid two"><label><span>Assigned to</span><input [(ngModel)]="deviceForm.assignedToName" placeholder="Employee or room"/></label><label><span>Assigned email</span><input type="email" [(ngModel)]="deviceForm.assignedToEmail"/></label><label><span>Department</span><input [(ngModel)]="deviceForm.department" placeholder="Sales, Front Desk, Field Team…"/></label><label><span>Company location</span><select [(ngModel)]="deviceForm.businessLocationId"><option value="">No location</option>@for(location of operations()?.locations || [];track location.id){<option [value]="location.id">{{ location.name }}</option>}</select></label></div></div>
+          <div class="form-section"><h3>Assignment</h3><div class="form-grid two"><label><span>Assigned to</span><input [(ngModel)]="deviceForm.assignedToName" placeholder="Employee or room"/></label><label><span>Assigned email</span><input type="email" [(ngModel)]="deviceForm.assignedToEmail"/></label><label><span>Department</span><input [(ngModel)]="deviceForm.department" placeholder="Sales, Front Desk, Field Team…"/></label><label><span>Company location</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="deviceForm.businessLocationId"><mat-option value="">No location</mat-option>@for(location of operations()?.locations || [];track location.id){<mat-option [value]="location.id">{{ location.name }}</mat-option>}</mat-select></div></label></div></div>
           <div class="form-section"><h3>Device lifecycle</h3><div class="form-grid two"><label><span>Purchase date</span><input type="date" [(ngModel)]="deviceForm.purchaseDate"/></label><label><span>Warranty expires</span><input type="date" [(ngModel)]="deviceForm.warrantyExpiresAt"/></label><label><span>Carrier</span><input [(ngModel)]="deviceForm.carrier" placeholder="Verizon, AT&T, company Wi‑Fi…"/></label><label><span>Line / phone number</span><input [(ngModel)]="deviceForm.linePhone"/></label><label><span>Replacement target</span><input type="date" [(ngModel)]="deviceForm.replacementTargetDate"/></label>@if(deviceForm.fleetStatus === 'retired'){<label><span>Retired date</span><input type="date" [(ngModel)]="deviceForm.retiredAt"/></label><label class="full"><span>Retirement reason</span><input [(ngModel)]="deviceForm.retirementReason" placeholder="Replaced, damaged beyond repair, end of lifecycle…"/></label>}</div></div>
           <div class="form-section"><label><span>Notes</span><textarea rows="3" [(ngModel)]="deviceForm.notes"></textarea></label></div>
         </div>
@@ -366,8 +388,8 @@
       } @else if (editor() === 'operations') {
         <header class="modal-header"><div><span class="panel-kicker">Business operations</span><h2>Service rules & billing</h2></div><button class="icon-btn" (click)="closeEditor()"><lucide-icon [img]="closeIcon" [size]="20"></lucide-icon></button></header>
         <div class="modal-body">
-          <div class="form-section"><h3>Account ownership & portal</h3><div class="form-grid two"><label><span>Account manager</span><select [(ngModel)]="operationsForm.accountManagerUserId"><option value="">Unassigned</option>@for(manager of operations()?.managers || [];track manager.id){<option [value]="manager.id">{{ manager.name }}</option>}</select></label><label><span>Account priority</span><input type="number" min="0" max="10" [(ngModel)]="operationsForm.priorityLevel"/></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.portalEnabled"/><span><strong>Enable business customer portal</strong><small>Authorized customer portal users can view fleet information, plan benefits, statements, and submit repair requests.</small></span></label></div>
-          <div class="form-section"><h3>Repair billing</h3><div class="form-grid two"><label><span>Repair billing mode</span><select [(ngModel)]="operationsForm.billingMode"><option value="per_repair">Bill each repair</option><option value="consolidated">Consolidated account statements</option></select></label>@if(operationsForm.billingMode==='consolidated'){<label><span>Monthly billing day</span><input type="number" min="1" max="28" [(ngModel)]="operationsForm.statementBillingDay"/></label>}<label><span>Approval threshold</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="operationsForm.authorizationThreshold"/></div></label><label><span>PO threshold</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="operationsForm.purchaseOrderThreshold"/></div></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.requireAuthorizedContact"/><span><strong>Require authorized contact approval</strong><small>Repairs cannot move into work until a designated business contact approves them.</small></span></label></div>
+          <div class="form-section"><h3>Account ownership & portal</h3><div class="form-grid two"><label><span>Account manager</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="operationsForm.accountManagerUserId"><mat-option value="">Unassigned</mat-option>@for(manager of operations()?.managers || [];track manager.id){<mat-option [value]="manager.id">{{ manager.name }}</mat-option>}</mat-select></div></label><label><span>Account priority</span><input type="number" min="0" max="10" [(ngModel)]="operationsForm.priorityLevel"/></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.portalEnabled"/><span><strong>Enable business customer portal</strong><small>Authorized customer portal users can view fleet information, plan benefits, statements, and submit repair requests.</small></span></label></div>
+          <div class="form-section"><h3>Repair billing</h3><div class="form-grid two"><label><span>Repair billing mode</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="operationsForm.billingMode"><mat-option value="per_repair">Bill each repair</mat-option><mat-option value="consolidated">Consolidated account statements</mat-option></mat-select></div></label>@if(operationsForm.billingMode==='consolidated'){<label><span>Monthly billing day</span><input type="number" min="1" max="28" [(ngModel)]="operationsForm.statementBillingDay"/></label>}<label><span>Approval threshold</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="operationsForm.authorizationThreshold"/></div></label><label><span>PO threshold</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="operationsForm.purchaseOrderThreshold"/></div></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.requireAuthorizedContact"/><span><strong>Require authorized contact approval</strong><small>Repairs cannot move into work until a designated business contact approves them.</small></span></label></div>
           <div class="form-section"><h3>Contract</h3><div class="form-grid two"><label><span>Signed</span><input type="date" [(ngModel)]="operationsForm.contractSignedAt"/></label><label><span>Starts</span><input type="date" [(ngModel)]="operationsForm.contractStartsAt"/></label><label><span>Ends / renews</span><input type="date" [(ngModel)]="operationsForm.contractEndsAt"/></label><label><span>Cancellation notice (days)</span><input type="number" min="0" [(ngModel)]="operationsForm.cancellationNoticeDays"/></label><label class="full"><span>Contract document URL</span><input type="url" [(ngModel)]="operationsForm.contractDocumentUrl" placeholder="https://…"/></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.contractAutoRenew"/><span><strong>Auto-renewing agreement</strong><small>Show renewal language and contract health reminders.</small></span></label></div>
           <div class="form-section"><h3>Service levels & repair policy</h3><div class="form-grid two"><label><span>Response target (minutes)</span><input type="number" min="1" [(ngModel)]="operationsForm.slaResponseMinutes"/></label><label><span>Turnaround target (hours)</span><input type="number" min="1" [(ngModel)]="operationsForm.slaTurnaroundHours"/></label><label><span>Maximum repair spend</span><div class="money-input"><span>$</span><input type="number" min="0" [(ngModel)]="operationsForm.maxRepairSpend"/></div></label><label><span>Replace instead threshold (%)</span><input type="number" min="1" max="100" [(ngModel)]="operationsForm.replaceInsteadThresholdPercent"/></label><label class="full"><span>Preferred part quality</span><input [(ngModel)]="operationsForm.preferredPartQuality" placeholder="OEM, premium aftermarket, shop default…"/></label></div><label class="check-row"><input type="checkbox" [(ngModel)]="operationsForm.dataWipeRequiresApproval"/><span><strong>Data wipe requires business approval</strong><small>Surface this policy to technicians before destructive service.</small></span></label></div>
         </div>
@@ -399,7 +421,7 @@
           <div class="form-section portal-email-section">
             <h3>Email portal access</h3>
             @if (portalShareContacts().length) {
-              <label><span>Send to</span><select [(ngModel)]="portalContactId">@for(contact of portalShareContacts(); track contact.id){<option [value]="contact.id">{{ contact.name }} · {{ contact.email }}</option>}</select></label>
+              <label><span>Send to</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="portalContactId">@for(contact of portalShareContacts(); track contact.id){<mat-option [value]="contact.id">{{ contact.name }} · {{ contact.email }}</mat-option>}</mat-select></div></label>
               <p class="form-help portal-email-help">We’ll email the portal link and tell this contact to use their email address for secure sign-in.</p>
             } @else {
               <div class="portal-no-contact"><strong>No contact email available</strong><span>Add an email address to a business contact before sending portal access.</span></div>
@@ -424,7 +446,7 @@
         <footer class="modal-footer"><button class="secondary-btn" (click)="closeEditor()">Cancel</button><button class="primary-btn" [disabled]="saving() || !statementPaymentForm.amount" (click)="saveStatementPayment()">{{ saving() ? 'Saving…' : 'Record payment' }}</button></footer>
       } @else if (editor() === 'bulk') {
         <header class="modal-header"><div><span class="panel-kicker">Fleet bulk update</span><h2>Update {{ selectedDeviceIds().length }} devices</h2></div><button class="icon-btn" (click)="closeEditor()"><lucide-icon [img]="closeIcon" [size]="20"></lucide-icon></button></header>
-        <div class="modal-body"><div class="form-section"><p class="form-help">Only the fields you choose below will be changed. Device identities remain linked to the existing Device Catalog.</p><div class="form-grid two"><label><span>Fleet status</span><select [(ngModel)]="bulkForm.fleetStatus"><option value="">No change</option><option value="active">Active</option><option value="spare">Spare</option><option value="retired">Retired</option><option value="lost">Lost</option></select></label><label><span>Plan coverage</span><select [(ngModel)]="bulkForm.coverageMode"><option value="">No change</option><option value="covered">Covered</option><option value="not_covered">Not covered</option></select></label><label><span>Department</span><select [(ngModel)]="bulkForm.departmentMode"><option value="">No change</option><option value="set">Set / clear department</option></select>@if(bulkForm.departmentMode==='set'){<input class="secondary-input" [(ngModel)]="bulkForm.department" placeholder="Department (blank clears)"/>}</label><label><span>Company location</span><select [(ngModel)]="bulkForm.locationMode"><option value="">No change</option><option value="set">Set / clear location</option></select>@if(bulkForm.locationMode==='set'){<select class="secondary-input" [(ngModel)]="bulkForm.businessLocationId"><option value="">Clear location</option>@for(location of operations()?.locations || [];track location.id){<option [value]="location.id">{{ location.name }}</option>}</select>}</label><label><span>Replacement target</span><select [(ngModel)]="bulkForm.replacementMode"><option value="">No change</option><option value="set">Set / clear date</option></select>@if(bulkForm.replacementMode==='set'){<input class="secondary-input" type="date" [(ngModel)]="bulkForm.replacementTargetDate"/>}</label></div></div></div>
+        <div class="modal-body"><div class="form-section"><p class="form-help">Only the fields you choose below will be changed. Device identities remain linked to the existing Device Catalog.</p><div class="form-grid two"><label><span>Fleet status</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.fleetStatus"><mat-option value="">No change</mat-option><mat-option value="active">Active</mat-option><mat-option value="spare">Spare</mat-option><mat-option value="retired">Retired</mat-option><mat-option value="lost">Lost</mat-option></mat-select></div></label><label><span>Plan coverage</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.coverageMode"><mat-option value="">No change</mat-option><mat-option value="covered">Covered</mat-option><mat-option value="not_covered">Not covered</mat-option></mat-select></div></label><label><span>Department</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.departmentMode"><mat-option value="">No change</mat-option><mat-option value="set">Set / clear department</mat-option></mat-select></div>@if(bulkForm.departmentMode==='set'){<input class="secondary-input" [(ngModel)]="bulkForm.department" placeholder="Department (blank clears)"/>}</label><label><span>Company location</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.locationMode"><mat-option value="">No change</mat-option><mat-option value="set">Set / clear location</mat-option></mat-select></div>@if(bulkForm.locationMode==='set'){<div class="ops-select-shell secondary-input"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.businessLocationId"><mat-option value="">Clear location</mat-option>@for(location of operations()?.locations || [];track location.id){<mat-option [value]="location.id">{{ location.name }}</mat-option>}</mat-select></div>}</label><label><span>Replacement target</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="bulkForm.replacementMode"><mat-option value="">No change</mat-option><mat-option value="set">Set / clear date</mat-option></mat-select></div>@if(bulkForm.replacementMode==='set'){<input class="secondary-input" type="date" [(ngModel)]="bulkForm.replacementTargetDate"/>}</label></div></div></div>
         <footer class="modal-footer"><button class="secondary-btn" (click)="closeEditor()">Cancel</button><button class="primary-btn" [disabled]="saving()" (click)="saveBulkDevices()">{{ saving() ? 'Updating…' : 'Update selected devices' }}</button></footer>
       } @else if (editor() === 'enrollment') {
         <header class="modal-header"><div><span class="panel-kicker">Fleet plan</span><h2>Enroll {{ account()?.name }}</h2></div><button class="icon-btn" (click)="closeEditor()"><lucide-icon [img]="closeIcon" [size]="20"></lucide-icon></button></header>
@@ -434,7 +456,7 @@
           } @else if (!availablePlans().length) {
             <div class="enrollment-empty"><lucide-icon [img]="shieldIcon" [size]="24"></lucide-icon><strong>No active fleet plans</strong><p>Create a reusable plan first, then come back to enroll this business.</p><a class="secondary-btn" routerLink="/settings/shop/fleet-plans" (click)="closeEditor()">Open Fleet Plans</a></div>
           } @else {
-            <div class="form-section"><h3>Choose plan</h3><label><span>Fleet plan *</span><select [(ngModel)]="enrollmentForm.planId"><option value="">Select a plan</option>@for(plan of availablePlans(); track plan.id){<option [value]="plan.id">{{ plan.name }} — {{ planRecurringLabel(plan) }}</option>}</select></label>@if(selectedEnrollmentPlan(); as selectedPlan){<div class="selected-plan-preview"><strong>{{ selectedPlan.name }}</strong><span>{{ planRecurringLabel(selectedPlan) }}</span><small>{{ selectedPlan.minimumDeviceCount }} minimum devices@if(selectedPlan.maximumDeviceCount){ · max {{ selectedPlan.maximumDeviceCount }}}@if(selectedPlan.setupFeeCents){ · {{ money(selectedPlan.setupFeeCents) }} setup}</small>@if(selectedPlan.benefits.length){<ul>@for(benefit of selectedPlan.benefits.slice(0,5); track benefit){<li>{{ benefit }}</li>}</ul>}</div>}</div>
+            <div class="form-section"><h3>Choose plan</h3><label><span>Fleet plan *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="enrollmentForm.planId"><mat-option value="">Select a plan</mat-option>@for(plan of availablePlans(); track plan.id){<mat-option [value]="plan.id">{{ plan.name }} — {{ planRecurringLabel(plan) }}</mat-option>}</mat-select></div></label>@if(selectedEnrollmentPlan(); as selectedPlan){<div class="selected-plan-preview"><strong>{{ selectedPlan.name }}</strong><span>{{ planRecurringLabel(selectedPlan) }}</span><small>{{ selectedPlan.minimumDeviceCount }} minimum devices@if(selectedPlan.maximumDeviceCount){ · max {{ selectedPlan.maximumDeviceCount }}}@if(selectedPlan.setupFeeCents){ · {{ money(selectedPlan.setupFeeCents) }} setup}</small>@if(selectedPlan.benefits.length){<ul>@for(benefit of selectedPlan.benefits.slice(0,5); track benefit){<li>{{ benefit }}</li>}</ul>}</div>}</div>
             <div class="form-section">
               <h3>Billing</h3>
               <label class="check-row stripe-choice" [class.disabled]="!billing()?.stripeReady">
@@ -443,7 +465,7 @@
               </label>
               @if(enrollmentForm.billingManagedByStripe){
                 <div class="form-grid two enrollment-options">
-                  <label><span>Device changes</span><select [(ngModel)]="enrollmentForm.billingChangePolicy"><option value="next_cycle">Apply next billing cycle</option><option value="prorate">Prorate immediately</option><option value="approval">Require approval</option></select></label>
+                  <label><span>Device changes</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="enrollmentForm.billingChangePolicy"><mat-option value="next_cycle">Apply next billing cycle</mat-option><mat-option value="prorate">Prorate immediately</mat-option><mat-option value="approval">Require approval</mat-option></mat-select></div></label>
                   <label><span>Contract term (months)</span><input type="number" min="1" [(ngModel)]="enrollmentForm.contractTermMonths"/></label>
                 </div>
                 <div class="payment-setup-section">
@@ -462,7 +484,7 @@
                   </div>
                   @if(enrollmentForm.paymentSetupMethod === 'email_checkout'){
                     @if(billingContactsWithEmail().length){
-                      <label class="payment-contact-select"><span>Billing contact *</span><select [(ngModel)]="enrollmentForm.paymentSetupContactId"><option value="">Choose billing contact</option>@for(contact of billingContactsWithEmail(); track contact.id){<option [value]="contact.id">{{ contact.name }} — {{ contact.email }}{{ contact.isBilling ? ' · Billing' : '' }}</option>}</select><small>The full Fleet enrollment link is sent directly to this person.</small></label>
+                      <label class="payment-contact-select"><span>Billing contact *</span><div class="ops-select-shell"><mat-select class="ops-mat-select" panelClass="ops-select-panel relationship-select-panel" [(ngModel)]="enrollmentForm.paymentSetupContactId"><mat-option value="">Choose billing contact</mat-option>@for(contact of billingContactsWithEmail(); track contact.id){<mat-option [value]="contact.id">{{ contact.name }} — {{ contact.email }}{{ contact.isBilling ? ' · Billing' : '' }}</mat-option>}</mat-select></div><small>The full Fleet enrollment link is sent directly to this person.</small></label>
                     } @else {
                       <div class="payment-contact-warning"><lucide-icon [img]="mailIcon" [size]="16"></lucide-icon><span><strong>Add a billing contact first</strong><small>This business does not have a contact with an email address. Add one under Contacts before using email payment setup.</small></span></div>
                     }

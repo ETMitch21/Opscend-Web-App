@@ -1,3 +1,5 @@
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductsService } from '../../../core/products/products-service';
@@ -197,7 +199,7 @@ function parsePricingCsv(content: string): Array<Record<string, string>> {
 @Component({
   selector: 'app-repair-pricing',
   standalone: true,
-  imports: [
+  imports: [MatSelectModule, MatButtonModule,
     CommonModule,
     FormsModule,
     OpscendIconComponent,
@@ -292,7 +294,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
           : option.manualPartCostCents != null ? (option.manualPartCostCents / 100).toFixed(2)
           : option.productSupplier?.lastKnownCostCents != null
           ? (option.productSupplier.lastKnownCostCents / 100).toFixed(2)
-          : option.product?.costCents != null ? (option.product.costCents / 100).toFixed(2) : '', 
+          : option.product?.costCents != null ? (option.product.costCents / 100).toFixed(2) : '',
         labor: labor == null ? '' : (labor / 100).toFixed(2),
         price: dynamic ? '' : fixed == null ? '' : (fixed / 100).toFixed(2),
         mode: dynamic ? 'Automatic' : 'Manual',

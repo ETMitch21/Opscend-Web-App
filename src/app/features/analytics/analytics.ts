@@ -1,6 +1,10 @@
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ViewEncapsulation,
   Component,
   OnInit,
   computed,
@@ -65,8 +69,10 @@ interface AnalyticsStateCard {
 @Component({
   selector: 'app-analytics',
   standalone: true,
-  imports: [CommonModule, OpscendIconComponent],
+  imports: [MatCardModule, MatButtonModule, MatSelectModule, CommonModule, OpscendIconComponent],
   templateUrl: './analytics.html',
+  styleUrl: '../insights-workspace.css',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Analytics implements OnInit {
@@ -146,7 +152,7 @@ export class Analytics implements OnInit {
         detail: 'Payments less refunds',
         metric: report.metrics.netRevenueCents,
         icon: this.icons.DollarSign,
-        iconClass: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
+        iconClass: 'ins-green-soft ins-green ins-green-border',
         toneClass: 'from-emerald-500/15 via-emerald-500/5 to-transparent',
         favorableDirection: 'up',
       },
@@ -157,7 +163,7 @@ export class Analytics implements OnInit {
         detail: 'Repairs moved to picked up',
         metric: report.metrics.completedRepairs,
         icon: this.icons.CheckCircle2,
-        iconClass: 'bg-blue-50 text-blue-700 ring-blue-100',
+        iconClass: 'ins-blue-soft ins-blue ins-blue-border',
         toneClass: 'from-blue-500/15 via-blue-500/5 to-transparent',
         favorableDirection: 'up',
       },
@@ -168,7 +174,7 @@ export class Analytics implements OnInit {
         detail: 'Net revenue per paid order',
         metric: report.metrics.averageTicketCents,
         icon: this.icons.Receipt,
-        iconClass: 'bg-violet-50 text-violet-700 ring-violet-100',
+        iconClass: 'ins-violet-soft ins-violet ins-violet-border',
         toneClass: 'from-violet-500/15 via-violet-500/5 to-transparent',
         favorableDirection: 'up',
       },
@@ -179,7 +185,7 @@ export class Analytics implements OnInit {
         detail: 'Accepted, scheduled, or converted',
         metric: report.metrics.quoteConversionRate,
         icon: this.icons.TrendingUp,
-        iconClass: 'bg-amber-50 text-amber-700 ring-amber-100',
+        iconClass: 'ins-amber-soft ins-amber ins-amber-border',
         toneClass: 'from-amber-500/15 via-amber-500/5 to-transparent',
         favorableDirection: 'up',
       },
@@ -190,7 +196,7 @@ export class Analytics implements OnInit {
         detail: 'Repair creation to pickup',
         metric: report.metrics.averageTurnaroundHours,
         icon: this.icons.Timer,
-        iconClass: 'bg-cyan-50 text-cyan-700 ring-cyan-100',
+        iconClass: 'ins-blue-soft ins-blue ins-blue-border',
         toneClass: 'from-cyan-500/15 via-cyan-500/5 to-transparent',
         favorableDirection: 'down',
       },
@@ -201,7 +207,7 @@ export class Analytics implements OnInit {
         detail: 'First-time repair customers',
         metric: report.metrics.newCustomers,
         icon: this.icons.Users,
-        iconClass: 'bg-rose-50 text-rose-700 ring-rose-100',
+        iconClass: 'ins-red-soft ins-red ins-red-border',
         toneClass: 'from-rose-500/15 via-rose-500/5 to-transparent',
         favorableDirection: 'up',
       },
@@ -219,7 +225,7 @@ export class Analytics implements OnInit {
         value: this.integer(state.openRepairs),
         detail: 'Current active workload',
         icon: this.icons.Wrench,
-        className: 'bg-slate-100 text-slate-700',
+        className: 'ins-soft ins-ink',
       },
       {
         key: 'ready',
@@ -227,7 +233,7 @@ export class Analytics implements OnInit {
         value: this.integer(state.readyForPickup),
         detail: 'Waiting on customers',
         icon: this.icons.PackageCheck,
-        className: 'bg-emerald-50 text-emerald-700',
+        className: 'ins-green-soft ins-green',
       },
       {
         key: 'parts',
@@ -235,7 +241,7 @@ export class Analytics implements OnInit {
         value: this.integer(state.awaitingParts),
         detail: 'Currently blocked',
         icon: this.icons.Clock3,
-        className: 'bg-amber-50 text-amber-700',
+        className: 'ins-amber-soft ins-amber',
       },
       {
         key: 'balance',
@@ -243,7 +249,7 @@ export class Analytics implements OnInit {
         value: this.money(state.outstandingBalanceCents),
         detail: 'Across non-voided orders',
         icon: this.icons.CreditCard,
-        className: 'bg-rose-50 text-rose-700',
+        className: 'ins-red-soft ins-red',
       },
       {
         key: 'queue',
@@ -251,7 +257,7 @@ export class Analytics implements OnInit {
         value: this.integer(state.activeQueueItems),
         detail: 'Open and in-progress tasks',
         icon: this.icons.ListTodo,
-        className: 'bg-blue-50 text-blue-700',
+        className: 'ins-blue-soft ins-blue',
       },
       {
         key: 'overdue',
@@ -259,7 +265,7 @@ export class Analytics implements OnInit {
         value: this.integer(state.overdueQueueItems),
         detail: 'Tasks past their due time',
         icon: this.icons.AlertTriangle,
-        className: 'bg-orange-50 text-orange-700',
+        className: 'ins-amber-soft ins-amber',
       },
     ];
   });
@@ -315,10 +321,10 @@ export class Analytics implements OnInit {
   readonly customerDonut = computed(() => {
     const mix = this.report()?.customerMix;
     if (!mix?.total) {
-      return 'conic-gradient(#e2e8f0 0deg 360deg)';
+      return 'conic-gradient(#303137 0deg 360deg)';
     }
     const newDegrees = (mix.new / mix.total) * 360;
-    return `conic-gradient(#0ea5e9 0deg ${newDegrees}deg, #8b5cf6 ${newDegrees}deg 360deg)`;
+    return `conic-gradient(#a8b7db 0deg ${newDegrees}deg, #b9b0df ${newDegrees}deg 360deg)`;
   });
 
   readonly quoteFunnelRows = computed(() => {
@@ -326,11 +332,11 @@ export class Analytics implements OnInit {
     if (!funnel) return [];
     const max = Math.max(1, funnel.requested);
     return [
-      { key: 'requested', label: 'Requested', value: funnel.requested, percent: (funnel.requested / max) * 100, className: 'bg-slate-900' },
-      { key: 'sent', label: 'Quote sent', value: funnel.sent, percent: (funnel.sent / max) * 100, className: 'bg-blue-500' },
-      { key: 'accepted', label: 'Accepted', value: funnel.accepted, percent: (funnel.accepted / max) * 100, className: 'bg-violet-500' },
-      { key: 'deposit', label: 'Deposit paid', value: funnel.depositPaid, percent: (funnel.depositPaid / max) * 100, className: 'bg-amber-500' },
-      { key: 'converted', label: 'Converted', value: funnel.converted, percent: (funnel.converted / max) * 100, className: 'bg-emerald-500' },
+      { key: 'requested', label: 'Requested', value: funnel.requested, percent: (funnel.requested / max) * 100, className: 'ins-fill-neutral' },
+      { key: 'sent', label: 'Quote sent', value: funnel.sent, percent: (funnel.sent / max) * 100, className: 'ins-blue-fill' },
+      { key: 'accepted', label: 'Accepted', value: funnel.accepted, percent: (funnel.accepted / max) * 100, className: 'ins-violet-fill' },
+      { key: 'deposit', label: 'Deposit paid', value: funnel.depositPaid, percent: (funnel.depositPaid / max) * 100, className: 'ins-amber-fill' },
+      { key: 'converted', label: 'Converted', value: funnel.converted, percent: (funnel.converted / max) * 100, className: 'ins-green-fill' },
     ];
   });
 
@@ -377,11 +383,11 @@ export class Analytics implements OnInit {
 
   metricTrendClass(card: AnalyticsMetricCard): string {
     const direction = card.metric.direction;
-    if (direction === 'flat') return 'bg-slate-100 text-slate-600';
+    if (direction === 'flat') return 'ins-soft ins-muted';
     const favorable = direction === card.favorableDirection;
     return favorable
-      ? 'bg-emerald-50 text-emerald-700'
-      : 'bg-rose-50 text-rose-700';
+      ? 'ins-green-soft ins-green'
+      : 'ins-red-soft ins-red';
   }
 
   money(cents: number | null | undefined, compact = false): string {

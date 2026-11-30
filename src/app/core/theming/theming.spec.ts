@@ -6,7 +6,6 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { afterEach, beforeEach, describe, expect, it, Mock, vi } from 'vitest';
 import { Media } from '../media';
 import { WINDOW } from '../window';
 import { ThemeConfig } from './models';
@@ -48,7 +47,7 @@ describe('Theming', () => {
   describe('Browser Environment', () => {
     let prefersDark: WritableSignal<boolean>;
     let themeConfig: ThemeConfig;
-    let transferState: { get: Mock; set: Mock };
+    let transferState: { get: jasmine.Spy; set: jasmine.Spy };
     let window: { localStorage: Storage };
 
     const createTheming = (): Theming => {
@@ -60,7 +59,7 @@ describe('Theming', () => {
     beforeEach(() => {
       prefersDark = signal(false);
       themeConfig = createThemeConfig();
-      transferState = { get: vi.fn(() => []), set: vi.fn() };
+      transferState = { get: jasmine.createSpy().and.callFake(() => []), set: jasmine.createSpy() };
       window = { localStorage: createStorage() };
 
       TestBed.configureTestingModule({
@@ -222,10 +221,10 @@ describe('Theming', () => {
   });
 
   describe('Server Environment', () => {
-    let transferState: { get: Mock; set: Mock };
+    let transferState: { get: jasmine.Spy; set: jasmine.Spy };
 
     beforeEach(() => {
-      transferState = { get: vi.fn(() => []), set: vi.fn() };
+      transferState = { get: jasmine.createSpy().and.callFake(() => []), set: jasmine.createSpy() };
 
       TestBed.configureTestingModule({
         providers: [
@@ -280,7 +279,7 @@ describe('Theming', () => {
           { provide: PLATFORM_ID, useValue: 'browser' },
           {
             provide: TransferState,
-            useValue: { get: vi.fn(() => []), set: vi.fn() },
+            useValue: { get: jasmine.createSpy().and.callFake(() => []), set: jasmine.createSpy() },
           },
           { provide: WINDOW, useValue: {} },
           {

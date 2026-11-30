@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ModalComponent } from './modal-component';
@@ -8,6 +9,7 @@ describe('ModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [ModalComponent]
     })
     .compileComponents();

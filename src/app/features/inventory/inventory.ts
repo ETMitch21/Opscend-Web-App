@@ -1,3 +1,7 @@
+import { MatTableModule } from '@angular/material/table';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../core/ui/ops-search';
+import { MatMenuModule } from '@angular/material/menu';
 import { CommonModule, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +16,7 @@ import {
   SettingsIcon,
   PackagePlusIcon,
   ExternalLinkIcon,
+  PrinterIcon,
 } from '../../core/ui/opscend-icon/index';
 
 import { DocumentsService } from '../../core/documents/documents.service';
@@ -20,7 +25,6 @@ import { InventoryBalance } from '../../core/inventory/inventory.model';
 import { PurchaseOrderStore } from '../../core/purchase-orders/purchase-orders.store';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type InventoryView = 'all' | 'low' | 'out' | 'available';
@@ -28,11 +32,13 @@ type InventoryView = 'all' | 'low' | 'out' | 'available';
 @Component({
   selector: 'app-inventory',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TitleCasePipe, OpscendIconComponent, TablePagination, TablePageSize],
+  imports: [MatTableModule, MatButtonModule, OpsSearch, MatMenuModule, CommonModule, FormsModule, RouterLink, TitleCasePipe, OpscendIconComponent, TablePagination],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inventory.html',
+  styleUrl: './inventory.scss',
 })
 export class Inventory implements OnInit {
+  readonly catalogColumns = ['labels', 'product', 'location', 'stock', 'available', 'reorder', 'status', 'actions'];
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly inventoryStore = inject(InventoryStore);
   private readonly documents = inject(DocumentsService);
@@ -82,6 +88,7 @@ export class Inventory implements OnInit {
   readonly settingsIcon = SettingsIcon;
   readonly packagePlusIcon = PackagePlusIcon;
   readonly externalLinkIcon = ExternalLinkIcon;
+  readonly printerIcon = PrinterIcon;
 
   readonly activeView = signal<InventoryView>('all');
   readonly searchTerm = signal('');
@@ -143,6 +150,8 @@ export class Inventory implements OnInit {
         .some((value) => String(value).toLowerCase().includes(search));
     });
   });
+
+  readonly pagedBalances = computed(() => this.tablePagination.slice('inventory', this.filteredBalances()));
 
   readonly totals = computed(() => {
     const balances = this.filteredBalances();

@@ -400,7 +400,7 @@
         </main>
 
         @if (variablesOpen()) {
-          <aside class="variables-drawer absolute inset-y-0 right-0 z-30 flex w-[360px] max-w-[92vw] flex-col border-l border-[#dfe3e8] bg-white shadow-[-18px_0_45px_rgba(15,23,42,.12)]">
+          <aside class="variables-drawer absolute inset-y-0 right-0 z-30 flex w-[360px] max-w-[92vw] flex-col border-l border-[#dfe3e8] bg-white shadow-[-18px_0_45px_rgba(15,23,42,.12)]" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
             <div class="flex items-start justify-between gap-4 border-b border-[#e7e9ed] px-5 py-5">
               <div><div class="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[#e66f34]"><lucide-icon [name]="icons.Sparkles" class="h-3.5 w-3.5"></lucide-icon>Dynamic variables</div><h3 class="m-0 text-[15px] font-semibold text-[#282b30]">Insert live agreement data</h3><p class="mb-0 mt-1 text-[11px] leading-4 text-[#858a92]">Click any value to copy it. Paste the token into a title or text field.</p></div>
               <button type="button" class="builder-icon-button builder-icon-button--small" aria-label="Close variables" (click)="variablesOpen.set(false)"><lucide-icon [name]="icons.X" class="h-4 w-4"></lucide-icon></button>

@@ -1,3 +1,5 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -61,8 +63,9 @@ type FieldTypeOption = {
 @Component({
   selector: 'app-forms',
   standalone: true,
-  imports: [CommonModule, FormsModule, DragDropModule, OpscendIconComponent, SignaturePadComponent],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, DragDropModule, OpscendIconComponent, SignaturePadComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: '../tools-workspace.css',
   templateUrl: './forms.html',
 })
 export class FormsPage implements OnInit {

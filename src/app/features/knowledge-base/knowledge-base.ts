@@ -1,3 +1,5 @@
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, HostListener, OnInit, ViewChild, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -90,10 +92,10 @@ const EMPTY_DRAFT: ArticleDraft = {
 @Component({
   selector: 'app-knowledge-base',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, OpscendIconComponent],
+  imports: [MatButtonModule, MatSelectModule, CommonModule, FormsModule, RouterLink, OpscendIconComponent],
   templateUrl: './knowledge-base.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './knowledge-base.scss',
+  styleUrls: ['./knowledge-base.scss', '../tools-workspace.css'],
 })
 export class KnowledgeBase implements OnInit {
   @ViewChild('bodyEditor') private bodyEditor?: ElementRef<HTMLDivElement>;

@@ -1,3 +1,5 @@
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -25,7 +27,7 @@ import { MobileSentrixSearchResult } from '../../../core/mobilesentrix/mobilesen
 @Component({
   selector: 'app-product-create-drawer',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, OpscendIconComponent],
+  imports: [MatSelectModule, MatButtonModule, CommonModule, ReactiveFormsModule, OpscendIconComponent],
   templateUrl: './product-create-drawer.html',
   styleUrl: './product-create-drawer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

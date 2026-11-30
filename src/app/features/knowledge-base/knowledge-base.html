@@ -1,29 +1,24 @@
-<div class="kb-page bg-white">
-  <header class="kb-page-header flex flex-col gap-3 border-b border-slate-200 bg-white px-5 sm:flex-row sm:items-center sm:justify-between xl:px-6">
+<div class="ops-tools tools-knowledge-base">
+<div class="kb-page tools-surface">
+  <header class="kb-page-header flex flex-col gap-3 border-b tools-border tools-surface px-5 sm:flex-row sm:items-center sm:justify-between xl:px-6">
     <div class="flex min-w-0 items-center gap-3">
-      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
         <lucide-icon [name]="icons.BookOpen" class="h-4 w-4"></lucide-icon>
       </span>
       <div class="min-w-0">
-        <h1 class="text-lg font-semibold tracking-tight text-slate-950">Knowledge Base</h1>
-        <p class="truncate text-[11px] text-slate-500">Procedures, diagnostics, policies, and training for your team.</p>
+        <h1 class="text-lg font-semibold tracking-tight tools-ink">Knowledge Base</h1>
+
       </div>
     </div>
 
     @if (canWrite()) {
       <div class="flex shrink-0 items-center gap-2">
-        <button
-          type="button"
-          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50"
-          (click)="openCategoryManager()"
+        <button type="button" mat-stroked-button class="secondary tools-action" (click)="openCategoryManager()"
         >
           <lucide-icon [name]="icons.FolderPlus" class="h-4 w-4"></lucide-icon>
           Categories
         </button>
-        <button
-          type="button"
-          class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-brand px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-soft"
-          (click)="openNewArticle()"
+        <button type="button" mat-flat-button class="primary tools-action" (click)="openNewArticle()"
         >
           <lucide-icon [name]="icons.Plus" class="h-4 w-4"></lucide-icon>
           New article
@@ -33,26 +28,26 @@
   </header>
 
   @if (context(); as contextData) {
-    <section class="m-3 overflow-hidden rounded-2xl border border-brand/20 bg-gradient-to-r from-brand/10 via-white to-white shadow-sm">
+    <section class="m-3 overflow-hidden rounded-lg border border-brand/20 bg-gradient-to-r from-brand/10 via-white to-white shadow-none">
       <div class="flex flex-col gap-4 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex min-w-0 items-start gap-3">
-          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-sm">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand tools-ink shadow-none">
             <lucide-icon [name]="icons.Link" class="h-4 w-4"></lucide-icon>
           </span>
           <div class="min-w-0">
             <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
               Guidance for this {{ contextData.context.type === 'repair' ? 'repair' : 'work item' }}
             </p>
-            <h2 class="mt-0.5 truncate text-base font-semibold text-slate-950">{{ contextData.context.title }}</h2>
+            <h2 class="mt-0.5 truncate text-base font-semibold tools-ink">{{ contextData.context.title }}</h2>
             @if (contextData.context.subtitle) {
-              <p class="mt-0.5 line-clamp-2 text-xs text-slate-500">{{ contextData.context.subtitle }}</p>
+              <p class="mt-0.5 line-clamp-2 text-xs tools-muted">{{ contextData.context.subtitle }}</p>
             }
           </div>
         </div>
 
         <div class="flex shrink-0 flex-wrap items-center gap-2">
           <a
-            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border tools-border tools-surface px-2.5 text-[11px] font-semibold tools-ink transition tools-hover"
             [routerLink]="contextData.context.route"
           >
             <lucide-icon [name]="icons.ExternalLink" class="h-3.5 w-3.5"></lucide-icon>
@@ -60,7 +55,7 @@
           </a>
           <button
             type="button"
-            class="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-[11px] font-semibold text-slate-500 transition hover:bg-white hover:text-slate-800"
+            class="inline-flex h-8 cursor-pointer items-center rounded-lg px-2.5 text-[11px] font-semibold tools-muted transition hover:tools-surface tools-hover-ink"
             (click)="closeContext()"
           >
             Clear context
@@ -70,44 +65,44 @@
 
       @if (contextData.linkedArticles.length || contextData.suggestedArticles.length) {
         <div class="grid gap-px border-t border-brand/10 bg-brand/10 lg:grid-cols-2">
-          <div class="bg-white/90 p-4">
+          <div class="tools-surface p-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-semibold text-slate-900">Linked guidance</h3>
+              <h3 class="text-xs font-semibold tools-ink">Linked guidance</h3>
               <span class="rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{{ contextData.linkedArticles.length }}</span>
             </div>
             <div class="mt-2 space-y-1.5">
               @for (article of contextData.linkedArticles; track article.id) {
                 <button
                   type="button"
-                  class="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left transition hover:border-brand/30 hover:shadow-sm"
+                  class="flex w-full cursor-pointer items-center gap-2.5 rounded-lg border tools-border tools-surface px-3 py-2.5 text-left transition hover:border-brand/30 hover:shadow-none"
                   (click)="selectArticle(article)"
                 >
                   <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand">
                     <lucide-icon [name]="icons.FileText" class="h-3.5 w-3.5"></lucide-icon>
                   </span>
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate text-xs font-semibold text-slate-900">{{ article.title }}</span>
-                    <span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ article.category?.name || 'Uncategorized' }}</span>
+                    <span class="block truncate text-xs font-semibold tools-ink">{{ article.title }}</span>
+                    <span class="mt-0.5 block truncate text-[11px] tools-muted">{{ article.category?.name || 'Uncategorized' }}</span>
                   </span>
-                  <lucide-icon [name]="icons.ChevronRight" class="h-3.5 w-3.5 text-slate-400"></lucide-icon>
+                  <lucide-icon [name]="icons.ChevronRight" class="h-3.5 w-3.5 tools-muted"></lucide-icon>
                 </button>
               } @empty {
-                <p class="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500">No articles are linked yet.</p>
+                <p class="rounded-lg border border-dashed tools-border px-3 py-4 text-center text-xs tools-muted">No articles are linked yet.</p>
               }
             </div>
           </div>
 
-          <div class="bg-white/90 p-4">
+          <div class="tools-surface p-4">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs font-semibold text-slate-900">Suggested guidance</h3>
-              <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ contextData.suggestedArticles.length }}</span>
+              <h3 class="text-xs font-semibold tools-ink">Suggested guidance</h3>
+              <span class="rounded-full tools-soft px-2 py-0.5 text-[10px] font-bold tools-muted">{{ contextData.suggestedArticles.length }}</span>
             </div>
             <div class="mt-2 space-y-1.5">
               @for (article of contextData.suggestedArticles.slice(0, 4); track article.id) {
-                <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2">
+                <div class="flex items-center gap-2 rounded-lg border tools-border tools-surface p-2">
                   <button type="button" class="min-w-0 flex-1 cursor-pointer rounded-lg px-1 text-left" (click)="selectArticle(article)">
-                    <span class="block truncate text-xs font-semibold text-slate-900">{{ article.title }}</span>
-                    <span class="mt-0.5 block truncate text-[11px] text-slate-500">{{ article.category?.name || 'Uncategorized' }}</span>
+                    <span class="block truncate text-xs font-semibold tools-ink">{{ article.title }}</span>
+                    <span class="mt-0.5 block truncate text-[11px] tools-muted">{{ article.category?.name || 'Uncategorized' }}</span>
                   </button>
                   @if (canWrite()) {
                     <button
@@ -121,7 +116,7 @@
                   }
                 </div>
               } @empty {
-                <p class="rounded-xl border border-dashed border-slate-200 px-3 py-4 text-center text-xs text-slate-500">No additional suggestions yet.</p>
+                <p class="rounded-lg border border-dashed tools-border px-3 py-4 text-center text-xs tools-muted">No additional suggestions yet.</p>
               }
             </div>
           </div>
@@ -131,30 +126,30 @@
   }
 
   @if (loading()) {
-    <div class="m-3 flex min-h-[420px] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-      <div class="flex items-center gap-3 text-sm font-medium text-slate-500">
+    <div class="m-3 flex min-h-[420px] items-center justify-center rounded-lg border tools-border tools-surface">
+      <div class="flex items-center gap-3 text-sm font-medium tools-muted">
         <lucide-icon [name]="icons.Loader2" class="h-5 w-5 animate-spin"></lucide-icon>
         Loading knowledge base...
       </div>
     </div>
   } @else if (error()) {
-    <div class="m-3 rounded-2xl border border-rose-200 bg-rose-50 p-8 text-center">
-      <p class="text-sm font-semibold text-rose-800">Knowledge Base could not be loaded</p>
-      <p class="mt-1 text-sm text-rose-600">{{ error() }}</p>
-      <button type="button" class="mt-4 cursor-pointer rounded-xl bg-rose-700 px-4 py-2 text-sm font-semibold text-white" (click)="reload()">Try again</button>
+    <div class="m-3 rounded-lg border tools-border tools-soft p-8 text-center">
+      <p class="text-sm font-semibold tools-red">Knowledge Base could not be loaded</p>
+      <p class="mt-1 text-sm tools-red">{{ error() }}</p>
+      <button type="button" class="mt-4 cursor-pointer rounded-lg bg-rose-700 px-4 py-2 text-sm font-semibold tools-ink" (click)="reload()">Try again</button>
     </div>
   } @else {
     <div class="kb-workspace" [class.has-context]="context()" [class.sidebar-collapsed]="sidebarCollapsed()">
-      <aside class="kb-filter-sidebar border-r border-slate-200 bg-white" [class.is-collapsed]="sidebarCollapsed()">
+      <aside class="kb-filter-sidebar border-r tools-border tools-surface" [class.is-collapsed]="sidebarCollapsed()">
         <div class="kb-sidebar-expanded h-full overflow-y-auto">
-          <div class="flex h-14 items-center justify-between border-b border-slate-200 px-3.5">
+          <div class="flex h-14 items-center justify-between border-b tools-border px-3.5">
             <div class="min-w-0">
-              <p class="text-xs font-semibold text-slate-900">Browse</p>
-              <p class="text-[10px] text-slate-400">{{ articles().length }} articles</p>
+              <p class="text-xs font-semibold tools-ink">Browse</p>
+              <p class="text-[10px] tools-muted">{{ articles().length }} articles</p>
             </div>
             <button
               type="button"
-              class="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 xl:inline-flex"
+              class="hidden h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg tools-muted transition tools-hover tools-hover-ink xl:inline-flex"
               (click)="toggleSidebar()"
               title="Collapse browse panel"
               aria-label="Collapse browse panel"
@@ -179,7 +174,7 @@
 
           <div class="mt-4">
             <div class="flex items-center justify-between px-1">
-              <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Categories</p>
+              <p class="text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Categories</p>
               @if (canWrite()) {
                 <button type="button" class="cursor-pointer text-[11px] font-semibold text-brand hover:text-brand-soft" (click)="openCategoryManager()">Manage</button>
               }
@@ -189,7 +184,7 @@
               <button
                 type="button"
                 class="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-semibold transition"
-                [ngClass]="categoryFilter() === 'all' ? 'bg-brand/10 text-brand' : 'text-slate-600 hover:bg-slate-50'"
+                [ngClass]="categoryFilter() === 'all' ? 'bg-brand/10 text-brand' : 'tools-muted tools-hover'"
                 (click)="categoryFilter.set('all')"
               >
                 <span class="flex min-w-0 items-center gap-2"><lucide-icon [name]="icons.BookOpen" class="h-3.5 w-3.5 shrink-0"></lucide-icon><span class="truncate">All articles</span></span>
@@ -199,7 +194,7 @@
                 <button
                   type="button"
                   class="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium transition"
-                  [ngClass]="categoryFilter() === category.id ? 'bg-brand/10 text-brand' : 'text-slate-600 hover:bg-slate-50'"
+                  [ngClass]="categoryFilter() === category.id ? 'bg-brand/10 text-brand' : 'tools-muted tools-hover'"
                   (click)="categoryFilter.set(category.id)"
                 >
                   <span class="flex min-w-0 items-center gap-2"><lucide-icon [name]="icons.Folder" class="h-3.5 w-3.5 shrink-0"></lucide-icon><span class="truncate">{{ category.name }}</span></span>
@@ -209,31 +204,31 @@
             </div>
           </div>
 
-          <div class="mt-4 border-t border-slate-100 pt-4">
-            <p class="px-1 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Status</p>
-            <select
-              class="mt-1.5 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+          <div class="mt-4 border-t tools-border pt-4">
+            <p class="px-1 text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Status</p>
+            <mat-select panelClass="ops-select-panel"
+              class="mt-1.5 h-9 w-full cursor-pointer rounded-lg border tools-border tools-surface px-2.5 text-xs font-medium tools-ink outline-none focus:border-brand"
               [ngModel]="statusFilter()"
               (ngModelChange)="statusFilter.set($event)"
             >
-              <option value="all">All statuses</option>
-              <option value="published">Published</option>
-              <option value="draft">Drafts</option>
-              <option value="archived">Archived</option>
-            </select>
+              <mat-option value="all">All statuses</mat-option>
+              <mat-option value="published">Published</mat-option>
+              <mat-option value="draft">Drafts</mat-option>
+              <mat-option value="archived">Archived</mat-option>
+            </mat-select>
           </div>
 
           @if (allTags().length) {
-            <div class="mt-4 border-t border-slate-100 pt-4">
-              <p class="px-1 text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Tag</p>
-              <select
-                class="mt-1.5 h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-brand"
+            <div class="mt-4 border-t tools-border pt-4">
+              <p class="px-1 text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Tag</p>
+              <mat-select panelClass="ops-select-panel"
+                class="mt-1.5 h-9 w-full cursor-pointer rounded-lg border tools-border tools-surface px-2.5 text-xs font-medium tools-ink outline-none focus:border-brand"
                 [ngModel]="tagFilter()"
                 (ngModelChange)="tagFilter.set($event)"
               >
-                <option value="all">All tags</option>
-                @for (tag of allTags(); track tag) { <option [value]="tag">{{ tag }}</option> }
-              </select>
+                <mat-option value="all">All tags</mat-option>
+                @for (tag of allTags(); track tag) { <mat-option [value]="tag">{{ tag }}</mat-option> }
+              </mat-select>
             </div>
           }
           </div>
@@ -242,7 +237,7 @@
         <div class="kb-sidebar-rail flex h-full flex-col items-center gap-2 py-3">
           <button
             type="button"
-            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border tools-border tools-muted transition tools-hover tools-hover-ink"
             (click)="toggleSidebar()"
             data-tooltip="Expand browse panel"
             aria-label="Expand browse panel"
@@ -251,7 +246,7 @@
           </button>
           <button
             type="button"
-            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-50 hover:text-slate-800"
+            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg tools-muted transition tools-hover tools-hover-ink"
             (click)="toggleSidebar()"
             data-tooltip="Search and filters"
             aria-label="Search and filters"
@@ -260,20 +255,20 @@
           </button>
           <button
             type="button"
-            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition"
-            [ngClass]="categoryFilter() === 'all' ? 'bg-brand/10 text-brand' : 'text-slate-500 hover:bg-slate-50'"
+            class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition"
+            [ngClass]="categoryFilter() === 'all' ? 'bg-brand/10 text-brand' : 'tools-muted tools-hover'"
             (click)="categoryFilter.set('all')"
             data-tooltip="All articles"
             aria-label="All articles"
           >
             <lucide-icon [name]="icons.BookOpen" class="h-4 w-4"></lucide-icon>
           </button>
-          <div class="my-1 h-px w-7 bg-slate-100"></div>
+          <div class="my-1 h-px w-7 tools-soft"></div>
           @for (category of categories().slice(0, 7); track category.id) {
             <button
               type="button"
-              class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition"
-              [ngClass]="categoryFilter() === category.id ? 'bg-brand/10 text-brand' : 'text-slate-500 hover:bg-slate-50'"
+              class="kb-rail-tooltip inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition"
+              [ngClass]="categoryFilter() === category.id ? 'bg-brand/10 text-brand' : 'tools-muted tools-hover'"
               (click)="categoryFilter.set(category.id)"
               [attr.data-tooltip]="category.name"
               [attr.aria-label]="category.name"
@@ -284,16 +279,16 @@
         </div>
       </aside>
 
-      <section class="kb-article-list min-w-0 border-r border-slate-200 bg-white">
-        <div class="flex h-14 items-center justify-between border-b border-slate-200 px-4">
+      <section class="kb-article-list min-w-0 border-r tools-border tools-surface">
+        <div class="flex h-14 items-center justify-between border-b tools-border px-4">
           <div class="flex min-w-0 items-center gap-2">
-            <h2 class="text-sm font-semibold text-slate-950">Articles</h2>
-            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">{{ filteredArticles().length }}</span>
+            <h2 class="text-sm font-semibold tools-ink">Articles</h2>
+            <span class="rounded-full tools-soft px-2 py-0.5 text-[10px] font-semibold tools-muted">{{ filteredArticles().length }}</span>
           </div>
-          <p class="text-[10px] font-medium text-slate-400">Select to preview</p>
+          <p class="text-[10px] font-medium tools-muted">Select to preview</p>
         </div>
 
-        <div class="kb-pane-scroll divide-y divide-slate-100 overflow-y-auto">
+        <div class="kb-pane-scroll divide-y tools-divide overflow-y-auto">
           @for (article of filteredArticles(); track article.id) {
             <button
               type="button"
@@ -302,13 +297,13 @@
               (click)="selectArticle(article)"
             >
               <div class="flex items-start gap-2.5">
-                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" [ngClass]="article.pinned ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-500'">
+                <span class="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg" [ngClass]="article.pinned ? 'tools-soft tools-amber' : 'tools-soft tools-muted'">
                   <lucide-icon [name]="article.pinned ? icons.Pin : icons.FileText" class="h-3.5 w-3.5"></lucide-icon>
                 </span>
                 <span class="min-w-0 flex-1">
-                  <span class="line-clamp-2 text-xs font-semibold leading-5 text-slate-950">{{ article.title }}</span>
-                  @if (article.summary) { <span class="mt-0.5 block line-clamp-2 text-[11px] leading-4 text-slate-500">{{ article.summary }}</span> }
-                  <span class="mt-2 flex flex-wrap items-center gap-1.5 text-[9px] text-slate-400">
+                  <span class="line-clamp-2 text-xs font-semibold leading-5 tools-ink">{{ article.title }}</span>
+                  @if (article.summary) { <span class="mt-0.5 block line-clamp-2 text-[11px] leading-4 tools-muted">{{ article.summary }}</span> }
+                  <span class="mt-2 flex flex-wrap items-center gap-1.5 text-[9px] tools-muted">
                     <span class="rounded-full border px-1.5 py-0.5 font-bold uppercase tracking-[0.06em]" [ngClass]="statusClasses(article.status)">{{ statusLabel(article.status) }}</span>
                     <span class="truncate">{{ article.category?.name || 'Uncategorized' }}</span>
                     <span>•</span>
@@ -319,38 +314,38 @@
             </button>
           } @empty {
             <div class="px-6 py-16 text-center">
-              <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-400"><lucide-icon [name]="icons.Search" class="h-5 w-5"></lucide-icon></span>
-              <p class="mt-3 text-sm font-semibold text-slate-900">No matching articles</p>
-              <p class="mt-1 text-xs text-slate-500">Try another category, status, tag, or search phrase.</p>
+              <span class="mx-auto flex h-11 w-11 items-center justify-center rounded-lg tools-soft tools-muted"><lucide-icon [name]="icons.Search" class="h-5 w-5"></lucide-icon></span>
+              <p class="mt-3 text-sm font-semibold tools-ink">No matching articles</p>
+              <p class="mt-1 text-xs tools-muted">Try another category, status, tag, or search phrase.</p>
             </div>
           }
         </div>
       </section>
 
-      <section class="kb-article-reader min-w-0 bg-white">
+      <section class="kb-article-reader min-w-0 tools-surface">
         @if (selectedArticle(); as article) {
-          <div class="kb-reader-header border-b border-slate-200 px-5 py-4 lg:px-7">
+          <div class="kb-reader-header border-b tools-border px-5 py-4 lg:px-7">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="rounded-full border px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em]" [ngClass]="statusClasses(article.status)">{{ statusLabel(article.status) }}</span>
-                  <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-600">{{ visibilityLabel(article.visibility) }}</span>
-                  @if (article.pinned) { <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[9px] font-semibold text-amber-700"><lucide-icon [name]="icons.Pin" class="h-2.5 w-2.5"></lucide-icon>Pinned</span> }
+                  <span class="rounded-full tools-soft px-2 py-0.5 text-[9px] font-semibold tools-muted">{{ visibilityLabel(article.visibility) }}</span>
+                  @if (article.pinned) { <span class="inline-flex items-center gap-1 rounded-full tools-soft px-2 py-0.5 text-[9px] font-semibold tools-amber"><lucide-icon [name]="icons.Pin" class="h-2.5 w-2.5"></lucide-icon>Pinned</span> }
                 </div>
-                <h2 class="mt-2 text-xl font-semibold tracking-tight text-slate-950 lg:text-2xl">{{ article.title }}</h2>
-                @if (article.summary) { <p class="mt-1.5 max-w-4xl text-sm leading-6 text-slate-500">{{ article.summary }}</p> }
+                <h2 class="mt-2 text-xl font-semibold tracking-tight tools-ink lg:text-2xl">{{ article.title }}</h2>
+                @if (article.summary) { <p class="mt-1.5 max-w-4xl text-sm leading-6 tools-muted">{{ article.summary }}</p> }
               </div>
 
               <div class="flex shrink-0 flex-wrap items-center gap-2">
                 @if (context() && canWrite()) {
                   @if (articleLinkedToContext(article)) {
-                    <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50" (click)="unlinkFromContext(article)"><lucide-icon [name]="icons.Unlink" class="h-3.5 w-3.5"></lucide-icon>Unlink</button>
+                    <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border tools-border tools-surface px-2.5 text-[11px] font-semibold tools-muted transition tools-hover" (click)="unlinkFromContext(article)"><lucide-icon [name]="icons.Unlink" class="h-3.5 w-3.5"></lucide-icon>Unlink</button>
                   } @else {
                     <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-brand/20 bg-brand/5 px-2.5 text-[11px] font-semibold text-brand transition hover:bg-brand/10" (click)="linkToContext(article)"><lucide-icon [name]="icons.Link" class="h-3.5 w-3.5"></lucide-icon>Link here</button>
                   }
                 }
                 @if (canWrite()) {
-                  <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-slate-950 px-2.5 text-[11px] font-semibold text-white transition hover:bg-slate-800" (click)="openEditArticle(article)"><lucide-icon [name]="icons.Pencil" class="h-3.5 w-3.5"></lucide-icon>Edit</button>
+                  <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg tools-deep px-2.5 text-[11px] font-semibold tools-ink transition tools-hover" (click)="openEditArticle(article)"><lucide-icon [name]="icons.Pencil" class="h-3.5 w-3.5"></lucide-icon>Edit</button>
                 }
               </div>
             </div>
@@ -360,65 +355,65 @@
             <div class="knowledge-rich-text mx-auto max-w-4xl" [innerHTML]="selectedRenderedBody()"></div>
 
             @if (article.services.length || article.deviceModels.length || article.tags.length) {
-              <div class="mx-auto mt-8 grid max-w-4xl gap-4 border-t border-slate-100 pt-5 md:grid-cols-3">
+              <div class="mx-auto mt-8 grid max-w-4xl gap-4 border-t tools-border pt-5 md:grid-cols-3">
                 <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Tags</p>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Tags</p>
                   <div class="mt-2 flex flex-wrap gap-1.5">
-                    @for (tag of article.tags; track tag) { <span class="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">{{ tag }}</span> }
-                    @empty { <span class="text-xs text-slate-400">None</span> }
+                    @for (tag of article.tags; track tag) { <span class="rounded-full tools-soft px-2 py-1 text-[11px] font-medium tools-muted">{{ tag }}</span> }
+                    @empty { <span class="text-xs tools-muted">None</span> }
                   </div>
                 </div>
                 <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Services</p>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Services</p>
                   <div class="mt-2 space-y-1">
-                    @for (service of article.services; track service.id) { <p class="text-xs font-medium text-slate-600">{{ service.name }}</p> }
-                    @empty { <span class="text-xs text-slate-400">All services</span> }
+                    @for (service of article.services; track service.id) { <p class="text-xs font-medium tools-muted">{{ service.name }}</p> }
+                    @empty { <span class="text-xs tools-muted">All services</span> }
                   </div>
                 </div>
                 <div>
-                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-slate-400">Devices</p>
+                  <p class="text-[9px] font-bold uppercase tracking-[0.14em] tools-muted">Devices</p>
                   <div class="mt-2 space-y-1">
-                    @for (device of article.deviceModels.slice(0, 8); track device.id) { <p class="text-xs font-medium text-slate-600">{{ device.brand }} {{ device.name }}</p> }
-                    @empty { <span class="text-xs text-slate-400">All devices</span> }
+                    @for (device of article.deviceModels.slice(0, 8); track device.id) { <p class="text-xs font-medium tools-muted">{{ device.brand }} {{ device.name }}</p> }
+                    @empty { <span class="text-xs tools-muted">All devices</span> }
                   </div>
                 </div>
               </div>
             }
 
-            <div class="mx-auto mt-8 max-w-4xl border-t border-slate-100 pt-5">
+            <div class="mx-auto mt-8 max-w-4xl border-t tools-border pt-5">
               <div>
-                <h3 class="text-sm font-semibold text-slate-900">Attachments</h3>
-                <p class="mt-0.5 text-xs text-slate-500">Reference files available to staff.</p>
+                <h3 class="text-sm font-semibold tools-ink">Attachments</h3>
+                <p class="mt-0.5 text-xs tools-muted">Reference files available to staff.</p>
               </div>
               <div class="mt-3 space-y-2">
                 @for (attachment of article.attachments; track attachment.id) {
-                  <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5">
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5"></lucide-icon></span>
-                    <div class="min-w-0 flex-1"><p class="truncate text-xs font-semibold text-slate-800">{{ attachment.filename }}</p><p class="mt-0.5 text-[10px] text-slate-400">{{ formatBytes(attachment.sizeBytes) }} • {{ formatDate(attachment.createdAt) }}</p></div>
+                  <div class="flex items-center gap-3 rounded-lg border tools-border px-3 py-2.5">
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg tools-soft tools-muted"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5"></lucide-icon></span>
+                    <div class="min-w-0 flex-1"><p class="truncate text-xs font-semibold tools-ink">{{ attachment.filename }}</p><p class="mt-0.5 text-[10px] tools-muted">{{ formatBytes(attachment.sizeBytes) }} • {{ formatDate(attachment.createdAt) }}</p></div>
                     <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold text-brand transition hover:bg-brand/5" (click)="downloadAttachment(article, attachment.id)"><lucide-icon [name]="icons.Download" class="h-3.5 w-3.5"></lucide-icon>Download</button>
-                    @if (canWrite()) { <button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600" (click)="deleteAttachment(article, attachment.id)" aria-label="Delete attachment"><lucide-icon [name]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon></button> }
+                    @if (canWrite()) { <button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg tools-muted transition tools-hover tools-hover-ink" (click)="deleteAttachment(article, attachment.id)" aria-label="Delete attachment"><lucide-icon [name]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon></button> }
                   </div>
                 } @empty {
-                  <div class="flex items-center gap-2 rounded-xl bg-slate-50 px-3.5 py-3 text-xs text-slate-400"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5"></lucide-icon>No attachments added.</div>
+                  <div class="flex items-center gap-2 rounded-lg tools-surface px-3.5 py-3 text-xs tools-muted"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5"></lucide-icon>No attachments added.</div>
                 }
               </div>
             </div>
 
-            <div class="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 text-[11px] text-slate-400">
+            <div class="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-between gap-3 border-t tools-border pt-4 text-[11px] tools-muted">
               <span>Created {{ formatDate(article.createdAt) }}{{ article.createdByUser ? ' by ' + article.createdByUser.name : '' }}</span>
               <span>Updated {{ formatDate(article.updatedAt) }}{{ article.updatedByUser ? ' by ' + article.updatedByUser.name : '' }}</span>
             </div>
 
             @if (canWrite()) {
               <div class="mx-auto mt-4 flex max-w-4xl justify-end gap-2">
-                @if (article.status !== 'archived') { <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50" (click)="archiveArticle(article)"><lucide-icon [name]="icons.Archive" class="h-3.5 w-3.5"></lucide-icon>Archive</button> }
-                <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50" (click)="deleteArticle(article)"><lucide-icon [name]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>Delete</button>
+                @if (article.status !== 'archived') { <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border tools-border px-2.5 text-[11px] font-semibold tools-muted tools-hover" (click)="archiveArticle(article)"><lucide-icon [name]="icons.Archive" class="h-3.5 w-3.5"></lucide-icon>Archive</button> }
+                <button type="button" class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-[11px] font-semibold tools-red tools-hover" (click)="deleteArticle(article)"><lucide-icon [name]="icons.Trash2" class="h-3.5 w-3.5"></lucide-icon>Delete</button>
               </div>
             }
           </div>
         } @else {
           <div class="flex h-full min-h-[520px] items-center justify-center px-8 text-center">
-            <div><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-brand/10 text-brand"><lucide-icon [name]="icons.BookOpen" class="h-5 w-5"></lucide-icon></span><p class="mt-3 text-sm font-semibold text-slate-900">Select an article</p><p class="mt-1 text-xs text-slate-500">Choose guidance from the list to read it here.</p></div>
+            <div><span class="mx-auto flex h-12 w-12 items-center justify-center rounded-lg bg-brand/10 text-brand"><lucide-icon [name]="icons.BookOpen" class="h-5 w-5"></lucide-icon></span><p class="mt-3 text-sm font-semibold tools-ink">Select an article</p><p class="mt-1 text-xs tools-muted">Choose guidance from the list to read it here.</p></div>
           </div>
         }
       </section>
@@ -427,42 +422,42 @@
 </div>
 
 @if (editorOpen()) {
-  <div class="fixed inset-0 z-[100] bg-slate-950/45 backdrop-blur-sm" (click)="closeEditor()"></div>
-  <aside class="fixed inset-y-0 right-0 z-[101] flex w-full max-w-[1320px] flex-col bg-white shadow-2xl">
-    <header class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 sm:px-6">
+  <div class="fixed inset-0 z-[100] bg-black/50 backdrop-blur-sm" (click)="closeEditor()" animate.enter="ops-drawer-backdrop-enter" animate.leave="ops-drawer-backdrop-leave"></div>
+  <aside class="fixed inset-y-0 right-0 z-[101] flex w-full max-w-[1320px] flex-col tools-surface shadow-2xl" animate.enter="ops-drawer-enter" animate.leave="ops-drawer-leave">
+    <header class="flex items-center justify-between border-b tools-border px-5 py-3.5 sm:px-6">
       <div class="min-w-0">
         <p class="text-[9px] font-bold uppercase tracking-[0.14em] text-brand">{{ draft().id ? 'Edit article' : 'New article' }}</p>
-        <h2 class="mt-0.5 truncate text-lg font-semibold text-slate-950">{{ draft().title || 'Untitled article' }}</h2>
+        <h2 class="mt-0.5 truncate text-lg font-semibold tools-ink">{{ draft().title || 'Untitled article' }}</h2>
       </div>
-      <button type="button" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100" (click)="closeEditor()" aria-label="Close editor"><lucide-icon [name]="icons.X" class="h-5 w-5"></lucide-icon></button>
+      <button type="button" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg tools-muted transition tools-hover" (click)="closeEditor()" aria-label="Close editor"><lucide-icon [name]="icons.X" class="h-5 w-5"></lucide-icon></button>
     </header>
 
-    <div class="flex-1 overflow-y-auto bg-slate-50 p-4 sm:p-5">
+    <div class="flex-1 overflow-y-auto tools-surface p-4 sm:p-5">
       <div class="mx-auto grid max-w-[1260px] gap-4 xl:grid-cols-[minmax(0,1fr)_280px]">
         <div class="min-w-0 space-y-4">
-          <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <label class="mb-1.5 block text-xs font-semibold text-slate-700">Title</label>
-            <input class="h-10 w-full rounded-xl border border-slate-200 px-3.5 text-sm font-semibold outline-none focus:border-brand focus:ring-2 focus:ring-brand/10" [ngModel]="draft().title" (ngModelChange)="patchDraft({ title: $event })" placeholder="Give this article a clear title" />
-            <label class="mb-1.5 mt-3 block text-xs font-semibold text-slate-700">Summary</label>
-            <textarea rows="2" class="w-full resize-none rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/10" [ngModel]="draft().summary" (ngModelChange)="patchDraft({ summary: $event })" placeholder="Explain when your team should use this article."></textarea>
+          <section class="rounded-lg border tools-border tools-surface p-4 shadow-none">
+            <label class="mb-1.5 block text-xs font-semibold tools-ink">Title</label>
+            <input class="h-10 w-full rounded-lg border tools-border px-3.5 text-sm font-semibold outline-none focus:border-brand focus:ring-2 focus:ring-brand/10" [ngModel]="draft().title" (ngModelChange)="patchDraft({ title: $event })" placeholder="Give this article a clear title" />
+            <label class="mb-1.5 mt-3 block text-xs font-semibold tools-ink">Summary</label>
+            <textarea rows="2" class="w-full resize-none rounded-lg border tools-border px-3.5 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/10" [ngModel]="draft().summary" (ngModelChange)="patchDraft({ summary: $event })" placeholder="Explain when your team should use this article."></textarea>
           </section>
 
-          <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="knowledge-editor-toolbar flex flex-wrap items-center gap-1 border-b border-slate-200 bg-slate-50 px-2.5 py-2">
+          <section class="overflow-hidden rounded-lg border tools-border tools-surface shadow-none">
+            <div class="knowledge-editor-toolbar flex flex-wrap items-center gap-1 border-b tools-border tools-surface px-2.5 py-2">
               <button type="button" class="editor-tool editor-tool-text" [class.is-active]="isEditorBlockActive('p')" title="Paragraph" aria-label="Paragraph" (mousedown)="prepareEditorToolbarAction($event)" (click)="setEditorBlock('p')">P</button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorBlockActive('h2')" title="Heading 2" aria-label="Heading 2" (mousedown)="prepareEditorToolbarAction($event)" (click)="setEditorBlock('h2')"><lucide-icon [name]="icons.Heading2" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorBlockActive('h3')" title="Heading 3" aria-label="Heading 3" (mousedown)="prepareEditorToolbarAction($event)" (click)="setEditorBlock('h3')"><lucide-icon [name]="icons.Heading3" class="h-4 w-4"></lucide-icon></button>
-              <span class="mx-1 h-5 w-px bg-slate-200"></span>
+              <span class="mx-1 h-5 w-px tools-soft"></span>
               <button type="button" class="editor-tool" [class.is-active]="isEditorFormatActive('bold')" title="Bold (⌘B)" aria-label="Bold" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('bold')"><lucide-icon [name]="icons.Bold" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorFormatActive('italic')" title="Italic (⌘I)" aria-label="Italic" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('italic')"><lucide-icon [name]="icons.Italic" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorFormatActive('underline')" title="Underline (⌘U)" aria-label="Underline" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('underline')"><lucide-icon [name]="icons.Underline" class="h-4 w-4"></lucide-icon></button>
-              <span class="mx-1 h-5 w-px bg-slate-200"></span>
+              <span class="mx-1 h-5 w-px tools-soft"></span>
               <button type="button" class="editor-tool" [class.is-active]="isEditorFormatActive('insertUnorderedList')" title="Bulleted list" aria-label="Bulleted list" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('insertUnorderedList')"><lucide-icon [name]="icons.List" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorFormatActive('insertOrderedList')" title="Numbered list" aria-label="Numbered list" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('insertOrderedList')"><lucide-icon [name]="icons.ListOrdered" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorBlockActive('blockquote')" title="Quote" aria-label="Quote" (mousedown)="prepareEditorToolbarAction($event)" (click)="setEditorBlock('blockquote')"><lucide-icon [name]="icons.Quote" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" [class.is-active]="isEditorBlockActive('pre')" title="Code block" aria-label="Code block" (mousedown)="prepareEditorToolbarAction($event)" (click)="setEditorBlock('pre')"><lucide-icon [name]="icons.Code2" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" title="Add link (⌘K)" aria-label="Add link" (mousedown)="prepareEditorToolbarAction($event)" (click)="insertEditorLink()"><lucide-icon [name]="icons.Link" class="h-4 w-4"></lucide-icon></button>
-              <span class="mx-1 h-5 w-px bg-slate-200"></span>
+              <span class="mx-1 h-5 w-px tools-soft"></span>
               <button type="button" class="editor-tool" title="Undo" aria-label="Undo" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('undo')"><lucide-icon [name]="icons.Undo2" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" title="Redo" aria-label="Redo" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('redo')"><lucide-icon [name]="icons.Redo2" class="h-4 w-4"></lucide-icon></button>
               <button type="button" class="editor-tool" title="Clear formatting" aria-label="Clear formatting" (mousedown)="prepareEditorToolbarAction($event)" (click)="applyEditorCommand('removeFormat')"><lucide-icon [name]="icons.RemoveFormatting" class="h-4 w-4"></lucide-icon></button>
@@ -486,23 +481,23 @@
             ></div>
           </section>
 
-          <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <section class="rounded-lg border tools-border tools-surface p-4 shadow-none">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <div><h3 class="text-xs font-semibold text-slate-900">Attachments</h3><p class="mt-0.5 text-[11px] text-slate-500">PDFs, images, documents, and reference files up to 25 MB.</p></div>
+              <div><h3 class="text-xs font-semibold tools-ink">Attachments</h3><p class="mt-0.5 text-[11px] tools-muted">PDFs, images, documents, and reference files up to 25 MB.</p></div>
               @if (draft().id) {
-                <label class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50">
+                <label class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border tools-border tools-surface px-2.5 text-[11px] font-semibold tools-ink transition tools-hover">
                   <lucide-icon [name]="uploading() ? icons.Loader2 : icons.Upload" class="h-3.5 w-3.5" [ngClass]="uploading() ? 'animate-spin' : ''"></lucide-icon>
                   {{ uploading() ? 'Uploading...' : 'Upload file' }}
                   <input type="file" class="hidden" [disabled]="uploading()" (change)="uploadArticleAttachment($event)" />
                 </label>
               } @else {
-                <span class="text-[11px] font-medium text-amber-600">Save the article before adding files.</span>
+                <span class="text-[11px] font-medium tools-amber">Save the article before adding files.</span>
               }
             </div>
             @if (draft().id && selectedArticle()?.id === draft().id) {
               <div class="mt-3 space-y-2">
                 @for (attachment of selectedArticle()?.attachments ?? []; track attachment.id) {
-                  <div class="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5 text-slate-400"></lucide-icon><span class="min-w-0 flex-1 truncate text-[11px] font-medium text-slate-700">{{ attachment.filename }}</span><span class="text-[10px] text-slate-400">{{ formatBytes(attachment.sizeBytes) }}</span></div>
+                  <div class="flex items-center gap-3 rounded-lg tools-surface px-3 py-2.5"><lucide-icon [name]="icons.Paperclip" class="h-3.5 w-3.5 tools-muted"></lucide-icon><span class="min-w-0 flex-1 truncate text-[11px] font-medium tools-ink">{{ attachment.filename }}</span><span class="text-[10px] tools-muted">{{ formatBytes(attachment.sizeBytes) }}</span></div>
                 }
               </div>
             }
@@ -510,60 +505,62 @@
         </div>
 
         <div class="space-y-4">
-          <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <h3 class="text-xs font-semibold text-slate-900">Article settings</h3>
-            <label class="mb-1.5 mt-3 block text-[11px] font-semibold text-slate-600">Category</label>
-            <select class="h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().categoryId" (ngModelChange)="patchDraft({ categoryId: $event || null })"><option [ngValue]="null">Uncategorized</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select>
+          <section class="rounded-lg border tools-border tools-surface p-4 shadow-none">
+            <h3 class="text-xs font-semibold tools-ink">Article settings</h3>
+            <label class="mb-1.5 mt-3 block text-[11px] font-semibold tools-muted">Category</label>
+            <select class="h-9 w-full cursor-pointer rounded-lg border tools-border tools-surface px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().categoryId" (ngModelChange)="patchDraft({ categoryId: $event || null })"><option [ngValue]="null">Uncategorized</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.name }}</option> }</select>
             <div class="mt-3 grid grid-cols-2 gap-2">
-              <div><label class="mb-1.5 block text-[11px] font-semibold text-slate-600">Status</label><select class="h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().status" (ngModelChange)="patchDraft({ status: $event })"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></div>
-              <div><label class="mb-1.5 block text-[11px] font-semibold text-slate-600">Visibility</label><select class="h-9 w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().visibility" (ngModelChange)="patchDraft({ visibility: $event })"><option value="internal">Internal</option><option value="customer_portal">Portal</option><option value="public">Public</option></select></div>
+              <div><label class="mb-1.5 block text-[11px] font-semibold tools-muted">Status</label><mat-select panelClass="ops-select-panel" class="h-9 w-full cursor-pointer rounded-lg border tools-border tools-surface px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().status" (ngModelChange)="patchDraft({ status: $event })"><mat-option value="draft">Draft</mat-option><mat-option value="published">Published</mat-option><mat-option value="archived">Archived</mat-option></mat-select></div>
+              <div><label class="mb-1.5 block text-[11px] font-semibold tools-muted">Visibility</label><mat-select panelClass="ops-select-panel" class="h-9 w-full cursor-pointer rounded-lg border tools-border tools-surface px-2.5 text-xs outline-none focus:border-brand" [ngModel]="draft().visibility" (ngModelChange)="patchDraft({ visibility: $event })"><mat-option value="internal">Internal</mat-option><mat-option value="customer_portal">Portal</mat-option><mat-option value="public">Public</mat-option></mat-select></div>
             </div>
-            <label class="mb-1.5 mt-3 block text-[11px] font-semibold text-slate-600">Tags</label>
-            <input class="h-9 w-full rounded-xl border border-slate-200 px-3 text-xs outline-none focus:border-brand" [ngModel]="draft().tagsText" (ngModelChange)="patchDraft({ tagsText: $event })" placeholder="battery, iphone, policy" />
-            <label class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-xl bg-slate-50 p-3"><input type="checkbox" class="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand" [ngModel]="draft().pinned" (ngModelChange)="patchDraft({ pinned: $event })" /><span><span class="block text-xs font-semibold text-slate-800">Pin this article</span><span class="mt-0.5 block text-[10px] leading-4 text-slate-500">Promote it in search and fallback guidance.</span></span></label>
+            <label class="mb-1.5 mt-3 block text-[11px] font-semibold tools-muted">Tags</label>
+            <input class="h-9 w-full rounded-lg border tools-border px-3 text-xs outline-none focus:border-brand" [ngModel]="draft().tagsText" (ngModelChange)="patchDraft({ tagsText: $event })" placeholder="battery, iphone, policy" />
+            <label class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg tools-surface p-3"><input type="checkbox" class="mt-0.5 h-4 w-4 rounded tools-border text-brand" [ngModel]="draft().pinned" (ngModelChange)="patchDraft({ pinned: $event })" /><span><span class="block text-xs font-semibold tools-ink">Pin this article</span><span class="mt-0.5 block text-[10px] leading-4 tools-muted">Promote it in search and fallback guidance.</span></span></label>
           </section>
 
-          <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div class="flex items-center justify-between"><div><h3 class="text-xs font-semibold text-slate-900">Related services</h3><p class="mt-0.5 text-[10px] text-slate-500">For contextual suggestions.</p></div><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ draft().serviceIds.length }}</span></div>
-            <input class="mt-2.5 h-8 w-full rounded-lg border border-slate-200 px-2.5 text-[11px] outline-none focus:border-brand" placeholder="Find a service" [ngModel]="serviceSearch()" (ngModelChange)="serviceSearch.set($event)" />
+          <section class="rounded-lg border tools-border tools-surface p-4 shadow-none">
+            <div class="flex items-center justify-between"><div><h3 class="text-xs font-semibold tools-ink">Related services</h3><p class="mt-0.5 text-[10px] tools-muted">For contextual suggestions.</p></div><span class="rounded-full tools-soft px-2 py-0.5 text-[10px] font-bold tools-muted">{{ draft().serviceIds.length }}</span></div>
+            <input class="mt-2.5 h-8 w-full rounded-lg border tools-border px-2.5 text-[11px] outline-none focus:border-brand" placeholder="Find a service" [ngModel]="serviceSearch()" (ngModelChange)="serviceSearch.set($event)" />
             <div class="mt-2 max-h-52 space-y-0.5 overflow-y-auto">
-              @for (service of filteredServices(); track service.id) { <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] transition hover:bg-slate-50"><input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-brand" [checked]="isServiceSelected(service.id)" (change)="toggleService(service)" /><span class="min-w-0 flex-1 truncate font-medium text-slate-700">{{ service.name }}</span>@if (service.code) { <span class="text-[9px] text-slate-400">{{ service.code }}</span> }</label> }
+              @for (service of filteredServices(); track service.id) { <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] transition tools-hover"><input type="checkbox" class="h-3.5 w-3.5 rounded tools-border text-brand" [checked]="isServiceSelected(service.id)" (change)="toggleService(service)" /><span class="min-w-0 flex-1 truncate font-medium tools-ink">{{ service.name }}</span>@if (service.code) { <span class="text-[9px] tools-muted">{{ service.code }}</span> }</label> }
             </div>
           </section>
 
-          <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div class="flex items-center justify-between"><div><h3 class="text-xs font-semibold text-slate-900">Related devices</h3><p class="mt-0.5 text-[10px] text-slate-500">Match catalog models.</p></div><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">{{ draft().deviceModelIds.length }}</span></div>
-            <input class="mt-2.5 h-8 w-full rounded-lg border border-slate-200 px-2.5 text-[11px] outline-none focus:border-brand" placeholder="Find a brand or model" [ngModel]="deviceSearch()" (ngModelChange)="deviceSearch.set($event)" />
+          <section class="rounded-lg border tools-border tools-surface p-4 shadow-none">
+            <div class="flex items-center justify-between"><div><h3 class="text-xs font-semibold tools-ink">Related devices</h3><p class="mt-0.5 text-[10px] tools-muted">Match catalog models.</p></div><span class="rounded-full tools-soft px-2 py-0.5 text-[10px] font-bold tools-muted">{{ draft().deviceModelIds.length }}</span></div>
+            <input class="mt-2.5 h-8 w-full rounded-lg border tools-border px-2.5 text-[11px] outline-none focus:border-brand" placeholder="Find a brand or model" [ngModel]="deviceSearch()" (ngModelChange)="deviceSearch.set($event)" />
             <div class="mt-2 max-h-52 space-y-0.5 overflow-y-auto">
-              @for (device of filteredDeviceModels(); track device.id) { <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] transition hover:bg-slate-50"><input type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-brand" [checked]="isDeviceSelected(device.id)" (change)="toggleDeviceModel(device)" /><span class="min-w-0 flex-1 truncate font-medium text-slate-700">{{ device.brand }} {{ device.name }}</span>@if (device.releaseYear) { <span class="text-[9px] text-slate-400">{{ device.releaseYear }}</span> }</label> }
+              @for (device of filteredDeviceModels(); track device.id) { <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] transition tools-hover"><input type="checkbox" class="h-3.5 w-3.5 rounded tools-border text-brand" [checked]="isDeviceSelected(device.id)" (change)="toggleDeviceModel(device)" /><span class="min-w-0 flex-1 truncate font-medium tools-ink">{{ device.brand }} {{ device.name }}</span>@if (device.releaseYear) { <span class="text-[9px] tools-muted">{{ device.releaseYear }}</span> }</label> }
             </div>
           </section>
         </div>
       </div>
     </div>
 
-    <footer class="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3 sm:px-6">
-      <p class="hidden text-[11px] text-slate-500 sm:block">Rich text is cleaned before it is saved or displayed.</p>
+    <footer class="flex items-center justify-between gap-3 border-t tools-border tools-surface px-5 py-3 sm:px-6">
+      <p class="hidden text-[11px] tools-muted sm:block">Rich text is cleaned before it is saved or displayed.</p>
       <div class="ml-auto flex items-center gap-2">
-        <button type="button" class="h-9 cursor-pointer rounded-xl px-3.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100" (click)="closeEditor()">Cancel</button>
-        <button type="button" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl bg-brand px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60" [disabled]="saving() || !draft().title.trim()" (click)="saveArticle()"><lucide-icon [name]="saving() ? icons.Loader2 : icons.Save" class="h-4 w-4" [ngClass]="saving() ? 'animate-spin' : ''"></lucide-icon>{{ saving() ? 'Saving...' : 'Save article' }}</button>
+        <button type="button" class="h-9 cursor-pointer rounded-lg px-3.5 text-xs font-semibold tools-muted transition tools-hover" (click)="closeEditor()">Cancel</button>
+        <button type="button" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg bg-brand px-3.5 text-xs font-semibold tools-ink shadow-none transition hover:bg-brand-soft disabled:cursor-not-allowed disabled:opacity-60" [disabled]="saving() || !draft().title.trim()" (click)="saveArticle()"><lucide-icon [name]="saving() ? icons.Loader2 : icons.Save" class="h-4 w-4" [ngClass]="saving() ? 'animate-spin' : ''"></lucide-icon>{{ saving() ? 'Saving...' : 'Save article' }}</button>
       </div>
     </footer>
   </aside>
 }
 
 @if (categoryManagerOpen()) {
-  <div class="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/45 p-4 backdrop-blur-sm" (click)="categoryManagerOpen.set(false)">
-    <div class="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl" (click)="$event.stopPropagation()">
-      <header class="flex items-center justify-between border-b border-slate-200 px-5 py-4"><div><p class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Organization</p><h2 class="mt-1 text-xl font-semibold text-slate-950">Knowledge categories</h2></div><button type="button" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100" (click)="categoryManagerOpen.set(false)"><lucide-icon [name]="icons.X" class="h-5 w-5"></lucide-icon></button></header>
+  <div class="fixed inset-0 z-[110] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" (click)="categoryManagerOpen.set(false)">
+    <div class="w-full max-w-2xl overflow-hidden rounded-lg tools-surface shadow-2xl" (click)="$event.stopPropagation()">
+      <header class="flex items-center justify-between border-b tools-border px-5 py-4"><div><p class="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Organization</p><h2 class="mt-1 text-xl font-semibold tools-ink">Knowledge categories</h2></div><button type="button" class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg tools-muted tools-hover" (click)="categoryManagerOpen.set(false)"><lucide-icon [name]="icons.X" class="h-5 w-5"></lucide-icon></button></header>
       <div class="grid gap-5 p-5 md:grid-cols-[1fr_280px]">
         <div class="max-h-96 space-y-2 overflow-y-auto">
           @for (category of categories(); track category.id) {
-            <div class="flex items-center gap-3 rounded-2xl border border-slate-200 p-3.5"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600"><lucide-icon [name]="icons.Folder" class="h-4 w-4"></lucide-icon></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold text-slate-900">{{ category.name }}</p><p class="mt-0.5 text-xs text-slate-400">{{ category.articleCount ?? 0 }} articles</p></div><button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700" (click)="openCategoryManager(category)"><lucide-icon [name]="icons.Pencil" class="h-4 w-4"></lucide-icon></button><button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600" (click)="deleteCategory(category)"><lucide-icon [name]="icons.Trash2" class="h-4 w-4"></lucide-icon></button></div>
+            <div class="flex items-center gap-3 rounded-lg border tools-border p-3.5"><span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg tools-soft tools-muted"><lucide-icon [name]="icons.Folder" class="h-4 w-4"></lucide-icon></span><div class="min-w-0 flex-1"><p class="truncate text-sm font-semibold tools-ink">{{ category.name }}</p><p class="mt-0.5 text-xs tools-muted">{{ category.articleCount ?? 0 }} articles</p></div><button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg tools-muted tools-hover tools-hover-ink" (click)="openCategoryManager(category)"><lucide-icon [name]="icons.Pencil" class="h-4 w-4"></lucide-icon></button><button type="button" class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg tools-muted tools-hover tools-hover-ink" (click)="deleteCategory(category)"><lucide-icon [name]="icons.Trash2" class="h-4 w-4"></lucide-icon></button></div>
           }
         </div>
-        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4"><h3 class="text-sm font-semibold text-slate-900">{{ categoryEditingId() ? 'Edit category' : 'New category' }}</h3><label class="mt-4 block text-xs font-semibold text-slate-600">Name</label><input class="mt-1.5 h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none focus:border-brand" [ngModel]="categoryName()" (ngModelChange)="categoryName.set($event)" /><label class="mt-3 block text-xs font-semibold text-slate-600">Description</label><textarea rows="4" class="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-brand" [ngModel]="categoryDescription()" (ngModelChange)="categoryDescription.set($event)"></textarea><div class="mt-4 flex items-center justify-between"><button type="button" class="cursor-pointer text-xs font-semibold text-slate-500 hover:text-slate-800" (click)="resetCategoryEditor()">Clear</button><button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl bg-brand px-3 text-xs font-semibold text-white disabled:opacity-50" [disabled]="saving() || !categoryName().trim()" (click)="saveCategory()"><lucide-icon [name]="icons.Check" class="h-4 w-4"></lucide-icon>{{ categoryEditingId() ? 'Update' : 'Add category' }}</button></div></div>
+        <div class="rounded-lg border tools-border tools-surface p-4"><h3 class="text-sm font-semibold tools-ink">{{ categoryEditingId() ? 'Edit category' : 'New category' }}</h3><label class="mt-4 block text-xs font-semibold tools-muted">Name</label><input class="mt-1.5 h-10 w-full rounded-lg border tools-border tools-surface px-3 text-sm outline-none focus:border-brand" [ngModel]="categoryName()" (ngModelChange)="categoryName.set($event)" /><label class="mt-3 block text-xs font-semibold tools-muted">Description</label><textarea rows="4" class="mt-1.5 w-full resize-none rounded-lg border tools-border tools-surface px-3 py-2.5 text-sm outline-none focus:border-brand" [ngModel]="categoryDescription()" (ngModelChange)="categoryDescription.set($event)"></textarea><div class="mt-4 flex items-center justify-between"><button type="button" class="cursor-pointer text-xs font-semibold tools-muted tools-hover-ink" (click)="resetCategoryEditor()">Clear</button><button type="button" class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-brand px-3 text-xs font-semibold tools-ink disabled:opacity-50" [disabled]="saving() || !categoryName().trim()" (click)="saveCategory()"><lucide-icon [name]="icons.Check" class="h-4 w-4"></lucide-icon>{{ categoryEditingId() ? 'Update' : 'Add category' }}</button></div></div>
       </div>
     </div>
   </div>
 }
+
+</div>

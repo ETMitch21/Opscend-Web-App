@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ShopIntegrations } from './shop-integrations';
@@ -8,6 +9,7 @@ describe('ShopIntegrations', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [ShopIntegrations]
     })
     .compileComponents();

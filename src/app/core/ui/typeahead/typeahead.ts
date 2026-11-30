@@ -42,6 +42,7 @@ export class TypeaheadComponent implements OnChanges {
   @Input() emptyText = 'No matches found.';
   @Input() loading = false;
   @Input() disabled = false;
+  @Input() darkV2 = false;
   @Input() clearable = true;
   @Input() minimumQueryLength = 0;
   @Input() hint = '';

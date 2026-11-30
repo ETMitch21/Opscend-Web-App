@@ -1,3 +1,5 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -44,7 +46,7 @@ import { ToastService } from '../../../core/toast/toast-service';
 @Component({
   selector: 'app-crm-company-detail',
   standalone: true,
-  imports: [CommonModule, FormsModule, OpscendIconComponent],
+  imports: [MatMenuModule, MatSelectModule, CommonModule, FormsModule, OpscendIconComponent],
   templateUrl: './crm-company-detail.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './crm-company-detail.scss',

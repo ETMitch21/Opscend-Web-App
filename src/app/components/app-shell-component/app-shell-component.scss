@@ -105,10 +105,11 @@
 .ops-v2-search::placeholder { color:#a0a1aa; }
 .ops-v2-header .rounded-3xl, .ops-v2-header .rounded-2xl { border-radius:8px; }
 .ops-v2-header .rounded-xl, .ops-v2-header .rounded-lg { border-radius:6px; }
-.ops-v2-main { background:white; color:var(--color-app-text); }
+.ops-v2-main { background:#101113; color:#ececef; }
+.ops-v2-main:has(app-receivables, app-payment-links) { background:#101113; padding:0 !important; overflow:hidden; }
 @media (min-width:1024px) {
   .ops-v2-sidebar { border-right:0; }
-  .ops-v2-workspace { margin:8px 8px 8px 0; border:1px solid #303137; border-radius:8px; background:white; box-shadow:none; }
+  .ops-v2-workspace { margin:8px 8px 8px 0; border:1px solid #303137; border-radius:8px; background:#101113; box-shadow:none; }
 }
 
 /* Opscend 2.0 — grouped workspace navigation */
@@ -149,3 +150,18 @@
 
 /* Keep the entire repairs workspace dark, including empty result sets. */
 .ops-v2-main:has(app-repairs-overview) { background:#101113; padding:0; }
+
+.ops-v2-main.ops-creation-main { background:#101113; padding:0 !important; }
+
+/* Quotes V2 owns its workspace scrolling and padding. */
+.ops-v2-main:has(app-quote-requests-overview, app-quote-request-detail) { background:#101113; padding:0 !important; overflow:hidden; }
+
+/* Customers V2 owns its page padding. */
+.ops-v2-main:has(app-customer-list, app-edit-customer, app-new-customer) { background:#101113; padding:0 !important; }
+@media(min-height:541px){.ops-v2-main:has(app-customer-list){overflow:hidden;}}
+
+/* Dark commerce detail workspace: shell owns the outer surface. */
+.ops-v2-main:has(app-product-detail) { background:#101113; padding:0 !important; }
+
+/* Purchase order workspace owns its padding. */
+.ops-v2-main:has(app-purchase-order-detail) { background:#101113; padding:0 !important; }

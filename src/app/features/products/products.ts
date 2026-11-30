@@ -1,3 +1,7 @@
+import { OpsSearch } from '../../core/ui/ops-search';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { ChevronDownIcon, OpscendIconComponent } from '../../core/ui/opscend-icon/index';
+import { Plus, PackageIcon, MoreHorizontalIcon, OpscendIconComponent } from '../../core/ui/opscend-icon/index';
 
 import { ProductsStore } from '../../core/products/products-store';
 import {
@@ -18,7 +22,6 @@ import {
 import { ProductCreateDrawer } from '../../components/drawers/product-create-drawer/product-create-drawer';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type ProductViewFilter = 'all' | 'active' | 'inactive' | 'archived';
@@ -26,7 +29,7 @@ type ProductViewFilter = 'all' | 'active' | 'inactive' | 'archived';
 @Component({
   selector: 'app-products-overview',
   standalone: true,
-  imports: [CommonModule, RouterLink, OpscendIconComponent, ProductCreateDrawer, TablePagination, TablePageSize],
+  imports: [MatButtonModule, MatTableModule, OpsSearch, MatMenuModule, CommonModule, RouterLink, OpscendIconComponent, ProductCreateDrawer, TablePagination],
   templateUrl: './products.html',
   styleUrl: './products.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,7 +38,14 @@ export class Products {
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly productsStore = inject(ProductsStore);
 
-  readonly chevronDownIcon = ChevronDownIcon;
+  readonly moreIcon = MoreHorizontalIcon;
+  readonly plusIcon = Plus;
+  readonly packageIcon = PackageIcon;
+  readonly columns = ['product', 'status', 'price', 'cost', 'tags', 'actions'];
+  readonly views: ReadonlyArray<{ key: ProductViewFilter; label: string }> = [
+    { key: 'all', label: 'All products' }, { key: 'active', label: 'Active' },
+    { key: 'inactive', label: 'Inactive' }, { key: 'archived', label: 'Archived' },
+  ];
 
   readonly activeView = signal<ProductViewFilter>('all');
   readonly searchTerm = signal('');
@@ -100,6 +110,8 @@ export class Products {
 
     return list;
   });
+
+  readonly pageProducts = computed(() => this.tablePagination.slice('products', this.filteredProducts()));
 
   readonly activeFiltersSummary = computed(() => ({
     view: this.activeView(),

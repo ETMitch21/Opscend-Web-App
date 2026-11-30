@@ -1,0 +1,10 @@
+/* CRM and business workspace surfaces, including Material select overlays. */
+.ops-v2-main:has(:is(app-crm-overview,app-crm-company-detail,app-business-accounts,app-business-account-detail)) {
+  background:#101113; padding:0; color:#ececef;
+}
+:is(app-crm-overview,app-crm-company-detail,app-business-accounts,app-business-account-detail) .ops-mat-select .mat-mdc-select-trigger { min-height:34px; padding:0; }
+:is(app-crm-overview,app-crm-company-detail,app-business-accounts,app-business-account-detail) .ops-mat-select .mat-mdc-select-value { color:#ececef; }
+:is(app-crm-overview,app-crm-company-detail,app-business-accounts,app-business-account-detail) .ops-mat-select .mat-mdc-select-placeholder {color:#a0a1aa;}
+.cdk-overlay-pane .relationship-select-panel.mat-mdc-select-panel { background:#191a1e; color:#ececef; }
+.cdk-overlay-pane .relationship-select-panel .mdc-list-item__primary-text {color:#ececef;}
+.cdk-overlay-pane .relationship-select-panel .mat-mdc-option.mdc-list-item--disabled .mdc-list-item__primary-text {color:#85858f;}

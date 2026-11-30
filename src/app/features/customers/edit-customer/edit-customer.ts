@@ -1,5 +1,7 @@
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -157,6 +159,8 @@ type AddressForm = FormGroup<{
     RouterModule,
     FormsModule,
     ReactiveFormsModule,
+    MatMenuModule,
+    MatSelectModule,
     OpscendIconComponent,
   ],
   templateUrl: './edit-customer.html',
@@ -400,7 +404,6 @@ export class EditCustomer implements OnInit {
     { key: 'documents', label: 'Documents', icon: ReceiptText },
     { key: 'devices', label: 'Devices', icon: this.deviceIcon },
     { key: 'addresses', label: 'Addresses', icon: this.addressIcon },
-    { key: 'settings', label: 'Settings', icon: this.settingsIcon },
   ];
   public customerDevices: CustomerDevice[] = [];
   public addresses: CustomerAddress[] = [];
@@ -710,6 +713,7 @@ export class EditCustomer implements OnInit {
   openDuplicateCustomer(): void {
     const customer = this.duplicateCustomer();
     if (!customer) return;
+    this.closeCustomerEditor();
     void this.router.navigate(['/customers', customer.id]);
   }
 
@@ -743,6 +747,26 @@ export class EditCustomer implements OnInit {
     } finally {
       this.customerIdentityChecking = false;
     }
+  }
+
+  @ViewChild('customerEditDialog') private customerEditDialog?: ElementRef<HTMLDialogElement>;
+
+  openCustomerEditor(): void {
+    if (!this.customer || this.working) return;
+    this.syncCustomerEditorState(this.customer, false);
+    this.customerEditDialog?.nativeElement.showModal();
+    void this.checkCustomerIdentity();
+  }
+
+  closeCustomerEditor(): void {
+    if (this.working) return;
+    this.customerEditDialog?.nativeElement.close();
+    if (this.customer) this.syncCustomerEditorState(this.customer, false);
+  }
+
+  onCustomerEditCancel(event: Event): void {
+    event.preventDefault();
+    this.closeCustomerEditor();
   }
 
   async save(): Promise<void> {
@@ -781,6 +805,7 @@ export class EditCustomer implements OnInit {
       if (updatedCustomer) {
         this.applyUpdatedCustomer(updatedCustomer);
         this.toast.success('Customer Updated', `${name} was updated.`);
+        this.customerEditDialog?.nativeElement.close();
       }
     } catch (e: any) {
       this.toast.error(e);

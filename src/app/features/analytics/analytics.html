@@ -1,47 +1,26 @@
-<div class="min-h-full bg-slate-50/70 px-4 py-5 sm:px-6 lg:px-8">
-  <div class="mx-auto max-w-[1700px] space-y-6">
+<div id="bui" class="lab ops-insights analytics-workspace">
+  <div class="ins-layout">
     <header class="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-      <div>
-        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
-          <span>Performance intelligence</span>
-          <span class="h-1 w-1 rounded-full bg-slate-300"></span>
-          <span>Advanced analytics</span>
-        </div>
-        <h1 class="mt-2 text-3xl font-semibold tracking-[-0.04em] text-slate-950">
-          Understand what is driving the shop.
-        </h1>
-        <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
-          Revenue, repair demand, customer behavior, quote conversion, and operational performance compared with the prior matching period.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3">
-        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-          @for (range of ranges; track range.value) {
-            <button
-              type="button"
-              class="cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold transition"
-              [class.bg-slate-900]="selectedRange() === range.value"
-              [class.text-white]="selectedRange() === range.value"
-              [class.text-slate-500]="selectedRange() !== range.value"
-              [class.hover:bg-slate-100]="selectedRange() !== range.value"
-              (click)="setRange(range.value)"
-            >
-              {{ range.label }}
-            </button>
-          }
+      <h1 class="ins-title">Analytics</h1>
+      <div class="ins-toolbar flex flex-wrap items-center gap-3">
+        <div class="ops-select-shell ins-select" aria-label="Reporting period">
+          <mat-select class="ops-mat-select" panelClass="ops-select-panel" aria-label="Reporting period" [value]="selectedRange()" (selectionChange)="setRange($event.value)">
+            @for (range of ranges; track range.value) {
+              <mat-option [value]="range.value">{{ range.label }}</mat-option>
+            }
+          </mat-select>
         </div>
 
         <button type="button" (click)="archiveSalesReport()" [disabled]="pdfDownloading()"
-          class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-60">Save sales report</button>
+          mat-stroked-button class="secondary ins-action">Save sales report</button>
         <button type="button" (click)="downloadSalesReport()" [disabled]="pdfDownloading()"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-60">
+          mat-stroked-button class="secondary ins-action">
           <lucide-icon [name]="icons.Download" class="h-4 w-4"></lucide-icon> Sales PDF
         </button>
 
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          mat-stroked-button class="secondary ins-action"
           [disabled]="!report()"
           (click)="exportCsv()"
         >
@@ -51,7 +30,7 @@
 
         <button
           type="button"
-          class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+          mat-stroked-button class="secondary ins-action"
           [disabled]="refreshing()"
           (click)="refresh()"
         >
@@ -66,7 +45,7 @@
     </header>
 
     @if (error()) {
-      <div class="flex items-center justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+      <div class="flex items-center justify-between gap-4 rounded-lg border ins-amber-border ins-amber-soft px-4 py-3 text-sm ins-amber">
         <span>{{ error() }}</span>
         <button
           type="button"
@@ -79,59 +58,58 @@
     }
 
     @if (loading()) {
-      <div class="grid min-h-[460px] place-items-center rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <div class="grid min-h-[460px] place-items-center rounded-lg border ins-border ins-surface">
         <div class="text-center">
-          <lucide-icon [name]="icons.Loader2" class="mx-auto h-7 w-7 animate-spin text-slate-400"></lucide-icon>
-          <p class="mt-3 text-sm font-medium text-slate-500">Building your analytics report...</p>
+          <lucide-icon [name]="icons.Loader2" class="mx-auto h-7 w-7 animate-spin ins-muted"></lucide-icon>
+          <p class="mt-3 text-sm font-medium ins-muted">Building your analytics report...</p>
         </div>
       </div>
     } @else if (report(); as analytics) {
-      <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <section class="ins-metrics">
         @for (card of metricCards(); track card.key) {
-          <article class="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br" [ngClass]="card.toneClass"></div>
+          <mat-card appearance="outlined" class="ins-metric">
             <div class="relative">
-              <div class="flex items-start justify-between gap-4">
+              <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="text-sm font-medium text-slate-500">{{ card.label }}</p>
-                  <p class="mt-2 truncate text-3xl font-semibold tracking-[-0.04em] text-slate-950">{{ card.value }}</p>
+                  <p class="text-sm font-medium ins-muted">{{ card.label }}</p>
+                  <p class="mt-2 truncate text-2xl font-semibold tracking-tight ins-ink">{{ card.value }}</p>
                 </div>
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ring-1" [ngClass]="card.iconClass">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md" [ngClass]="card.iconClass">
                   <lucide-icon [name]="card.icon" class="h-[18px] w-[18px]"></lucide-icon>
                 </div>
               </div>
 
-              <p class="mt-4 min-h-10 text-xs leading-5 text-slate-500">{{ card.detail }}</p>
+              <p class="mt-2 text-xs leading-5 ins-muted">{{ card.detail }}</p>
               <span
-                class="mt-3 inline-flex rounded-full px-2.5 py-1 text-[11px] font-semibold"
+                class="mt-2 inline-flex rounded-md px-2.5 py-1 text-[11px] font-semibold"
                 [ngClass]="metricTrendClass(card)"
               >
                 {{ card.metric.direction === 'up' ? '↑' : card.metric.direction === 'down' ? '↓' : '—' }}
                 {{ metricTrendLabel(card) }}
               </span>
             </div>
-          </article>
+          </mat-card>
         }
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-12">
-        <article class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm xl:col-span-8">
-          <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
+      <section class="grid gap-3 xl:grid-cols-12">
+        <mat-card appearance="outlined" class="ins-card overflow-hidden xl:col-span-8">
+          <div class="flex flex-col gap-3 border-b ins-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 class="text-base font-semibold text-slate-950">Revenue performance</h2>
-              <p class="mt-1 text-sm text-slate-500">Net collected revenue across the selected reporting period.</p>
+              <h2 class="text-base font-semibold ins-ink">Revenue performance</h2>
+              <p class="mt-1 text-sm ins-muted">Net collected revenue across the selected reporting period.</p>
             </div>
             <div class="text-right">
-              <p class="text-2xl font-semibold tracking-[-0.03em] text-emerald-700">
+              <p class="text-2xl font-semibold tracking-[-0.03em] ins-green">
                 {{ money(analytics.metrics.netRevenueCents.current) }}
               </p>
-              <p class="mt-1 text-xs font-medium text-slate-400">Payments less refunds</p>
+              <p class="mt-1 text-xs font-medium ins-muted">Payments less refunds</p>
             </div>
           </div>
 
-          <div class="px-3 pb-4 pt-2 sm:px-5">
+          <div class="px-3 pb-4 pt-2 sm:px-4">
             <svg
-              class="h-[300px] w-full"
+              class="h-[240px] w-full"
               [attr.viewBox]="'0 0 ' + revenueChart().width + ' ' + revenueChart().height"
               preserveAspectRatio="none"
               role="img"
@@ -139,305 +117,305 @@
             >
               <defs>
                 <linearGradient id="analyticsRevenueArea" x1="0" x2="0" y1="0" y2="1">
-                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"></stop>
-                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"></stop>
+                  <stop offset="0%" stop-color="#86c9a6" stop-opacity="0.22"></stop>
+                  <stop offset="100%" stop-color="#86c9a6" stop-opacity="0"></stop>
                 </linearGradient>
               </defs>
 
-              <line x1="56" x2="742" y1="24" y2="24" stroke="#e2e8f0" stroke-width="1"></line>
-              <line x1="56" x2="742" y1="121" y2="121" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4 5"></line>
-              <line x1="56" x2="742" y1="218" y2="218" stroke="#e2e8f0" stroke-width="1"></line>
+              <line x1="56" x2="742" y1="24" y2="24" stroke="#303137" stroke-width="1"></line>
+              <line x1="56" x2="742" y1="121" y2="121" stroke="#303137" stroke-width="1" stroke-dasharray="4 5"></line>
+              <line x1="56" x2="742" y1="218" y2="218" stroke="#303137" stroke-width="1"></line>
 
-              <text x="4" y="29" fill="#94a3b8" font-size="10">{{ money(revenueChart().maxValue, true) }}</text>
-              <text x="4" y="126" fill="#94a3b8" font-size="10">{{ money(revenueChart().halfValue, true) }}</text>
-              <text x="28" y="222" fill="#94a3b8" font-size="10">$0</text>
+              <text x="4" y="29" fill="#a0a1aa" font-size="10">{{ money(revenueChart().maxValue, true) }}</text>
+              <text x="4" y="126" fill="#a0a1aa" font-size="10">{{ money(revenueChart().halfValue, true) }}</text>
+              <text x="28" y="222" fill="#a0a1aa" font-size="10">$0</text>
 
               <path [attr.d]="revenueChart().areaPath" fill="url(#analyticsRevenueArea)"></path>
               <path
                 [attr.d]="revenueChart().linePath"
                 fill="none"
-                stroke="#059669"
+                stroke="#86c9a6"
                 stroke-width="3"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               ></path>
 
               @for (point of revenueChart().points; track point.key) {
-                <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5" fill="#ffffff" stroke="#059669" stroke-width="2">
+                <circle [attr.cx]="point.x" [attr.cy]="point.y" r="3.5" fill="#191a1e" stroke="#86c9a6" stroke-width="2">
                   <title>{{ point.label }}: {{ money(point.revenueCents) }}</title>
                 </circle>
-                <text [attr.x]="point.x" y="246" text-anchor="middle" fill="#94a3b8" font-size="10">{{ point.label }}</text>
+                <text [attr.x]="point.x" y="246" text-anchor="middle" fill="#a0a1aa" font-size="10">{{ point.label }}</text>
               }
             </svg>
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-4">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-4">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Operational health</h2>
-            <p class="mt-1 text-sm text-slate-500">The shop’s current state, independent of the selected range.</p>
+            <h2 class="text-base font-semibold ins-ink">Operational health</h2>
+            <p class="mt-1 text-sm ins-muted">The shop’s current state, independent of the selected range.</p>
           </div>
 
-          <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-1 2xl:grid-cols-2">
+          <div class="mt-3 grid gap-0 sm:grid-cols-2">
             @for (card of stateCards(); track card.key) {
-              <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div class="ins-health-item p-3">
                 <div class="flex items-start justify-between gap-3">
                   <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.1em] text-slate-400">{{ card.label }}</p>
-                    <p class="mt-2 text-xl font-semibold text-slate-950">{{ card.value }}</p>
+                    <p class="text-xs font-medium ins-muted">{{ card.label }}</p>
+                    <p class="mt-2 text-xl font-semibold ins-ink">{{ card.value }}</p>
                   </div>
-                  <div class="flex h-9 w-9 items-center justify-center rounded-xl" [ngClass]="card.className">
+                  <div class="flex h-9 w-9 items-center justify-center rounded-md" [ngClass]="card.className">
                     <lucide-icon [name]="card.icon" class="h-4 w-4"></lucide-icon>
                   </div>
                 </div>
-                <p class="mt-2 text-xs leading-5 text-slate-500">{{ card.detail }}</p>
+                <p class="mt-2 text-xs leading-5 ins-muted">{{ card.detail }}</p>
               </div>
             }
           </div>
-        </article>
+        </mat-card>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-12">
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-7">
+      <section class="grid gap-3 xl:grid-cols-12">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-7">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 class="text-base font-semibold text-slate-950">Demand and completion rhythm</h2>
-              <p class="mt-1 text-sm text-slate-500">Repairs created, repairs completed, and quote requests over time.</p>
+              <h2 class="text-base font-semibold ins-ink">Repair demand and completion</h2>
+              <p class="mt-1 text-sm ins-muted">Repairs created, repairs completed, and quote requests over time.</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-500">
-              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>Created</span>
-              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>Completed</span>
-              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full bg-violet-500"></span>Quotes</span>
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium ins-muted">
+              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full ins-blue-fill"></span>Created</span>
+              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full ins-green-fill"></span>Completed</span>
+              <span class="inline-flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full ins-violet-fill"></span>Quotes</span>
             </div>
           </div>
 
-          <div class="mt-6 flex h-64 items-end gap-2 rounded-2xl bg-slate-50 px-3 pb-3 pt-5">
+          <div class="mt-6 flex h-64 items-end gap-2 rounded-lg ins-soft px-3 pb-3 pt-5">
             @for (point of analytics.trends; track point.key) {
               <div class="group flex min-w-0 flex-1 flex-col items-center justify-end gap-2 self-stretch">
                 <div class="flex w-full flex-1 items-end justify-center gap-1">
                   <div
-                    class="w-1/3 rounded-t-md bg-sky-500 transition group-hover:opacity-80"
+                    class="w-1/3 rounded-t-md ins-blue-fill transition group-hover:opacity-80"
                     [style.height.%]="barHeight(point.repairsCreated)"
                     [attr.title]="point.label + ': ' + point.repairsCreated + ' repairs created'"
                   ></div>
                   <div
-                    class="w-1/3 rounded-t-md bg-emerald-500 transition group-hover:opacity-80"
+                    class="w-1/3 rounded-t-md ins-green-fill transition group-hover:opacity-80"
                     [style.height.%]="barHeight(point.repairsCompleted)"
                     [attr.title]="point.label + ': ' + point.repairsCompleted + ' repairs completed'"
                   ></div>
                   <div
-                    class="w-1/3 rounded-t-md bg-violet-500 transition group-hover:opacity-80"
+                    class="w-1/3 rounded-t-md ins-violet-fill transition group-hover:opacity-80"
                     [style.height.%]="barHeight(point.quotesCreated)"
                     [attr.title]="point.label + ': ' + point.quotesCreated + ' quotes created'"
                   ></div>
                 </div>
-                <span class="max-w-full truncate text-[10px] font-medium text-slate-400">{{ point.label }}</span>
+                <span class="max-w-full truncate text-[10px] font-medium ins-muted">{{ point.label }}</span>
               </div>
             }
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-5">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-5">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Quote funnel</h2>
-            <p class="mt-1 text-sm text-slate-500">How quote demand moves toward booked repair work.</p>
+            <h2 class="text-base font-semibold ins-ink">Quote funnel</h2>
+            <p class="mt-1 text-sm ins-muted">How quote demand moves toward booked repair work.</p>
           </div>
 
           <div class="mt-6 space-y-4">
             @for (row of quoteFunnelRows(); track row.key) {
               <div>
                 <div class="mb-1.5 flex items-center justify-between text-xs">
-                  <span class="font-medium text-slate-600">{{ row.label }}</span>
-                  <span class="font-semibold text-slate-950">{{ integer(row.value) }}</span>
+                  <span class="font-medium ins-muted">{{ row.label }}</span>
+                  <span class="font-semibold ins-ink">{{ integer(row.value) }}</span>
                 </div>
-                <div class="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                <div class="h-2.5 overflow-hidden rounded-full ins-soft">
                   <div class="h-full rounded-full transition-all" [ngClass]="row.className" [style.width.%]="row.percent"></div>
                 </div>
               </div>
             }
           </div>
-        </article>
+        </mat-card>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-12">
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-4">
+      <section class="grid gap-3 xl:grid-cols-12">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-4">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Customer mix</h2>
-            <p class="mt-1 text-sm text-slate-500">New versus returning customers with repairs in this period.</p>
+            <h2 class="text-base font-semibold ins-ink">Customer mix</h2>
+            <p class="mt-1 text-sm ins-muted">New versus returning customers with repairs in this period.</p>
           </div>
 
-          <div class="mt-6 flex flex-col items-center gap-6 sm:flex-row xl:flex-col 2xl:flex-row">
+          <div class="mt-6 flex flex-col items-center gap-3 sm:flex-row xl:flex-col 2xl:flex-row">
             <div class="relative h-44 w-44 shrink-0 rounded-full" [style.background]="customerDonut()">
-              <div class="absolute inset-[18px] grid place-items-center rounded-full bg-white shadow-inner">
+              <div class="absolute inset-[18px] grid place-items-center rounded-full ins-surface">
                 <div class="text-center">
-                  <p class="text-3xl font-semibold tracking-[-0.04em] text-slate-950">{{ integer(analytics.customerMix.total) }}</p>
-                  <p class="mt-1 text-xs font-medium uppercase tracking-[0.12em] text-slate-400">Customers</p>
+                  <p class="text-2xl font-semibold tracking-tight ins-ink">{{ integer(analytics.customerMix.total) }}</p>
+                  <p class="mt-1 text-xs font-medium uppercase tracking-[0.12em] ins-muted">Customers</p>
                 </div>
               </div>
             </div>
 
             <div class="w-full space-y-4">
-              <div class="rounded-2xl bg-sky-50 px-4 py-3">
+              <div class="rounded-lg ins-blue-soft px-4 py-3">
                 <div class="flex items-center justify-between gap-4">
                   <div class="flex items-center gap-2.5">
-                    <span class="h-2.5 w-2.5 rounded-full bg-sky-500"></span>
-                    <span class="text-sm font-medium text-slate-700">New</span>
+                    <span class="h-2.5 w-2.5 rounded-full ins-blue-fill"></span>
+                    <span class="text-sm font-medium ins-ink">New</span>
                   </div>
-                  <span class="text-sm font-semibold text-slate-950">{{ analytics.customerMix.new }} · {{ percent(analytics.customerMix.newPercent) }}</span>
+                  <span class="text-sm font-semibold ins-ink">{{ analytics.customerMix.new }} · {{ percent(analytics.customerMix.newPercent) }}</span>
                 </div>
               </div>
-              <div class="rounded-2xl bg-violet-50 px-4 py-3">
+              <div class="rounded-lg ins-violet-soft px-4 py-3">
                 <div class="flex items-center justify-between gap-4">
                   <div class="flex items-center gap-2.5">
-                    <span class="h-2.5 w-2.5 rounded-full bg-violet-500"></span>
-                    <span class="text-sm font-medium text-slate-700">Returning</span>
+                    <span class="h-2.5 w-2.5 rounded-full ins-violet-fill"></span>
+                    <span class="text-sm font-medium ins-ink">Returning</span>
                   </div>
-                  <span class="text-sm font-semibold text-slate-950">{{ analytics.customerMix.returning }} · {{ percent(analytics.customerMix.returningPercent) }}</span>
+                  <span class="text-sm font-semibold ins-ink">{{ analytics.customerMix.returning }} · {{ percent(analytics.customerMix.returningPercent) }}</span>
                 </div>
               </div>
             </div>
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-4">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-4">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Work Queue performance</h2>
-            <p class="mt-1 text-sm text-slate-500">Task completion, timeliness, and tracked work.</p>
+            <h2 class="text-base font-semibold ins-ink">Work Queue performance</h2>
+            <p class="mt-1 text-sm ins-muted">Task completion, timeliness, and tracked work.</p>
           </div>
 
           <div class="mt-5 grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-slate-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-slate-400">Closed</p>
-              <p class="mt-2 text-2xl font-semibold text-slate-950">{{ integer(analytics.workQueue.closed) }}</p>
+            <div class="rounded-lg ins-soft p-4">
+              <p class="text-xs font-medium ins-muted">Closed</p>
+              <p class="mt-2 text-2xl font-semibold ins-ink">{{ integer(analytics.workQueue.closed) }}</p>
             </div>
-            <div class="rounded-2xl bg-emerald-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-emerald-600">On time</p>
-              <p class="mt-2 text-2xl font-semibold text-emerald-800">{{ percent(analytics.workQueue.onTimeRate) }}</p>
+            <div class="rounded-lg ins-green-soft p-4">
+              <p class="text-xs font-medium ins-green">On time</p>
+              <p class="mt-2 text-2xl font-semibold ins-green">{{ percent(analytics.workQueue.onTimeRate) }}</p>
             </div>
-            <div class="rounded-2xl bg-blue-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-blue-600">Completed</p>
-              <p class="mt-2 text-2xl font-semibold text-blue-800">{{ integer(analytics.workQueue.completed) }}</p>
+            <div class="rounded-lg ins-blue-soft p-4">
+              <p class="text-xs font-medium ins-blue">Completed</p>
+              <p class="mt-2 text-2xl font-semibold ins-blue">{{ integer(analytics.workQueue.completed) }}</p>
             </div>
-            <div class="rounded-2xl bg-amber-50 p-4">
-              <p class="text-xs font-semibold uppercase tracking-[0.1em] text-amber-600">Avg. tracked</p>
-              <p class="mt-2 text-2xl font-semibold text-amber-800">{{ durationSeconds(analytics.workQueue.averageTrackedSeconds) }}</p>
+            <div class="rounded-lg ins-amber-soft p-4">
+              <p class="text-xs font-medium ins-amber">Avg. tracked</p>
+              <p class="mt-2 text-2xl font-semibold ins-amber">{{ durationSeconds(analytics.workQueue.averageTrackedSeconds) }}</p>
             </div>
           </div>
 
-          <div class="mt-4 rounded-2xl border border-slate-100 px-4 py-3">
+          <div class="mt-4 rounded-lg border ins-border px-4 py-3">
             <div class="flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Auto-resolved</span>
-              <span class="font-semibold text-slate-950">{{ integer(analytics.workQueue.autoResolved) }}</span>
+              <span class="ins-muted">Auto-resolved</span>
+              <span class="font-semibold ins-ink">{{ integer(analytics.workQueue.autoResolved) }}</span>
             </div>
             <div class="mt-3 flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Dismissed</span>
-              <span class="font-semibold text-slate-950">{{ integer(analytics.workQueue.dismissed) }}</span>
+              <span class="ins-muted">Dismissed</span>
+              <span class="font-semibold ins-ink">{{ integer(analytics.workQueue.dismissed) }}</span>
             </div>
             <div class="mt-3 flex items-center justify-between gap-4 text-sm">
-              <span class="text-slate-500">Total tracked time</span>
-              <span class="font-semibold text-slate-950">{{ durationSeconds(analytics.workQueue.totalTrackedSeconds) }}</span>
+              <span class="ins-muted">Total tracked time</span>
+              <span class="font-semibold ins-ink">{{ durationSeconds(analytics.workQueue.totalTrackedSeconds) }}</span>
             </div>
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm xl:col-span-4">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad xl:col-span-4">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Service mix</h2>
-            <p class="mt-1 text-sm text-slate-500">Where repair demand is being fulfilled.</p>
+            <h2 class="text-base font-semibold ins-ink">Service mix</h2>
+            <p class="mt-1 text-sm ins-muted">Where repair demand is being fulfilled.</p>
           </div>
 
-          <div class="mt-6 space-y-6">
+          <div class="mt-6 space-y-3">
             @for (row of analytics.serviceModes; track row.key) {
               <div>
                 <div class="flex items-center justify-between gap-4">
                   <div class="flex items-center gap-3">
                     <div
-                      class="flex h-10 w-10 items-center justify-center rounded-xl"
-                      [ngClass]="row.key === 'on_site' ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-700'"
+                      class="flex h-10 w-10 items-center justify-center rounded-md"
+                      [ngClass]="row.key === 'on_site' ? 'ins-blue-soft ins-blue' : 'ins-soft ins-ink'"
                     >
                       <lucide-icon [name]="row.key === 'on_site' ? icons.House : icons.Store" class="h-[18px] w-[18px]"></lucide-icon>
                     </div>
                     <div>
-                      <p class="text-sm font-semibold text-slate-900">{{ row.label }}</p>
-                      <p class="mt-0.5 text-xs text-slate-500">{{ integer(row.count) }} repairs</p>
+                      <p class="text-sm font-semibold ins-ink">{{ row.label }}</p>
+                      <p class="mt-0.5 text-xs ins-muted">{{ integer(row.count) }} repairs</p>
                     </div>
                   </div>
-                  <span class="text-sm font-semibold text-slate-950">{{ percent(row.percent) }}</span>
+                  <span class="text-sm font-semibold ins-ink">{{ percent(row.percent) }}</span>
                 </div>
-                <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+                <div class="mt-3 h-2 overflow-hidden rounded-full ins-soft">
                   <div
                     class="h-full rounded-full"
-                    [ngClass]="row.key === 'on_site' ? 'bg-blue-500' : 'bg-slate-900'"
+                    [ngClass]="row.key === 'on_site' ? 'ins-blue-fill' : 'ins-fill-neutral'"
                     [style.width.%]="row.percent"
                   ></div>
                 </div>
               </div>
             }
           </div>
-        </article>
+        </mat-card>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-12">
-        <article class="rounded-3xl border border-slate-200 bg-white shadow-sm xl:col-span-6">
-          <div class="border-b border-slate-100 px-5 py-5">
-            <h2 class="text-base font-semibold text-slate-950">Top repair types</h2>
-            <p class="mt-1 text-sm text-slate-500">Repair demand and linked revenue by repair need.</p>
+      <section class="grid gap-3 xl:grid-cols-12">
+        <mat-card appearance="outlined" class="ins-card xl:col-span-6">
+          <div class="border-b ins-border px-4 py-3">
+            <h2 class="text-base font-semibold ins-ink">Top repair types</h2>
+            <p class="mt-1 text-sm ins-muted">Repair demand and linked revenue by repair need.</p>
           </div>
 
-          <div class="divide-y divide-slate-100 px-5">
+          <div class="divide-y ins-divide px-4">
             @for (row of analytics.repairTypes; track row.key; let index = $index) {
-              <div class="flex items-center gap-4 py-4">
-                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-xs font-semibold text-slate-600">
+              <div class="flex items-center gap-4 py-3">
+                <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md ins-soft text-xs font-semibold ins-muted">
                   {{ index + 1 }}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-semibold text-slate-900">{{ row.label }}</p>
-                  <p class="mt-1 text-xs text-slate-500">{{ row.repairCount }} created · {{ row.completedCount }} completed</p>
+                  <p class="truncate text-sm font-semibold ins-ink">{{ row.label }}</p>
+                  <p class="mt-1 text-xs ins-muted">{{ row.repairCount }} created · {{ row.completedCount }} completed</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-sm font-semibold text-slate-950">{{ money(row.revenueCents) }}</p>
-                  <p class="mt-1 text-[11px] font-medium text-slate-400">linked revenue</p>
+                  <p class="text-sm font-semibold ins-ink">{{ money(row.revenueCents) }}</p>
+                  <p class="mt-1 text-[11px] font-medium ins-muted">linked revenue</p>
                 </div>
               </div>
             } @empty {
-              <div class="py-10 text-center text-sm text-slate-500">No repair-type activity in this period.</div>
+              <div class="py-10 text-center text-sm ins-muted">No repair-type activity in this period.</div>
             }
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white shadow-sm xl:col-span-6">
-          <div class="border-b border-slate-100 px-5 py-5">
-            <h2 class="text-base font-semibold text-slate-950">Top devices</h2>
-            <p class="mt-1 text-sm text-slate-500">The devices generating the most repair activity and revenue.</p>
+        <mat-card appearance="outlined" class="ins-card xl:col-span-6">
+          <div class="border-b ins-border px-4 py-3">
+            <h2 class="text-base font-semibold ins-ink">Top devices</h2>
+            <p class="mt-1 text-sm ins-muted">The devices generating the most repair activity and revenue.</p>
           </div>
 
-          <div class="divide-y divide-slate-100 px-5">
+          <div class="divide-y ins-divide px-4">
             @for (row of analytics.devices; track row.key; let index = $index) {
-              <div class="flex items-center gap-4 py-4">
-                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
+              <div class="flex items-center gap-4 py-3">
+                <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md ins-blue-soft ins-blue">
                   <lucide-icon [name]="icons.Smartphone" class="h-[18px] w-[18px]"></lucide-icon>
                 </div>
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-semibold text-slate-900">{{ row.label }}</p>
-                  <p class="mt-1 text-xs text-slate-500">{{ row.repairCount }} created · {{ row.completedCount }} completed</p>
+                  <p class="truncate text-sm font-semibold ins-ink">{{ row.label }}</p>
+                  <p class="mt-1 text-xs ins-muted">{{ row.repairCount }} created · {{ row.completedCount }} completed</p>
                 </div>
                 <div class="text-right">
-                  <p class="text-sm font-semibold text-slate-950">{{ money(row.revenueCents) }}</p>
-                  <p class="mt-1 text-[11px] font-medium text-slate-400">linked revenue</p>
+                  <p class="text-sm font-semibold ins-ink">{{ money(row.revenueCents) }}</p>
+                  <p class="mt-1 text-[11px] font-medium ins-muted">linked revenue</p>
                 </div>
               </div>
             } @empty {
-              <div class="py-10 text-center text-sm text-slate-500">No device activity in this period.</div>
+              <div class="py-10 text-center text-sm ins-muted">No device activity in this period.</div>
             }
           </div>
-        </article>
+        </mat-card>
       </section>
 
-      <section class="grid gap-6 xl:grid-cols-2">
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section class="grid gap-3 xl:grid-cols-2">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Revenue by payment method</h2>
-            <p class="mt-1 text-sm text-slate-500">How customers paid during the selected period.</p>
+            <h2 class="text-base font-semibold ins-ink">Revenue by payment method</h2>
+            <p class="mt-1 text-sm ins-muted">How customers paid during the selected period.</p>
           </div>
 
           <div class="mt-6 space-y-5">
@@ -445,28 +423,28 @@
               <div>
                 <div class="flex items-center justify-between gap-4">
                   <div>
-                    <p class="text-sm font-semibold text-slate-900">{{ row.label }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">{{ row.transactionCount }} transactions</p>
+                    <p class="text-sm font-semibold ins-ink">{{ row.label }}</p>
+                    <p class="mt-0.5 text-xs ins-muted">{{ row.transactionCount }} transactions</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm font-semibold text-slate-950">{{ money(row.revenueCents) }}</p>
-                    <p class="mt-0.5 text-xs text-slate-400">{{ percent(row.percent) }}</p>
+                    <p class="text-sm font-semibold ins-ink">{{ money(row.revenueCents) }}</p>
+                    <p class="mt-0.5 text-xs ins-muted">{{ percent(row.percent) }}</p>
                   </div>
                 </div>
-                <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div class="h-full rounded-full bg-emerald-500" [style.width.%]="row.percent"></div>
+                <div class="mt-2.5 h-2 overflow-hidden rounded-full ins-soft">
+                  <div class="h-full rounded-full ins-green-fill" [style.width.%]="row.percent"></div>
                 </div>
               </div>
             } @empty {
-              <div class="py-8 text-center text-sm text-slate-500">No payment activity in this period.</div>
+              <div class="py-8 text-center text-sm ins-muted">No payment activity in this period.</div>
             }
           </div>
-        </article>
+        </mat-card>
 
-        <article class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <mat-card appearance="outlined" class="ins-card ins-card-pad">
           <div>
-            <h2 class="text-base font-semibold text-slate-950">Revenue by order source</h2>
-            <p class="mt-1 text-sm text-slate-500">Which channels are producing collected revenue.</p>
+            <h2 class="text-base font-semibold ins-ink">Revenue by order source</h2>
+            <p class="mt-1 text-sm ins-muted">Which channels are producing collected revenue.</p>
           </div>
 
           <div class="mt-6 space-y-5">
@@ -474,26 +452,26 @@
               <div>
                 <div class="flex items-center justify-between gap-4">
                   <div>
-                    <p class="text-sm font-semibold text-slate-900">{{ row.label }}</p>
-                    <p class="mt-0.5 text-xs text-slate-500">{{ row.transactionCount }} transactions</p>
+                    <p class="text-sm font-semibold ins-ink">{{ row.label }}</p>
+                    <p class="mt-0.5 text-xs ins-muted">{{ row.transactionCount }} transactions</p>
                   </div>
                   <div class="text-right">
-                    <p class="text-sm font-semibold text-slate-950">{{ money(row.revenueCents) }}</p>
-                    <p class="mt-0.5 text-xs text-slate-400">{{ percent(row.percent) }}</p>
+                    <p class="text-sm font-semibold ins-ink">{{ money(row.revenueCents) }}</p>
+                    <p class="mt-0.5 text-xs ins-muted">{{ percent(row.percent) }}</p>
                   </div>
                 </div>
-                <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                  <div class="h-full rounded-full bg-violet-500" [style.width.%]="row.percent"></div>
+                <div class="mt-2.5 h-2 overflow-hidden rounded-full ins-soft">
+                  <div class="h-full rounded-full ins-violet-fill" [style.width.%]="row.percent"></div>
                 </div>
               </div>
             } @empty {
-              <div class="py-8 text-center text-sm text-slate-500">No order-source revenue in this period.</div>
+              <div class="py-8 text-center text-sm ins-muted">No order-source revenue in this period.</div>
             }
           </div>
-        </article>
+        </mat-card>
       </section>
 
-      <footer class="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+      <footer class="flex flex-col gap-2 rounded-lg border ins-border ins-surface px-4 py-3 text-xs ins-muted sm:flex-row sm:items-center sm:justify-between">
         <span>Analytics are calculated server-side from payments, repairs, quotes, customers, and Work Queue history.</span>
         <span>Updated {{ analytics.generatedAt | date:'medium' }}</span>
       </footer>

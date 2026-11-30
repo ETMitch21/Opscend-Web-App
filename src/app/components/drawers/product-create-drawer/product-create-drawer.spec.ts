@@ -1,3 +1,4 @@
+import { provideOpscendTesting } from '../../../testing/test-providers';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { ProductCreateDrawer } from './product-create-drawer';
@@ -8,6 +9,7 @@ describe('ProductCreateDrawer', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: provideOpscendTesting(),
       imports: [ProductCreateDrawer]
     })
     .compileComponents();

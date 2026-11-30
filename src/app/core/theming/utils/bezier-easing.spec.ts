@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { BezierEasing } from './bezier-easing';
 
 type Curve = [number, number, number, number];

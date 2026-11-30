@@ -1,0 +1,14 @@
+/* V2 action menus: CDK overlays are outside the workspace shell. */
+.cdk-overlay-container .ops-v2-menu.mat-mdc-menu-panel {
+  background:#191a1e; color:#ececef; border:1px solid #45464e;
+  border-radius:8px; min-width:176px; padding:4px; box-shadow:0 8px 24px #0006;
+  --mat-menu-container-color:#191a1e; --mat-menu-item-label-text-color:#ececef;
+}
+.cdk-overlay-container .ops-v2-menu .mat-mdc-menu-content { padding:0; }
+.cdk-overlay-container .ops-v2-menu .mat-mdc-menu-item {
+  min-height:34px; padding:0 10px; border-radius:5px; color:#ececef;
+  font:500 13px/20px Inter,system-ui,sans-serif; cursor:pointer;
+}
+.cdk-overlay-container .ops-v2-menu .mat-mdc-menu-item .mat-mdc-menu-item-text { color:inherit; font:inherit; }
+.cdk-overlay-container .ops-v2-menu .mat-mdc-menu-item:not([disabled]):is(:hover,:focus-visible,.cdk-keyboard-focused) { background:#28292f; }
+.cdk-overlay-container .ops-v2-menu .mat-mdc-menu-item[disabled] { color:#85858f; cursor:not-allowed; }

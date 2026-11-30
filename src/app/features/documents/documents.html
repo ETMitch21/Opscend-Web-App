@@ -94,77 +94,26 @@
   }
 </app-settings-layout>
 
-} @else {
-  <div class="min-h-full bg-slate-50/70 px-4 py-6 sm:px-6 lg:px-8">
-    <div class="mx-auto max-w-6xl space-y-6">
-      <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Business documents</p>
-          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Document library</h1>
-          <p class="mt-2 text-sm text-slate-500">Find permanent copies of customer documents and business reports.</p>
-        </div>
-        <a routerLink="/settings/shop/documents" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Document settings</a>
-      </header>
-    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-        <label class="flex items-center gap-3 text-sm font-medium text-slate-600">Type
-          <select #typePicker (change)="selectKind(typePicker.value)" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800">
-            @for (type of types; track type.value) { <option [value]="type.value">{{ type.label }}</option> }
-          </select>
-        </label>
-        <div class="flex flex-wrap items-end gap-2">
-          <label class="text-xs font-medium text-slate-600">Search
-            <input type="search" [(ngModel)]="search" (keyup.enter)="refresh()" maxlength="100" placeholder="Reference, customer, email" class="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          </label>
-          <label class="text-xs font-medium text-slate-600">From
-            <input type="date" [(ngModel)]="dateFrom" class="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          </label>
-          <label class="text-xs font-medium text-slate-600">Through
-            <input type="date" [(ngModel)]="dateTo" class="mt-1 block rounded-lg border border-slate-200 px-3 py-2 text-sm" />
-          </label>
-          <button type="button" (click)="refresh()" [disabled]="loading()" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Search</button>
-        </div>
-        <button type="button" (click)="refresh()" [disabled]="loading()" class="rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700 disabled:opacity-50">Refresh</button>
-      </div>
-
-      @if (error()) { <p role="alert" class="mx-5 mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{{ error() }}</p> }
-      @if (!rows().length && !loading()) {
-        <div class="px-5 py-16 text-center">
-          <p class="font-semibold text-slate-700">No saved documents yet</p>
-          <p class="mt-2 text-sm text-slate-500">Documents sent by email are archived automatically. Other snapshots can be saved through the API.</p>
-        </div>
-      }
-      @if (rows().length) {
-        <div class="overflow-x-auto">
-          <table class="min-w-full divide-y divide-slate-100 text-left text-sm">
-            <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500"><tr>
-              <th class="px-5 py-3 font-semibold">Document</th>
-              <th class="px-5 py-3 font-semibold">Customer</th>
-              <th class="px-5 py-3 font-semibold">Saved</th>
-              <th class="px-5 py-3 font-semibold">Delivery</th>
-              <th class="px-5 py-3 text-right font-semibold">Actions</th>
-            </tr></thead>
-            <tbody class="divide-y divide-slate-100">
-              @for (row of rows(); track row.id) {
-                <tr class="hover:bg-slate-50/60">
-                  <td class="px-5 py-4"><div class="font-semibold text-slate-900">{{ row.documentNumber }}</div><div class="mt-1 capitalize text-xs text-slate-500">{{ row.kind.replace('-', ' ') }}</div></td>
-                  <td class="px-5 py-4 text-slate-600">{{ row.customerName || '—' }}</td>
-                  <td class="px-5 py-4 text-slate-600">{{ row.createdAt | date:'mediumDate' }}</td>
-                  <td class="px-5 py-4 text-slate-600">
-                    @if (row.deliveries.length) { {{ row.deliveries[0].status }} · {{ row.deliveries[0].recipient }} }
-                    @else { Not emailed }
-                  </td>
-                  <td class="px-5 py-4 text-right"><div class="flex justify-end gap-2"><button type="button" (click)="preview(row)" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50">Preview</button><button type="button" (click)="download(row)" [disabled]="!!busyId()" class="rounded-lg bg-slate-900 px-3 py-2 font-semibold text-white disabled:opacity-50">Download</button></div></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
-      }
-      @if (loading()) { <p class="px-5 py-6 text-center text-sm text-slate-500">Loading documents…</p> }
-      @if (cursor() && !loading()) { <div class="border-t border-slate-100 p-4 text-center"><button type="button" (click)="loadMore()" class="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700">Load more</button></div> }
-    </div>
-  </div>
-</div>
-
+ } @else {
+ <section class="ops-tools document-workspace">
+ <header class="tools-heading"><h1>Document library</h1><a mat-stroked-button class="secondary tools-action" routerLink="/settings/shop/documents">Document settings</a></header>
+ <div class="tools-filter">
+ <mat-select class="tools-select" aria-label="Document type" [value]="kind()" (selectionChange)="selectKind($event.value)" panelClass="ops-select-panel">@for (type of types; track type.value) { <mat-option [value]="type.value">{{ type.label }}</mat-option> }</mat-select>
+ <input type="search" aria-label="Search documents" [(ngModel)]="search" (keyup.enter)="refresh()" maxlength="100" placeholder="Reference, customer, email" />
+ <input type="date" aria-label="From date" [(ngModel)]="dateFrom" />
+ <input type="date" aria-label="Through date" [(ngModel)]="dateTo" />
+ <button mat-flat-button class="primary tools-action" type="button" (click)="refresh()" [disabled]="loading()">Search</button>
+ </div>
+ @if (error()) { <p role="alert" class="tools-error">{{ error() }}</p> }
+ @if (!rows().length && !loading()) { <div class="tools-empty">No saved documents yet</div> }
+ <div class="tools-files">
+ @for (row of rows(); track row.id) {
+ <article class="tools-file">
+ <button type="button" class="tools-file-preview" (click)="preview(row)" [attr.aria-label]="'Preview ' + row.documentNumber"><svg width="32" height="38" viewBox="0 0 32 38" fill="none" aria-hidden="true"><path d="M6 1H21L30 10V35H6Z M21 1V10H30 M11 18H25 M11 23H25 M11 28H21" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>PDF</span></button>
+ <div class="tools-file-body"><strong>{{ row.documentNumber }}</strong><span class="capitalize">{{ row.kind.replace('-', ' ') }}</span><span>{{ row.customerName || '—' }} · {{ row.createdAt | date:'mediumDate' }}</span><span class="tools-delivery">@if (row.deliveries.length) { {{ row.deliveries[0].status }} · {{ row.deliveries[0].recipient }} } @else { Not emailed }</span><div class="tools-filter"><button mat-stroked-button class="secondary tools-action" type="button" (click)="preview(row)">Preview</button><button mat-stroked-button class="secondary tools-action" type="button" (click)="download(row)" [disabled]="!!busyId()">Download</button></div></div>
+ </article> }
+ </div>
+ @if (loading()) { <p class="tools-empty">Loading documents…</p> }
+ @if (cursor() && !loading()) { <button mat-stroked-button class="secondary tools-action" type="button" (click)="loadMore()">Load more</button> }
+ </section>
 }

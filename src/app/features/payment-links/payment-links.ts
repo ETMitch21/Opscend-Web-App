@@ -1,20 +1,23 @@
+import { OpsSearch } from '../../core/ui/ops-search';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { Link2, Plus, RefreshCw, Search, CircleCheck, Ban, Copy, ExternalLink, Loader2, CreditCard, X, Trash2, OpscendIconComponent } from '../../core/ui/opscend-icon/index';
+import { Link2, Plus, RefreshCw, Search, CircleCheck, Ban, Copy, ExternalLink, Loader2, CreditCard, X, Trash2, MoreHorizontalIcon, OpscendIconComponent } from '../../core/ui/opscend-icon/index';
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 import { AppConfigService } from '../../core/app-config/app-config.service';
 
 type Item = { name: string; price: number | null; quantity: number };
 type PaymentLink = { id: string; url: string; active: boolean; created: number; paidCount: number; items: { name: string; quantity: number; unitAmountCents: number }[] };
-@Component({ selector: 'app-payment-links', standalone: true, imports: [CommonModule, FormsModule, OpscendIconComponent, TablePagination, TablePageSize], templateUrl: './payment-links.html', changeDetection: ChangeDetectionStrategy.Eager,
- styleUrl: './payment-links.css' })
+@Component({ selector: 'app-payment-links', standalone: true, imports: [CommonModule, FormsModule, OpscendIconComponent, TablePagination, OpsSearch, MatButtonModule, MatTableModule, MatMenuModule], templateUrl: './payment-links.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrls: ['../finance-workspace.css', './payment-links.css'] })
 export class PaymentLinks implements OnInit {
-  readonly icons = { Link2, Plus, RefreshCw, Search, CircleCheck, Ban, Copy, ExternalLink, Loader2, CreditCard, X, Trash2 };
+  readonly icons = { Link2, Plus, RefreshCw, Search, CircleCheck, Ban, Copy, ExternalLink, Loader2, CreditCard, X, Trash2, MoreHorizontalIcon };
   readonly tablePagination = inject(TablePaginationStateService);
   readonly search = signal('');
   readonly filter = signal<'all' | 'active' | 'used'>('all');
@@ -35,6 +38,9 @@ export class PaymentLinks implements OnInit {
   linkStatus(link: PaymentLink): 'active' | 'used' | 'inactive' { return link.paidCount > 0 ? 'used' : link.active ? 'active' : 'inactive'; }
   linkTotalCents(link: PaymentLink): number { return link.items.reduce((sum, i) => sum + (i.unitAmountCents || 0) * (i.quantity || 0), 0); }
   linkItemSummary(link: PaymentLink): string { return link.items.length ? link.items.map(i => `${i.name}${i.quantity > 1 ? ' × ' + i.quantity : ''}`).join(', ') : 'Stripe payment link'; }
+  readonly columns = ['items', 'created', 'amount', 'status', 'actions'];
+  readonly pageLinks = computed(() => this.tablePagination.slice('payment-links', this.filteredLinks()));
+  trackLink(_: number, link: PaymentLink): string { return link.id; }
   private readonly http = inject(HttpClient);
   private readonly config = inject(AppConfigService);
   readonly loading = signal(false);

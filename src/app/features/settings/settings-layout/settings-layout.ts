@@ -1,3 +1,4 @@
+import { MatButtonModule } from '@angular/material/button';
 
 import { Component, Input, OnDestroy, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-settings-layout',
   standalone: true,
-  imports: [RouterLink, OpscendIconComponent],
+  imports: [RouterLink, OpscendIconComponent, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './settings-layout.html',
 })

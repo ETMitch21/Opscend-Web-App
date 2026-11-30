@@ -1,3 +1,7 @@
+import { MatTableModule } from '@angular/material/table';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatButtonModule } from '@angular/material/button';
+import { OpsSearch } from '../../core/ui/ops-search';
 import { CommonModule, DatePipe, TitleCasePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -19,7 +23,6 @@ import {
 } from '../../core/purchase-orders/purchase-orders.model';
 
 import { TablePagination } from '../../shared/table-pagination/table-pagination';
-import { TablePageSize } from '../../shared/table-pagination/table-page-size';
 import { TablePaginationStateService } from '../../shared/table-pagination/table-pagination-state.service';
 
 type PurchaseOrderView =
@@ -34,8 +37,8 @@ type PurchaseOrderView =
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
-  imports: [
-    TablePagination, TablePageSize,
+  imports: [MatTableModule, MatMenuModule, MatButtonModule, OpsSearch,
+    TablePagination,
     CommonModule,
     FormsModule,
     RouterLink,
@@ -47,6 +50,7 @@ type PurchaseOrderView =
   templateUrl: './purchase-orders.html',
 })
 export class PurchaseOrders implements OnInit {
+  readonly catalogColumns = ['order', 'supplier', 'status', 'items', 'total', 'dates', 'actions'];
   readonly tablePagination = inject(TablePaginationStateService);
   private readonly purchaseOrderStore = inject(PurchaseOrderStore);
   private readonly router = inject(Router);

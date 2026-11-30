@@ -1,3 +1,5 @@
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
 
 import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -28,7 +30,7 @@ import { SettingsLayoutComponent } from '../settings-layout/settings-layout';
 @Component({
   selector: 'app-repair-pricing-types',
   standalone: true,
-  imports: [
+  imports: [MatSelectModule, MatButtonModule,
     ReactiveFormsModule,
     OpscendIconComponent,
     SettingsLayoutComponent

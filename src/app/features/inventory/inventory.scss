@@ -1,0 +1,3 @@
+@use '../commerce-list';
+
+::ng-deep .ops-v2-main:has(app-inventory) { padding:0; background:#101113; }

@@ -2,6 +2,7 @@
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ViewEncapsulation,
   Component,
   OnDestroy,
   OnInit,
@@ -9,6 +10,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { MatSelectModule } from '@angular/material/select';
+import { MatMenuModule } from '@angular/material/menu';
+import { OpsSearch } from '../../core/ui/ops-search/index';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -82,9 +86,10 @@ interface TaskDraft {
 @Component({
   selector: 'app-work-queue',
   standalone: true,
-  imports: [CommonModule, FormsModule, OpscendIconComponent],
+  imports: [CommonModule, FormsModule, OpscendIconComponent, MatSelectModule, MatMenuModule, OpsSearch],
   templateUrl: './work-queue.html',
   styleUrl: './work-queue.scss',
+  encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkQueue implements OnInit, OnDestroy {
@@ -1154,7 +1159,14 @@ export class WorkQueue implements OnInit, OnDestroy {
     }
   }
 
+  isClosed(item: WorkQueueItem): boolean {
+    return ['completed', 'dismissed', 'resolved'].includes(item.status);
+  }
+
   dueLabel(item: WorkQueueItem): string {
+    if (this.isClosed(item)) {
+      return item.resolvedAt ? `Closed ${this.formatDateTime(item.resolvedAt)}` : 'Closed';
+    }
     if (item.status === 'snoozed' && item.snoozedUntil) {
       return `Snoozed until ${this.formatDateTime(item.snoozedUntil)}`;
     }
@@ -1178,6 +1190,7 @@ export class WorkQueue implements OnInit, OnDestroy {
   }
 
   dueClass(item: WorkQueueItem): string {
+    if (this.isClosed(item)) return 'text-slate-500';
     if (this.isOverdue(item)) return 'text-rose-700';
     if (item.dueAt && new Date(item.dueAt).getTime() - Date.now() < 86_400_000) {
       return 'text-amber-700';
