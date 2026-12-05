@@ -189,6 +189,7 @@
                     >
                       {{ conversationTitle(conversation) }}
                     </p>
+                    @if (conversation.appName) { <span class="shrink-0 text-[10px] font-semibold text-brand">{{ conversation.appName }}</span> }
                     @if (conversation.priority === 'urgent' || conversation.priority === 'high') {
                       <span
                         class="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -261,7 +262,7 @@
                       <span>{{ conversation.customerEmail }}</span>
                     }
                     @if (!conversation.customerPhone && !conversation.customerEmail) {
-                      <span>Customer conversation</span>
+                      <span>{{ conversation.appName ? conversation.appName + " · Private conversation" : "Customer conversation" }}</span>
                     }
                   </div>
                 </div>
@@ -269,7 +270,7 @@
             </div>
 
             <div class="flex shrink-0 items-center gap-2">
-              <button type="button" class="inbox-icon-button" (click)="detailsOpen.set(!detailsOpen())" [attr.aria-expanded]="detailsOpen()" title="Conversation details" aria-label="Conversation details">
+              <button type="button" [hidden]="!!conversation.appName" class="inbox-icon-button" (click)="detailsOpen.set(!detailsOpen())" [attr.aria-expanded]="detailsOpen()" title="Conversation details" aria-label="Conversation details">
                 <lucide-icon [name]="icons.UserRound" [size]="18"></lucide-icon>
               </button>
               @if (conversation.status === 'archived') {
@@ -307,7 +308,7 @@
                 type="button"
                 class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-md border border-[var(--inbox-border)] bg-[var(--inbox-surface)] text-[var(--inbox-muted)] transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-50"
                 [disabled]="conversationActionRunning()"
-                (click)="deleteSelectedConversation()"
+                [hidden]="!!conversation.appName" (click)="deleteSelectedConversation()"
                 title="Delete conversation"
                 aria-label="Delete conversation"
               >
@@ -505,6 +506,10 @@
             </div>
           }
 
+          @if (conversation.appName) {
+            <div class="mb-2 text-xs font-medium text-brand">{{ conversation.appName }} · Private — replies are never sent to the customer.</div>
+            @if (!conversation.appReplyAvailable) { <p class="text-xs text-[var(--inbox-muted)]">Representative access has ended.</p> }
+          } @else {
           <div class="inbox-channels flex flex-wrap items-center gap-2">
             @if (conversation.webChatEnabled) {
               <button
@@ -587,6 +592,7 @@
             }
           </div>
 
+          }
           @if (activeChannel() === 'email') {
             <input
               type="text"
@@ -599,7 +605,7 @@
 
           <div class="inbox-compose-tools flex items-center justify-between gap-2">
             <div class="flex items-center gap-1">
-              @if (activeChannel() !== 'note') {
+              @if (activeChannel() !== 'note' && activeChannel() !== 'app') {
                 <div class="relative">
                   <button
                     type="button"
@@ -713,7 +719,7 @@
         }
       </div>
 
-      <aside class="inbox-details h-full min-h-0 overflow-y-auto overscroll-contain border-l border-[var(--inbox-border)] px-3 py-3" [class.hidden]="!detailsOpen()">
+      <aside class="inbox-details h-full min-h-0 overflow-y-auto overscroll-contain border-l border-[var(--inbox-border)] px-3 py-3" [class.hidden]="!detailsOpen() || !!conversation.appName">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-sm font-semibold text-[var(--inbox-text)]">Conversation details</h3>
           <button type="button" class="inbox-icon-button" (click)="detailsOpen.set(false)" aria-label="Close conversation details"><lucide-icon [name]="icons.X" [size]="16"></lucide-icon></button>

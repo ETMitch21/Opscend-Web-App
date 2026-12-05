@@ -91,8 +91,13 @@ export class OpscendAppsSettings implements OnInit {
     this.secretDrafts.set({});
   }
 
+  hasNewPermissions(app: OpscendApp): boolean {
+    return !!app.installed && app.manifest.permissions.some(p => !app.installation?.grantedScopes.includes(p));
+  }
+
   async install(app: OpscendApp): Promise<void> {
     if (!this.canManage() || this.working()) return;
+    if (this.hasNewPermissions(app) && !window.confirm('Grant the newly requested permissions shown in Access & permissions?')) return;
     const reEnabling = app.installation?.status === 'disabled';
     this.working.set(true);
     try {
@@ -195,6 +200,8 @@ export class OpscendAppsSettings implements OnInit {
       'customers:read': 'View customer records',
       'customers:write': 'Update customer records',
       'communications:send': 'Send customer communications',
+      'conversations:read': 'Read this app’s private conversations',
+      'conversations:write': 'Create and write this app’s private conversations',
     };
     return labels[permission] ?? permission.replace(':', ' · ').replaceAll('_', ' ');
   }

@@ -254,16 +254,19 @@
                 <h3 class="settings-card-title">Access & permissions</h3>
                 <p class="settings-card-description">What this app can access inside this shop.</p>
               </div>
-              <span class="rounded-full bg-app-surface-muted px-2.5 py-1 text-[10px] font-semibold text-app-text-muted">{{ app.installed ? 'Granted' : 'Requested' }}</span>
+              <span class="rounded-full bg-app-surface-muted px-2.5 py-1 text-[10px] font-semibold text-app-text-muted">{{ hasNewPermissions(app) ? 'Update required' : app.installed ? 'Granted' : 'Requested' }}</span>
             </div>
             <div class="settings-card-body">
+              @if (hasNewPermissions(app)) {
+                <button type="button" class="settings-primary-action mb-3 cursor-pointer" [disabled]="!canManage() || working()" (click)="install(app)">Review and grant permissions</button>
+              }
               <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                 @for (permission of app.manifest.permissions; track permission) {
                   <div class="flex items-start gap-2 rounded-xl border border-app-border bg-app-surface-muted/35 p-3">
                     <lucide-icon [name]="icons.Shield" class="mt-0.5 h-4 w-4 shrink-0 text-brand"></lucide-icon>
                     <div class="min-w-0">
                       <p class="text-xs font-semibold text-app-text">{{ permissionLabel(permission) }}</p>
-                      <p class="mt-0.5 break-all text-[9.5px] font-mono text-app-text-muted">{{ permission }}</p>
+                      <p class="mt-0.5 break-all text-[9.5px] font-mono text-app-text-muted">{{ permission }} @if (app.installed && !app.installation?.grantedScopes?.includes(permission)) { <span class="text-brand">· New</span> }</p>
                     </div>
                   </div>
                 }

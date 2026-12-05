@@ -1,7 +1,7 @@
 
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { AppsService } from '../../../core/apps/service';
 
@@ -33,6 +33,7 @@ export class EmbeddedApp implements OnInit, OnDestroy {
   @ViewChild('appFrame') frame?: ElementRef<HTMLIFrameElement>;
   private readonly route = inject(ActivatedRoute);
   private readonly apps = inject(AppsService);
+  private readonly router = inject(Router);
   readonly error = signal('');
   readonly title = signal('App');
   readonly frameUrl = signal<SafeResourceUrl | null>(null);
@@ -73,6 +74,11 @@ export class EmbeddedApp implements OnInit, OnDestroy {
   private async onMessage(event: MessageEvent): Promise<void> {
     if (!this.origin || event.origin !== this.origin || event.source !== this.frame?.nativeElement.contentWindow) return;
     if (!event.data || event.data.protocol !== 'opscend-app-v1') return;
+    if (event.data.type === 'OPEN_CONVERSATION') {
+      const id = event.data.conversationId;
+      if (typeof id === 'string' && /^[a-zA-Z0-9_-]{1,120}$/.test(id)) await this.router.navigate(['/communications'], {queryParams:{conversationId:id}});
+      return;
+    }
     if (event.data.type === 'COPY_TEXT') {
       const text = event.data.text;
       const requestId = event.data.requestId;

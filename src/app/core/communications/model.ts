@@ -7,6 +7,7 @@ export type CommunicationChannel =
   | 'call'
   | 'voice'
   | 'repair_message'
+  | 'app'
   | 'contractor_message'
   | string;
 export type CommunicationDirection = 'inbound' | 'outbound' | 'internal' | 'system' | string;
@@ -136,6 +137,8 @@ export interface CommunicationWebChatContext {
 }
 
 export interface CommunicationConversation {
+  appName?: string | null;
+  appReplyAvailable?: boolean;
   id: string;
   shopId: string;
   publicRepairQuoteId: string | null;

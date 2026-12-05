@@ -176,6 +176,10 @@ export class CommunicationService {
     );
   }
 
+  sendAppMessage(id: string, body: string): Observable<CommunicationMessageResponse> {
+    return this.http.post<CommunicationMessageResponse>(`${this.baseUrl}/conversations/${encodeURIComponent(id)}/messages/app`, {body});
+  }
+
   sendEmailMessage(
     id: string,
     payload: CommunicationMessageCreate,

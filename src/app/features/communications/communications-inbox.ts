@@ -59,7 +59,7 @@ import {
 import { ToastService } from '../../core/toast/toast-service';
 import { PhonePipe } from '../../core/pipes/phone-pipe';
 
-type ComposerChannel = 'email' | 'sms' | 'web_chat' | 'repair_message' | 'note';
+type ComposerChannel = 'app' | 'email' | 'sms' | 'web_chat' | 'repair_message' | 'note';
 
 @Component({
   selector: 'app-communications-inbox',
@@ -150,7 +150,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   readonly crmContextActive = signal(false);
   readonly availableQuickReplies = computed(() => {
     const channel = this.activeChannel();
-    if (channel === 'note') return [];
+    if (channel === 'note' || channel === 'app') return [];
     const quickReplyChannel = channel === 'repair_message' ? 'sms' : channel;
     return this.quickReplies().filter((reply) => reply.isActive && (this.crmContextActive() || reply.category !== 'CRM') && reply.channels.includes(quickReplyChannel));
   });
@@ -354,7 +354,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
     requestedChannel: ComposerChannel | null,
   ): void {
     const conversation = this.selectedConversation();
-    if (!conversation || !requestedChannel) return;
+    if (!conversation || !requestedChannel || conversation.appName) return;
 
     if (requestedChannel === 'note') {
       this.activeChannel.set('note');
@@ -480,7 +480,8 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
         }
       }
 
-      if (this.activeChannel() !== 'note' && this.activeChannel() !== 'repair_message') {
+      if (threadResponse.data.appName) this.activeChannel.set('app');
+      if (this.activeChannel() !== 'app' && this.activeChannel() !== 'note' && this.activeChannel() !== 'repair_message') {
         if (this.activeChannel() === 'web_chat' && !this.canSendWebChat(threadResponse.data)) {
           this.activeChannel.set(this.canSendSms(threadResponse.data) ? 'sms' : 'email');
         }
@@ -844,7 +845,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
     this.suggestedReply.set(null);
     this.selectedConversation.set(conversation);
     this.activeChannel.set(
-      conversation.lastMessageChannel === 'web_chat' && this.canSendWebChat(conversation)
+      conversation.appName ? 'app' : conversation.lastMessageChannel === 'web_chat' && this.canSendWebChat(conversation)
         ? 'web_chat'
         : this.canSendSms(conversation)
           ? 'sms'
@@ -891,7 +892,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   async sendMessage(): Promise<void> {
     const conversation = this.selectedConversation();
     const body = this.composeBody().trim();
-    const channel = this.activeChannel();
+    const channel = conversation?.appName ? 'app' : this.activeChannel();
 
     const pendingFiles = this.pendingAttachments();
     const hasAttachmentPayload = channel === 'web_chat' && pendingFiles.length > 0;
@@ -943,7 +944,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
       };
 
       const response = await firstValueFrom(
-        channel === 'email'
+        channel === 'app' ? this.communicationApi.sendAppMessage(conversation.id, body) : channel === 'email'
           ? this.communicationApi.sendEmailMessage(conversation.id, request)
           : channel === 'web_chat'
             ? this.communicationApi.sendWebChatMessage(conversation.id, request)
@@ -974,11 +975,11 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
       this.composeBody.set('');
       this.pendingAttachments.set([]);
       if (channel === 'email') this.composeSubject.set('');
-      this.toast.success(channel === 'email' ? 'Email sent' : channel === 'web_chat' ? 'Web chat sent' : channel === 'repair_message' ? 'Repair message sent' : 'SMS sent');
+      this.toast.success(channel === 'app' ? 'Reply sent' : channel === 'email' ? 'Email sent' : channel === 'web_chat' ? 'Web chat sent' : channel === 'repair_message' ? 'Repair message sent' : 'SMS sent');
     } catch (error) {
       console.error(error);
-      this.toast.error(channel === 'email' ? 'Could not send email' : channel === 'web_chat' ? 'Could not send web chat' : channel === 'repair_message' ? 'Could not send repair message' : 'Could not send SMS');
-      this.error.set(channel === 'email' ? 'Could not send email.' : channel === 'web_chat' ? 'Could not send web chat.' : channel === 'repair_message' ? 'Could not send repair message.' : 'Could not send SMS.');
+      this.toast.error(channel === 'app' ? 'Could not send reply' : channel === 'email' ? 'Could not send email' : channel === 'web_chat' ? 'Could not send web chat' : channel === 'repair_message' ? 'Could not send repair message' : 'Could not send SMS');
+      this.error.set(channel === 'app' ? 'Could not send reply.' : channel === 'email' ? 'Could not send email.' : channel === 'web_chat' ? 'Could not send web chat.' : channel === 'repair_message' ? 'Could not send repair message.' : 'Could not send SMS.');
     } finally {
       this.sending.set(false);
     }
@@ -1361,6 +1362,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   setChannel(channel: ComposerChannel): void {
+    if (this.selectedConversation()?.appName) return;
     if (this.activeChannel() === 'web_chat' && channel !== 'web_chat') {
       void this.stopWebChatTyping();
     }
@@ -1390,7 +1392,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   onComposerKeydown(event: KeyboardEvent): void {
-    if (event.key === '/' && !this.composeBody().trim() && this.activeChannel() !== 'note') {
+    if (event.key === '/' && !this.composeBody().trim() && this.activeChannel() !== 'note' && this.activeChannel() !== 'app') {
       event.preventDefault();
       this.quickRepliesOpen.set(true);
     }
@@ -1466,19 +1468,20 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   canSendEmail(conversation: CommunicationConversation): boolean {
-    return Boolean(conversation.customerEmail);
+    return !conversation.appName && Boolean(conversation.customerEmail);
   }
 
   canSendSms(conversation: CommunicationConversation): boolean {
-    return Boolean(conversation.customerPhone && conversation.smsEnabled);
+    return !conversation.appName && Boolean(conversation.customerPhone && conversation.smsEnabled);
   }
 
   canSendWebChat(conversation: CommunicationConversation): boolean {
-    return Boolean(conversation.webChatEnabled && conversation.webChatState !== 'closed');
+    return !conversation.appName && Boolean(conversation.webChatEnabled && conversation.webChatState !== 'closed');
   }
 
   canSendActiveChannel(conversation: CommunicationConversation): boolean {
     if (conversation.status === 'archived') return false;
+    if (conversation.appName) return !!conversation.appReplyAvailable;
     if (this.activeChannel() === 'note') return true;
     if (this.activeChannel() === 'repair_message') return Boolean(conversation.repairId);
 
@@ -1506,6 +1509,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   activeChannelUnavailableText(conversation: CommunicationConversation): string | null {
+    if (conversation.appName) return conversation.appReplyAvailable ? null : "Representative access has ended.";
     if (conversation.status === 'archived') return 'Reopen this conversation before sending a message.';
     if (this.activeChannel() === 'note') return null;
 
@@ -1531,6 +1535,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   composePlaceholder(conversation: CommunicationConversation): string {
     const unavailable = this.activeChannelUnavailableText(conversation);
     if (unavailable) return unavailable;
+    if (conversation.appName) return 'Reply to representative…';
     if (this.activeChannel() === 'note') return 'Add an internal note...';
     if (this.activeChannel() === 'web_chat') return 'Reply in website chat...';
     if (this.activeChannel() === 'repair_message') return 'Send a message in the repair thread...';
@@ -1548,6 +1553,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   conversationSubtitle(conversation: CommunicationConversation): string {
+    if (conversation.appName) return conversation.appName + " · Private";
     const quoteCount = conversation.relatedQuotes?.length ?? (conversation.quote ? 1 : 0);
     const repairCount = conversation.relatedRepairs?.length ?? (conversation.repair ? 1 : 0);
 
@@ -1560,6 +1566,7 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
   }
 
   channelLabel(channel: CommunicationChannel | null | undefined): string {
+    if (channel === "app") return "App conversation";
     if (channel === 'sms') return 'SMS';
     if (channel === 'email') return 'Email';
     if (channel === 'web_chat') return 'Web Chat';
@@ -1972,6 +1979,8 @@ export class CommunicationsInbox implements OnInit, OnDestroy {
     return [
       conversation.id,
       conversation.status,
+      conversation.appName ?? '',
+      conversation.appReplyAvailable ?? false,
       conversation.customerId ?? '',
       conversation.customerName ?? '',
       conversation.customerEmail ?? '',
