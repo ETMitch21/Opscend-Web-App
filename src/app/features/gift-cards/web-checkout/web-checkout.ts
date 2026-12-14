@@ -33,16 +33,11 @@ export class GiftCardWebCheckout implements OnInit {
   private clearCard(){this.card?.destroy();this.card=null;this.stripe=null;this.secret=null;this.ready.set(false);this.mounted.set(false);}
   private current(g:number){return !this.destroyed&&this.generation===g&&(!this.staff||this.initialShop===this.auth.getCurrentUser()?.shopId);}
   async load(){const g=this.generation;try{const data=await firstValueFrom(this.http.get<Info>(`${this.base}${this.staff?'/info':''}`));if(!this.current(g))return;this.info.set(data);this.amount.set(data.amounts.includes(5000)?5000:data.amounts[0]);
-      // Keep the original checkout identity across a page reload. Never persist card details or a client secret.
-      try{const saved=JSON.parse(sessionStorage.getItem(this.storageKey)||'null');if(saved&&typeof saved.requestId==='string'&&/^[a-f0-9-]{36}$/i.test(saved.requestId)&&typeof saved.email==='string'&&data.amounts.includes(saved.amountCents)){this.requestId=saved.requestId;this.amount.set(saved.amountCents);this.email.set(saved.email);this.attempted.set(true);}}catch{/* storage can be unavailable */}
-      if(this.attempted()) {
-        const result=await this.readResult().catch(()=>null);
-        if(this.current(g)&&!result?.issued&&!result?.blocked) {if(result?.paymentState==='succeeded'||result?.paymentState==='processing'){this.paid.set(true);void this.poll();}else await this.start();}
-      }
+      // Fresh checkout on every mount; paid sales are still fulfilled by the server.
+      try{sessionStorage.removeItem(this.storageKey);}catch{/* storage unavailable */}
     }catch{if(this.current(g))this.error.set('Gift cards are unavailable for this shop.');}}
-  private remember(){try{sessionStorage.setItem(this.storageKey,JSON.stringify({requestId:this.requestId,amountCents:this.amount(),email:this.email().trim()}));}catch{/* checkout can still finish in this tab */}}
   validEmail(){return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(this.email().trim());}
-  async start(){if(this.busy()||!this.info()?.canPurchase||!this.validEmail()||this.paid()||this.result()?.issued)return;const g=this.generation;this.busy.set(true);this.error.set('');this.cardError.set('');this.attempted.set(true);this.remember();this.clearCard();
+  async start(){if(this.busy()||!this.info()?.canPurchase||!this.validEmail()||this.paid()||this.result()?.issued)return;const g=this.generation;this.busy.set(true);this.error.set('');this.cardError.set('');this.attempted.set(true);this.clearCard();
     try{const res=await firstValueFrom(this.http.post<Checkout>(`${this.base}/start`,{requestId:this.requestId,amountCents:this.amount(),email:this.email().trim()}));if(!this.current(g))return;
       if(res.status==='canceled'){this.resetCanceled();return;}
       if(res.status==='succeeded'||res.status==='processing'){this.paid.set(true);return;}
@@ -60,11 +55,19 @@ export class GiftCardWebCheckout implements OnInit {
     try{while(this.current(g)&&this.paid()&&!this.result()?.issued&&!this.result()?.blocked){
       try{const res=await this.readResult();if(!res||res.issued||res.blocked){this.error.set('');return;}if(res.paymentState==='requires_payment_method'||res.paymentState==='requires_confirmation'||res.paymentState==='requires_action'){this.paid.set(false);this.error.set('Payment was not completed. Please try again.');return;}if(res.paymentState==='canceled'){this.resetCanceled();return;}}catch{/* temporary network failure; retain the same checkout identity */}
       if(!this.current(g))return;
-      if(++attempt===10)this.error.set('Your payment is being confirmed. You can leave this page open or return to it in this tab. Please do not pay again.');
+      if(++attempt===10)this.error.set('Your payment is being confirmed. Please do not pay again. Your gift card will be emailed once issued.');
       await new Promise(resolve=>setTimeout(resolve,attempt<8?2500:10000));
     }}finally{if(this.current(g))this.busy.set(false);}
   }
-  private resetCanceled(){this.clearCard();this.requestId=crypto.randomUUID();this.attempted.set(false);this.paid.set(false);this.result.set(null);this.error.set('Payment was canceled. You can try again.');try{sessionStorage.removeItem(this.storageKey);}catch{/* storage unavailable */}}
-  newPurchase(){if(!this.result()?.issued)return;this.clearCard();this.requestId=crypto.randomUUID();this.attempted.set(false);this.paid.set(false);this.result.set(null);this.email.set('');this.error.set('');try{sessionStorage.removeItem(this.storageKey);}catch{/* storage unavailable */}}
+  private resetCanceled(){this.generation++;this.clearCard();this.requestId=crypto.randomUUID();this.attempted.set(false);this.paid.set(false);this.result.set(null);this.error.set('');this.cardError.set('');this.busy.set(false);}
+  async cancelPurchase():Promise<boolean>{
+    if(this.busy()||this.paid()||this.result()?.issued||this.result()?.blocked)return false;
+    if(!this.attempted())return true;
+    const g=this.generation;this.busy.set(true);this.error.set('');
+    try{const res=await firstValueFrom(this.http.post<{canceled:boolean}>(`${this.base}/cancel`,{requestId:this.requestId}));if(!this.current(g)||!res.canceled)return false;this.resetCanceled();return true;}
+    catch{if(this.current(g)){this.error.set('Unable to cancel this payment. It may already be processing. Please check with the shop before paying again.');}return false;}
+    finally{if(this.current(g))this.busy.set(false);}
+  }
+  newPurchase(){if(!this.result()?.issued)return;this.resetCanceled();this.email.set('');}
   async lookup(){if(this.staff||this.balanceBusy())return;this.balanceBusy.set(true);this.balance.set(null);this.balanceError.set('');try{const res=await firstValueFrom(this.http.post<Balance>(`${this.base}/balance`,{code:this.balanceCode().trim()}));if(!this.destroyed){this.balance.set(res);this.balanceCode.set('');}}catch{if(!this.destroyed)this.balanceError.set('Card not found or unavailable. Check the number and contact the shop if needed.');}finally{if(!this.destroyed)this.balanceBusy.set(false);}}
 }

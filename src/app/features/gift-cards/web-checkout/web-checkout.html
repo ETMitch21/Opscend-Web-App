@@ -15,6 +15,7 @@
         <div #cardHost class="stripe-host" [hidden]="!attempted()||paid()||!!result()?.issued||!!result()?.blocked"></div>
         @if(cardError()){<p class="error" role="alert">{{cardError()}}</p>}
         @if(mounted()&&!paid()){<button type="button" [disabled]="busy()||!ready()" (click)="pay()">Pay {{amount()/100 | currency:'USD'}}</button><small>Card details are collected securely by Stripe.</small>}
+        @if(attempted()&&!paid()&&!result()?.issued&&!result()?.blocked){<button type="button" class="secondary" [disabled]="busy()" (click)="cancelPurchase()">{{staff?'Cancel payment':'Change amount or email'}}</button>}
         @if(error()){<p role="alert" class="error">{{error()}}</p>} @if(busy()&&!paid()){<p role="status">Processing…</p>}
       </section>
     } @else {<section><h2>Online sales are currently unavailable</h2><p>You can still check the balance of an existing gift card.</p></section><div #cardHost hidden></div>}

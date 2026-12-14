@@ -35,6 +35,7 @@ export class GiftCardService {
     } catch { if (seq === this.sequence) this.status.set(null); }
   }
   issueComplimentary(input:{requestId:string;amountCents:number;reason:string}) {return firstValueFrom(this.http.post<{shopId:string;card:GiftCard;code:string}>(`${this.base}/cards/complimentary`,input));}
+  cancelWebSale(id:string){return firstValueFrom(this.http.post<{canceled:boolean}>(`${this.base}/web-sales/cancel-row`,{id}));}
   webReport() {return firstValueFrom(this.http.get<GiftCardWebReport>(`${this.base}/web-sales/report`));}
   recoverWebSale(id:string){return firstValueFrom(this.http.post<{issued:boolean;blocked:boolean;code:string|null;deliveryState:string}>(`${this.base}/web-sales/recover-row`,{id}));}
   previewOrder(input:{orderId:string;code:string;requestedCents:number}) { return firstValueFrom(this.http.post<GiftCardOrderPreview>(`${this.base}/order-preview`,input)); }
