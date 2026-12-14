@@ -83,6 +83,6 @@ export class App implements OnInit, OnDestroy {
     const path = String(url || '').split('?')[0] || '';
     this.standalonePublicRoute =
       path === '/portal' ||
-      path.startsWith('/portal/');
+      path.startsWith('/portal/') || path.startsWith('/gift-cards/buy/');
   }
 }

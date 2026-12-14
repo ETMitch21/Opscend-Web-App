@@ -1,0 +1,54 @@
+<section id="bui" class="finance-workspace">
+  <header class="finance-heading"><h1>Gift Cards</h1><span class="finance-muted">{{status() ? (status()?.environment === 'live' ? (status()?.testOnly?'Payments unavailable':'Live') : 'Sandbox · no real funds') : ''}}</span><button matButton class="finance-button secondary" type="button" [disabled]="loading()" (click)="load()"><lucide-icon [name]="icons.RefreshCw" [size]="16"></lucide-icon><span>Refresh</span></button>@if(canSell()){<a matButton class="finance-button primary" routerLink="/gift-cards/sell">Sell gift card</a>} @if(status()?.available){<a matButton class="finance-button secondary" [href]="'/gift-cards/buy/'+status()?.shopSlug" target="_blank" rel="noopener">Customer page</a>} <button matButton class="finance-button secondary" type="button" [disabled]="webReportBusy()" (click)="loadWebReport()">Sales report</button></header>
+  @if(webReportError()){<p class="finance-danger">{{webReportError()}}</p>}
+  @if(webReport();as report){@if(report.shopId===status()?.shopId){<section class="finance-stats"><article class="finance-stat"><div><small>Gross captured</small><strong>{{report.grossCapturedCents/100 | currency:'USD'}}</strong></div></article><article class="finance-stat"><div><small>Issued value</small><strong>{{report.issuedCents/100 | currency:'USD'}}</strong></div></article><article class="finance-stat"><div><small>Paid, pending issuance</small><strong>{{report.pending}}</strong></div></article><article class="finance-stat"><div><small>Payment review</small><strong>{{report.blocked}}</strong></div></article></section><div class="finance-alert">Outstanding stored value: {{report.remainingValueCents===null?'Unavailable':(report.remainingValueCents/100 | currency:'USD')}}. Gross captures do not subtract external refunds or disputes.</div><div class="finance-toolbar"><h3>Recent paid web sales</h3><button matButton class="finance-button secondary" type="button" (click)="webReport.set(null);recoveredWebCode.set('')">Close report</button></div>@if(recoveredWebCode()){<p>Recovered card number: <code>{{recoveredWebCode()}}</code> — copy privately.</p>}@for(row of report.rows;track row.id){<div class="gc-transaction"><div><strong>{{row.orderNumber}} · {{row.amountCents/100 | currency:'USD'}}</strong><small>{{row.createdAt | date:'medium'}} · {{row.deliveryState}}</small></div><div>{{row.blocked?'Review required':row.issued?'Issued':row.paid?'Paid · pending':'Awaiting payment'}} @if(canSell()&&!row.issued&&!row.blocked){<button matButton class="finance-button secondary" [disabled]="webReportBusy()" (click)="recoverPaidSale(row.id)">Recover</button>}</div></div>}}}
+  @if (status()?.available && !status()?.enabled) { <div class="finance-alert">New issuance is disabled. Existing balances remain available.</div> }
+  @if (error()) { <div class="finance-alert error" role="alert">{{error()}}</div> }
+  @if (loaded() && !complete()) { <div class="finance-alert">Showing the first 500 cards at most. Program totals are unavailable; exact card lookup still works.</div> }
+  <section class="finance-stats">
+    <article class="finance-stat"><lucide-icon [name]="icons.WalletCardsIcon" [size]="20"></lucide-icon><div><small>Remaining value</small><strong>{{loaded() && complete() && balance() !== null ? ((balance() ?? 0)/100 | currency:'USD') : '—'}}</strong></div></article>
+    <article class="finance-stat"><lucide-icon [name]="icons.CreditCard" [size]="20"></lucide-icon><div><small>Total cards</small><strong>{{loaded() && complete() ? cards().length : '—'}}</strong></div></article>
+    <article class="finance-stat"><lucide-icon [name]="icons.CircleCheck" [size]="20"></lucide-icon><div><small>Active with balance</small><strong>{{loaded() && complete() ? activeCount() : '—'}}</strong></div></article>
+    <article class="finance-stat"><lucide-icon [name]="icons.CreditCard" [size]="20"></lucide-icon><div><small>Zero balance</small><strong>{{loaded() && complete() ? depletedCount() : '—'}}</strong></div></article>
+  </section>
+  <div class="finance-toolbar gc-lookup"><label for="gc-code" class="finance-muted">Check balance</label><input id="gc-code" type="password" autocomplete="off" maxlength="128" [value]="code()" (input)="code.set($any($event.target).value)" (keydown.enter)="lookup()" placeholder="Scan or enter card number"/><button matButton class="finance-button secondary" type="button" [disabled]="lookupBusy() || !code().trim()" (click)="lookup()">{{lookupBusy() ? 'Checking…' : 'Check'}}</button>
+    @if (result(); as card) { <span aria-live="polite">{{card.maskedCode}} · {{card.balanceCents/100 | currency:'USD'}} · {{cardStatus(card) | titlecase}}</span> }
+    @if (lookupError()) { <span class="finance-danger" role="alert">{{lookupError()}}</span> }
+  </div>
+  <nav class="finance-tabs" aria-label="Filter gift cards">
+    <button type="button" [class.selected]="filter()==='all'" [attr.aria-pressed]="filter()==='all'" (click)="changeFilter('all')">All</button>
+    <button type="button" [class.selected]="filter()==='active'" [attr.aria-pressed]="filter()==='active'" (click)="changeFilter('active')">Active</button>
+    <button type="button" [class.selected]="filter()==='depleted'" [attr.aria-pressed]="filter()==='depleted'" (click)="changeFilter('depleted')">Depleted</button>
+    <button type="button" [class.selected]="filter()==='inactive'" [attr.aria-pressed]="filter()==='inactive'" (click)="changeFilter('inactive')">Inactive</button>
+  </nav>
+  <div class="finance-toolbar"><app-ops-search placeholder="Search last 4…" [value]="search()" (valueChange)="changeSearch($event)"></app-ops-search></div>
+  <section class="finance-table"><div class="finance-scroll" tabindex="0" aria-label="Gift cards">
+    <table mat-table [dataSource]="visible()">
+      <ng-container matColumnDef="card"><th mat-header-cell *matHeaderCellDef>Card number</th><td mat-cell *matCellDef="let row"><button type="button" class="finance-name gc-card-link" (click)="$event.stopPropagation(); openDetails(row)">{{row.maskedCode}}</button></td></ng-container>
+      <ng-container matColumnDef="balance"><th mat-header-cell *matHeaderCellDef class="finance-number">Balance</th><td mat-cell *matCellDef="let row" class="finance-number">{{row.balanceCents/100 | currency:'USD'}}</td></ng-container>
+      <ng-container matColumnDef="status"><th mat-header-cell *matHeaderCellDef>Status</th><td mat-cell *matCellDef="let row"><span class="finance-status" [class.good]="cardStatus(row)==='active'">{{cardStatus(row) | titlecase}}</span></td></ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr><tr mat-row *matRowDef="let row; columns: columns" class="gc-row" (click)="openDetails(row)"></tr>
+    </table>
+    @if (loading()) { <div class="finance-state" role="status">Loading gift cards…</div> } @else if (loaded() && !filtered().length) { <div class="finance-state">No matching gift cards.</div> }
+    </div><footer class="finance-toolbar gc-pagination"><span class="finance-muted">{{filtered().length}} {{complete() ? (filtered().length === 1 ? 'matching card' : 'matching cards') : (filtered().length === 1 ? 'matching loaded card' : 'matching loaded cards')}}</span><span class="finance-muted gc-page">Page {{page()+1}} of {{pageCount()}}</span><button matButton class="finance-button secondary" type="button" [disabled]="page()===0" (click)="page.set(page()-1)">Previous</button><button matButton class="finance-button secondary" type="button" [disabled]="page()+1>=pageCount()" (click)="page.set(page()+1)">Next</button></footer>
+  </section>
+  <dialog #panel class="gc-panel" aria-labelledby="gc-panel-title" (cancel)="cancelPanel($event)">
+    <header class="gc-panel-header"><h2 id="gc-panel-title">Gift card details</h2><button matButton class="finance-button secondary" type="button" [disabled]="panelBusy()" (click)="closePanel()" aria-label="Close">Close</button></header>
+    <div class="gc-panel-body">
+      @if (panelError()) { <div class="finance-alert error" role="alert">{{panelError()}}</div> }
+      @if (selected(); as card) {
+        <div class="gc-panel-summary"><small>{{card.maskedCode}} · {{cardStatus(card) | titlecase}}</small><strong>{{card.balanceCents/100 | currency:'USD'}}</strong></div>
+        <div class="finance-toolbar"><h3>Transactions</h3><button matButton class="finance-button secondary" type="button" [disabled]="panelBusy()" (click)="loadDetails(card.id)">Refresh</button></div>
+        @if (panelBusy() && !detail()) { <p class="finance-muted" role="status">Loading transactions…</p> }
+        @if (detail(); as data) {
+          @for (tx of data.transactions; track tx.id) {
+            <div class="gc-transaction"><div><strong>{{tx.reason | titlecase}}</strong><small>{{tx.createdAt | date:'medium'}}</small></div><div><strong>{{tx.delta/100 | currency:'USD'}}</strong><small>Balance {{tx.balanceAfter/100 | currency:'USD'}}</small></div></div>
+          } @empty { <p class="finance-muted">No ledger entries returned by the provider.</p> }
+        }
+      }
+    </div>
+    <footer class="gc-panel-footer">
+      <button matButton class="finance-button secondary" type="button" [disabled]="panelBusy()" (click)="closePanel()">Done</button>
+    </footer>
+  </dialog>
+</section>

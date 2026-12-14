@@ -60,6 +60,7 @@ import type { WorkQueueItem, WorkQueueSummary } from '../../core/work-queue/mode
 import { AiAssistant } from '../../features/ai-assistant/ai-assistant';
 import { SessionIdleService } from '../../core/auth/session-idle.service';
 import { BusinessSettingsService } from '../../core/business-settings/service';
+import { GiftCardService } from '../../core/gift-cards/gift-card.service';
 import { AppsService } from '../../core/apps/service';
 import { ShieldCheckIcon } from '../../core/ui/opscend-icon/index';
 
@@ -146,6 +147,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   private readonly sessionIdle = inject(SessionIdleService);
   private readonly businessSettings = inject(BusinessSettingsService);
   private readonly appsService = inject(AppsService);
+  private readonly giftCards = inject(GiftCardService);
   private readonly installedAppNav = signal<NavItem[]>([]);
   private readonly crmFeatureEnabled = signal(true);
   private readonly businessAccountsFeatureEnabled = signal(true);
@@ -266,6 +268,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     { label: 'CRM', route: '/crm', icon: this.crmIcon, permission: 'crm:read' },
     { label: 'Business', route: '/business-accounts', icon: this.businessAccountsIcon, permission: 'businessAccounts:read' },
     { label: 'Balances', route: '/balances', icon: this.walletCardsIcon, permission: 'orders:read' },
+    { label: 'Gift Cards', route: '/gift-cards', icon: this.walletCardsIcon, permission: 'giftCards:read' },
     { label: 'Payment Links', route: '/payment-links', icon: this.walletCardsIcon, permission: 'orders:read' },
     { label: 'Services', route: '/services', icon: this.toolboxIcon, permission: 'services:read' },
     {
@@ -372,6 +375,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
       }))
       .filter((item) => {
         if (!this.canAccess(item.permission)) return false;
+        if (item.label === 'Gift Cards' && !this.giftCards.status()?.available) return false;
         if (item.label === 'CRM' && !this.crmFeatureEnabled()) return false;
         if (item.label === 'Business' && !this.businessAccountsFeatureEnabled()) return false;
         if (item.children && item.children.length === 0) return false;
@@ -388,7 +392,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     const groups = [
       { label: 'Workspace', items: [...pick('Dashboard'), ...extra({ label: 'Work queue', route: '/work-queue', icon: this.workQueueIcon, permission: 'workQueue:read' }), ...extra({ label: 'Inbox', route: '/communications', icon: this.inboxIcon, permission: 'communications:read', badgeCount: () => this.unreadCommunicationCount() })] },
       { label: 'Operations', items: pick('Repairs', 'Quotes', 'Customers', 'CRM', 'Business') },
-      { label: 'Commerce', items: pick('Products', 'Services', 'Balances', 'Payment Links') },
+      { label: 'Commerce', items: pick('Products', 'Services', 'Balances', 'Payment Links', 'Gift Cards') },
       { label: 'Insights', items: secondary('Insights') },
       { label: 'Tools', items: secondary('Tools') },
       { label: 'Team', items: secondary('Team') },

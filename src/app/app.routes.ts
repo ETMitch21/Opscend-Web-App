@@ -31,6 +31,8 @@ import { Services } from './features/services/services.component';
 import { CommunicationsInbox } from './features/communications/communications-inbox';
 
 export const routes: Routes = [
+    {path:'gift-cards/buy/:shopSlug',loadComponent:()=>import('./features/gift-cards/web-checkout/web-checkout').then(m=>m.GiftCardWebCheckout)},
+    {path:'gift-cards/sell',loadComponent:()=>import('./features/gift-cards/web-checkout/web-checkout').then(m=>m.GiftCardWebCheckout),canActivate:[PermissionGuard],data:{permissions:['giftCards:read','giftCards:write','orders:read','orders:write','orders:payments'],staff:true}},
     { path: 'sign/:token', loadComponent: () => import('./features/public/document-signing/document-signing').then(m => m.DocumentSigning) },
     {
         path: 'business-enroll/:token',
@@ -115,6 +117,12 @@ export const routes: Routes = [
         ],
         canActivate: [PermissionGuard],
         data: { permission: 'businessAccounts:read' }
+    },
+    {
+        path: 'gift-cards',
+        loadComponent: () => import('./features/gift-cards/gift-cards').then(m => m.GiftCards),
+        canActivate: [PermissionGuard],
+        data: { permission: 'giftCards:read' }
     },
     {
         path: 'payment-links',

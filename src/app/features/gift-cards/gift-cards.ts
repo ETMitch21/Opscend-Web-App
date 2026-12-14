@@ -1,0 +1,114 @@
+import { CommonModule } from '@angular/common';
+import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { distinctUntilChanged, map } from 'rxjs';
+import { AuthService } from '../../core/auth/auth.service';
+import { GiftCard, GiftCardDetails, GiftCardService, GiftCardWebReport } from '../../core/gift-cards/gift-card.service';
+import { OpscendIconComponent, WalletCardsIcon, RefreshCw, CircleCheck, CreditCard } from '../../core/ui/opscend-icon/index';
+import { OpsSearch } from '../../core/ui/ops-search';
+
+@Component({ selector: 'app-gift-cards', standalone: true,
+  imports: [CommonModule, RouterLink, MatButtonModule, MatTableModule, OpscendIconComponent, OpsSearch],
+  templateUrl: './gift-cards.html', styleUrls: ['../finance-workspace.css', './gift-cards.css'] })
+export class GiftCards {
+  private readonly service = inject(GiftCardService);
+  private readonly auth = inject(AuthService);
+  private readonly destroy = inject(DestroyRef);
+  private generation = 0;
+  private panelGeneration = 0;
+  @ViewChild('panel') private panel?: ElementRef<HTMLDialogElement>;
+  readonly selected = signal<GiftCard | null>(null);
+  readonly detail = signal<GiftCardDetails | null>(null);
+  readonly panelBusy = signal(false);
+  readonly panelError = signal('');
+  readonly icons = { WalletCardsIcon, RefreshCw, CircleCheck, CreditCard };
+  readonly status = this.service.status;
+  readonly webReport=signal<GiftCardWebReport|null>(null);
+  readonly webReportBusy=signal(false);
+  readonly webReportError=signal('');
+  readonly recoveredWebCode=signal('');
+  canSell(){return !!this.status()?.webSalesAvailable&&this.auth.hasEveryPermission(['giftCards:write','orders:read','orders:write','orders:payments']);}
+  async loadWebReport(){if(this.webReportBusy())return;const shopId=this.auth.getCurrentUser()?.shopId,generation=this.generation;this.webReport.set(null);this.recoveredWebCode.set('');this.webReportError.set('');this.webReportBusy.set(true);try{const report=await this.service.webReport();if(this.generation===generation&&report.shopId===shopId&&this.auth.getCurrentUser()?.shopId===shopId)this.webReport.set(report);}catch{if(this.generation===generation)this.webReportError.set('Unable to load the gift card sales report.');}finally{this.webReportBusy.set(false);}}
+  async recoverPaidSale(requestId:string){if(!this.canSell()||this.webReportBusy()||this.webReport()?.shopId!==this.auth.getCurrentUser()?.shopId)return;const generation=this.generation;this.webReportBusy.set(true);this.webReportError.set('');this.recoveredWebCode.set('');try{const result=await this.service.recoverWebSale(requestId);if(this.generation===generation&&result.issued&&result.code)this.recoveredWebCode.set(result.code);}catch{if(this.generation===generation)this.webReportError.set('Recovery not confirmed. Inspect the original payment before trying again.');}finally{this.webReportBusy.set(false);}}
+  readonly columns = ['card', 'balance', 'status'];
+  readonly cards = signal<GiftCard[]>([]);
+  readonly complete = signal(false);
+  readonly loaded = signal(false);
+  readonly loading = signal(false);
+  readonly error = signal('');
+  readonly search = signal('');
+  readonly filter = signal<'all'|'active'|'depleted'|'inactive'>('all');
+  readonly code = signal('');
+  readonly result = signal<GiftCard | null>(null);
+  readonly lookupBusy = signal(false);
+  readonly lookupError = signal('');
+  readonly page = signal(0);
+  readonly pageSize = 25;
+  readonly filtered = computed(() => this.cards().filter(card =>
+    (!this.search().trim() || card.maskedCode.toLowerCase().includes(this.search().trim().toLowerCase())) &&
+    (this.filter() === 'all' || this.filter() === this.cardStatus(card))));
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.filtered().length / this.pageSize)));
+  readonly visible = computed(() => this.filtered().slice(this.page()*this.pageSize, (this.page()+1)*this.pageSize));
+  readonly balance = computed(() => {
+    const total = this.cards().reduce((sum, card) => sum + card.balanceCents, 0);
+    return Number.isSafeInteger(total) ? total : null;
+  });
+  readonly activeCount = computed(() => this.cards().filter(c => this.cardStatus(c) === 'active').length);
+  readonly depletedCount = computed(() => this.cards().filter(c => c.balanceCents === 0).length);
+  constructor() {
+    this.auth.currentUser$.pipe(map(user => `${user?.id ?? ''}:${user?.shopId ?? ''}:${this.auth.hasPermission('giftCards:read')}:${this.auth.hasPermission('giftCards:write')}`), distinctUntilChanged(), takeUntilDestroyed(this.destroy))
+      .subscribe(() => {
+        this.generation++; this.webReport.set(null);this.recoveredWebCode.set('');this.webReportBusy.set(false);this.webReportError.set('');this.resetPanel(); this.cards.set([]); this.loaded.set(false); this.complete.set(false); this.loading.set(false);
+        this.error.set(''); this.search.set(''); this.filter.set('all'); this.page.set(0); this.code.set(''); this.result.set(null); this.lookupBusy.set(false); this.lookupError.set('');
+        if (this.auth.getCurrentUser()?.shopId && this.auth.hasPermission('giftCards:read')) void this.load();
+      });
+    this.destroy.onDestroy(() => { this.generation++; this.resetPanel(); });
+  }
+  private resetPanel() {
+    this.panelGeneration++; this.panel?.nativeElement.close(); this.selected.set(null); this.detail.set(null);
+    this.panelBusy.set(false); this.panelError.set('');
+  }
+  closePanel() { if (!this.panelBusy()) this.resetPanel(); }
+  cancelPanel(event: Event) { event.preventDefault(); this.closePanel(); }
+  async openDetails(card: GiftCard) {
+    if (this.panelBusy()) return;
+    this.resetPanel(); this.selected.set(card); this.panel?.nativeElement.showModal();
+    await this.loadDetails(card.id);
+  }
+  async loadDetails(id: string) {
+    const generation = this.generation, panel = this.panelGeneration, shopId = this.auth.getCurrentUser()?.shopId;
+    this.panelBusy.set(true); this.panelError.set(''); this.detail.set(null);
+    try {
+      const result = await this.service.details(id);
+      if (generation === this.generation && panel === this.panelGeneration && result.shopId === shopId) {
+        this.detail.set(result); this.selected.set(result.card);
+      }
+    } catch { if (generation === this.generation && panel === this.panelGeneration) this.panelError.set('Unable to load card details or transactions. Try again.'); }
+    finally { if (generation === this.generation && panel === this.panelGeneration) this.panelBusy.set(false); }
+  }
+  cardStatus(c: GiftCard): 'inactive'|'depleted'|'active' { return !c.active ? 'inactive' : c.balanceCents === 0 ? 'depleted' : 'active'; }
+  changeSearch(value: string) { this.search.set(value); this.page.set(0); }
+  changeFilter(value: 'all'|'active'|'depleted'|'inactive') { this.filter.set(value); this.page.set(0); }
+  async load() {
+    if (this.loading() || !this.auth.hasPermission('giftCards:read')) return;
+    const generation = this.generation; const shopId = this.auth.getCurrentUser()?.shopId;
+    this.loading.set(true); this.error.set(''); this.cards.set([]); this.loaded.set(false); this.complete.set(false); this.page.set(0);
+    try {
+      const result = await this.service.list();
+      if (generation === this.generation && result.shopId === shopId) { this.cards.set(result.cards); this.complete.set(result.complete); this.loaded.set(true); }
+    } catch { if (generation === this.generation) this.error.set('Unable to load gift cards. Check the integration connection and try again.'); }
+    finally { if (generation === this.generation) this.loading.set(false); }
+  }
+  async lookup() {
+    const code = this.code().trim();
+    if (!code || this.lookupBusy() || !this.auth.hasPermission('giftCards:read')) return;
+    const generation = this.generation; const shopId = this.auth.getCurrentUser()?.shopId;
+    this.lookupBusy.set(true); this.lookupError.set(''); this.result.set(null); this.code.set('');
+    try { const result = await this.service.lookup(code); if (generation === this.generation && result.shopId === shopId) this.result.set(result.card); }
+    catch { if (generation === this.generation) this.lookupError.set('Card not found or balance unavailable.'); }
+    finally { if (generation === this.generation) this.lookupBusy.set(false); }
+  }
+}

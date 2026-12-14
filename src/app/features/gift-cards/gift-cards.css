@@ -1,0 +1,29 @@
+.gc-lookup {border:1px solid #303137;border-radius:8px;padding:10px 12px;background:#191a1e;}
+.gc-lookup input {height:36px;min-width:160px;max-width:100%;flex:1;border:1px solid #45464e;border-radius:6px;background:#202126;padding:0 10px;color:inherit;font-size:13px;}
+.gc-pagination {padding:10px 12px;border-top:1px solid #303137;}
+.gc-page {margin-left:auto;}
+#bui table {min-width:420px;}
+
+#bui .finance-heading .finance-button lucide-icon {margin-right:6px;}
+.gc-card-link {cursor:pointer;color:inherit;text-align:left;background:transparent;border:0;padding:0;}
+.gc-card-link:hover,.gc-card-link:focus-visible {color:#ff9554;text-decoration:underline;}
+.gc-row {cursor:pointer;}
+.gc-panel {position:fixed;inset:0 0 0 auto;margin:0;width:min(440px,100vw);height:100dvh;max-height:100dvh;max-width:100vw;box-sizing:border-box;padding:0;background:#191a1e;color:#ececef;border:0;border-left:1px solid #303137;}
+.gc-panel[open] {display:flex;flex-direction:column;}
+.gc-panel::backdrop {background:rgba(0,0,0,.56);}
+.gc-panel-header,.gc-panel-footer {display:flex;gap:8px;align-items:center;padding:16px;border-bottom:1px solid #303137;flex:none;}
+.gc-panel-header h2 {margin:0;font-size:18px;font-weight:600;flex:1;}
+.gc-panel-footer {border-bottom:0;border-top:1px solid #303137;justify-content:flex-end;}
+.gc-panel-body {flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:16px;}
+.gc-panel-body label,.gc-panel-body h3 {font-size:13px;font-weight:550;margin:0;}
+.gc-panel-body input {height:38px;border:1px solid #45464e;border-radius:6px;background:#202126;color:inherit;padding:0 10px;}
+.gc-panel-summary {padding:16px;border:1px solid #303137;border-radius:8px;background:#202126;display:grid;gap:6px;}
+.gc-panel-summary strong {font-size:28px;font-weight:600;}.gc-panel-summary small,.gc-transaction small {color:#a0a1aa;font-size:12px;}
+.gc-issued-code {user-select:all;overflow-wrap:anywhere;padding:12px;border:1px solid #45464e;border-radius:6px;}
+.gc-transaction {display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #303137;font-size:13px;}
+.gc-transaction div {display:grid;gap:4px;}.gc-transaction div:last-child {text-align:right;}
+.gc-panel-body .finance-toolbar h3 {margin-right:auto;}
+
+.gc-stripe-field {display:grid;gap:8px;}
+.gc-stripe-field[hidden] {display:none;}
+.gc-stripe-card {border:1px solid #45464e;border-radius:6px;padding:13px 10px;background:#202126;}

@@ -79,6 +79,10 @@ export class OrdersService {
     );
   }
 
+  cancelPendingStripeCheckout(orderId:string):Observable<{ok:true}> {
+    return this.http.post<{ok:true}>(`${this.baseUrl}/${orderId}/payments/stripe/reservation/cancel`,{});
+  }
+
   recordStripePayment(
     orderId: string,
     payload: RecordStripePaymentPayload

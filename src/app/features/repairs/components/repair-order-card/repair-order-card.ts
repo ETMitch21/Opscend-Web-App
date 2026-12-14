@@ -44,7 +44,10 @@ import {
 } from '../../../../core/ui/opscend-icon/index';
 import type { StripeCardElement, StripeElements } from '@stripe/stripe-js';
 
+import { GiftCardService, type GiftCardOrderPreview } from '../../../../core/gift-cards/gift-card.service';
+import { AuthService } from '../../../../core/auth/auth.service';
 import { DocumentsService } from '../../../../core/documents/documents.service';
+import { OrdersService } from '../../../../core/orders/orders-service';
 import { OrdersStore } from '../../../../core/orders/orders-store';
 import {
   CreateOrderItemPayload,
@@ -60,6 +63,7 @@ import type { StripeStatusResponse } from '../../../../core/stripe/stripe-model'
 import { ToastService } from '../../../../core/toast/toast-service';
 
 type CatalogItemType = OrderItemType;
+type CheckoutPaymentMethod = PaymentMethod | 'gift_card_preview';
 
 interface CatalogItemOption {
   id: string;
@@ -88,11 +92,43 @@ export class RepairOrderCard {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   readonly ordersStore = inject(OrdersStore);
+  private readonly ordersService = inject(OrdersService);
+  readonly stripeConfirmBusy = signal(false);
+  readonly reservationCancelBusy = signal(false);
+  readonly reservationPilotAvailable = computed(()=>{
+    const status=this.giftCards.status(), order=this.order();
+    return !!status?.orderReservationPilotAvailable && !!order && status.shopId===order.shopId && this.auth.getCurrentUser()?.shopId===order.shopId && this.auth.hasEveryPermission(['orders:payments']);
+  });
   private readonly documents = inject(DocumentsService);
   private readonly productsService = inject(ProductsService);
   private readonly servicesService = inject(ServicesService);
   private readonly stripeService = inject(StripeService);
   private readonly toast = inject(ToastService);
+  private readonly giftCards = inject(GiftCardService);
+  private readonly auth = inject(AuthService);
+  readonly giftPreviewCode = new FormControl('', {nonNullable:true});
+  readonly giftPreview = signal<GiftCardOrderPreview|null>(null);
+  readonly giftPreviewBusy = signal(false);
+  readonly giftPreviewError = signal('');
+  private giftPreviewSequence = 0;
+  readonly giftApplyBusy=signal(false);
+  readonly giftRefundBusy=signal(false);
+  readonly giftRefundAmount=computed(()=>{
+    const order=this.order(),status=this.giftCards.status();
+    if(!order||!order.tags.some(tag=>['gift-card-checkout','gift-card-checkout-test'].includes(tag))||order.paymentStatus==='voided'||!status?.available||!status.orderReservationPilotAvailable||status.shopId!==order.shopId||this.auth.getCurrentUser()?.shopId!==order.shopId||!this.auth.hasEveryPermission(['orders:read','orders:write','orders:payments','giftCards:read','giftCards:write'])) return 0;
+    const gifts=order.payments.filter(p=>p.method==='gift_card'&&p.type==='payment');
+    return gifts.length===1&&!order.payments.some(p=>p.type==='refund')?gifts[0].amountCents:0;
+  });
+  readonly giftApplyAvailable=computed(()=>{
+    const order=this.order();
+    return this.giftPreviewAvailable() && !!this.giftCards.status()?.orderReservationPilotAvailable && !!order && order.source==='pos' && order.fulfillmentStatus==='unfulfilled' && !order.externalRefs.bookingId && !order.externalRefs.sourceOrderId && order.payments.length===0 && order.totals.paidCents===0 && order.totals.refundedCents===0 && this.auth.hasEveryPermission(['orders:write','giftCards:write']);
+  });
+  readonly giftCheckoutLive=computed(()=>this.giftCards.status()?.environment==='live');
+  readonly giftPreviewAvailable = computed(() => {
+    const status = this.giftCards.status();
+    const order = this.order();
+    return !!status?.enabled && !!status.available && (!!status.orderReservationPilotAvailable) && !!order && status.shopId===order.shopId && this.auth.getCurrentUser()?.shopId===order.shopId && order.paymentStatus==='unpaid' && order.totals.balanceCents>0 && this.auth.hasEveryPermission(['orders:read','orders:payments','giftCards:read']);
+  });
 
   async emailOrderDocument(kind: 'receipt' | 'invoice', id: string): Promise<void> {
     if (!window.confirm(`Email the ${kind} PDF to the customer's saved email address?`)) return;
@@ -127,7 +163,7 @@ export class RepairOrderCard {
   readonly paymentsExpanded = signal(false);
   readonly orderMenuOpen = signal(false);
 
-  readonly paymentMethod = signal<PaymentMethod>('card');
+  readonly paymentMethod = signal<CheckoutPaymentMethod>('card');
   readonly refundMethod = signal<PaymentMethod>('card');
 
   readonly icons = {
@@ -189,7 +225,7 @@ export class RepairOrderCard {
 
   readonly paymentForm = this.fb.group({
     amountDollars: this.fb.control(0, [Validators.required, Validators.min(0.01)]),
-    method: this.fb.control<PaymentMethod>('card', [Validators.required]),
+    method: this.fb.control<CheckoutPaymentMethod>('card', [Validators.required]),
     reference: this.fb.control(''),
     note: this.fb.control(''),
   });
@@ -255,6 +291,9 @@ export class RepairOrderCard {
 
   constructor() {
     void this.loadCatalogItems();
+    this.giftPreviewCode.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>this.invalidateGiftPreview());
+    this.paymentForm.controls.amountDollars.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(()=>this.invalidateGiftPreview());
+    this.destroyRef.onDestroy(()=>{ this.giftPreviewSequence++; this.giftPreviewCode.reset('',{emitEvent:false}); });
 
     this.itemSearchControl.valueChanges
       .pipe(
@@ -289,6 +328,7 @@ export class RepairOrderCard {
 
     effect(() => {
       const orderId = this.orderId();
+      this.invalidateGiftPreview(true);
       if (orderId) {
         void this.ordersStore.loadOrder(orderId);
       } else {
@@ -307,7 +347,8 @@ export class RepairOrderCard {
     });
 
     this.paymentForm.controls.method.valueChanges.subscribe((value) => {
-      const method = (value ?? 'card') as PaymentMethod;
+      const method = (value ?? 'card') as CheckoutPaymentMethod;
+      this.invalidateGiftPreview(true);
       this.paymentMethod.set(method);
 
       if (method === 'stripe') {
@@ -688,7 +729,7 @@ export class RepairOrderCard {
   }
 
   paymentDisplaySubtitle(payment: OrderPayment): string {
-    const method = payment.method === 'stripe' ? 'Stripe' : this.toTitleCase(payment.method);
+    const method = payment.method === 'gift_card' ? 'Gift card' : payment.method === 'stripe' ? 'Stripe' : this.toTitleCase(payment.method);
     return payment.type === 'refund' ? `${method} refund` : `${method} payment`;
   }
 
@@ -764,7 +805,7 @@ export class RepairOrderCard {
 
   async collectPayment(): Promise<void> {
     const order = this.order();
-    if (!order) return;
+    if (!order || this.stripeConfirmBusy() || this.reservationCancelBusy() || this.giftApplyBusy()) return;
 
     if (this.paymentForm.invalid) {
       this.paymentForm.markAllAsTouched();
@@ -774,6 +815,8 @@ export class RepairOrderCard {
     const value = this.paymentForm.getRawValue();
     const amountCents = this.toCents(value.amountDollars);
 
+    // Preview can never fall through to generic payment creation.
+    if (value.method === 'gift_card_preview') return;
     if (value.method === 'stripe') {
       await this.collectStripePayment(order.id, amountCents);
       return;
@@ -979,7 +1022,57 @@ export class RepairOrderCard {
     return `${item.type}-${item.id}`;
   }
 
+  private invalidateGiftPreview(clearCode = false): void {
+    this.giftPreviewSequence++;
+    this.giftPreview.set(null);
+    this.giftPreviewError.set('');
+    this.giftPreviewBusy.set(false);
+    if (clearCode) this.giftPreviewCode.reset('',{emitEvent:false});
+  }
+
+  async checkGiftCardForOrder(): Promise<void> {
+    const order=this.order();
+    const code=this.giftPreviewCode.value.trim();
+    const requestedCents=this.toCents(this.paymentForm.controls.amountDollars.value);
+    if (!order || !this.giftPreviewAvailable() || this.paymentMethod()!=='gift_card_preview' || this.giftPreviewBusy() || this.giftApplyBusy()) return;
+    if (!/^[A-Za-z0-9_-]{16,128}$/.test(code) || !Number.isSafeInteger(requestedCents) || requestedCents<1 || requestedCents>2147483647) {
+      this.giftPreviewError.set('Enter a valid gift card number and amount.'); return;
+    }
+    const seq=++this.giftPreviewSequence;
+    this.giftPreview.set(null); this.giftPreviewError.set(''); this.giftPreviewBusy.set(true);
+    const current=()=>seq===this.giftPreviewSequence && this.showPaymentForm() && this.paymentMethod()==='gift_card_preview' && this.giftPreviewAvailable() && this.order()?.id===order.id && this.order()?.updatedAt===order.updatedAt && this.auth.getCurrentUser()?.shopId===order.shopId;
+    try {
+      const result=await this.giftCards.previewOrder({orderId:order.id,code,requestedCents});
+      if (current() && result.shopId===order.shopId && result.orderId===order.id && result.orderUpdatedAt===order.updatedAt && result.previewOnly===true) this.giftPreview.set(result);
+    } catch (error:any) { if (current()) this.giftPreviewError.set(error?.error?.message ?? 'Unable to validate this gift card for the order. Check its balance, status and shop, then try again.'); }
+    finally { if (seq===this.giftPreviewSequence) {this.giftPreviewBusy.set(false);if (!this.giftPreview()) this.giftPreviewCode.reset('',{emitEvent:false});} }
+  }
+
+  async applyGiftCardToOrder():Promise<void> {
+    const order=this.order(), preview=this.giftPreview(), code=this.giftPreviewCode.value.trim();
+    if(!order||!preview||!code||!this.giftApplyAvailable()||this.giftApplyBusy()||this.giftPreviewBusy()||this.reservationCancelBusy()||this.stripeConfirmBusy()||this.hasUnsavedItemChanges()||this.paymentMethod()!=='gift_card_preview'||preview.orderId!==order.id||preview.shopId!==order.shopId||preview.orderUpdatedAt!==order.updatedAt||preview.applicableCents>10000) return;
+    if(!window.confirm(`Apply ${this.money(preview.applicableCents)} of gift card value to this order?`)) return;
+    this.giftApplyBusy.set(true);
+    const sameOrder=()=>this.order()?.id===order.id && this.auth.getCurrentUser()?.shopId===order.shopId;
+    try {
+      const result=await this.giftCards.redeemOrder({orderId:order.id,code,amountCents:preview.applicableCents,orderUpdatedAt:preview.orderUpdatedAt});
+      if(sameOrder() && result.shopId===order.shopId && result.orderId===order.id){
+        this.giftApplyBusy.set(false);
+        this.closePaymentModal();
+        await this.ordersStore.loadOrder(order.id);
+        this.toast.success('Gift card payment recorded',`Remaining due: ${this.money(result.balanceCents)}`);
+      }
+    } catch(error:any) {
+      if(sameOrder()) {
+        this.invalidateGiftPreview(true);
+        await this.ordersStore.loadOrder(order.id);
+        this.giftPreviewError.set(error?.error?.message ?? 'Payment may be pending. Reload and inspect the order and provider ledger before retrying.');
+      }
+    } finally {this.giftApplyBusy.set(false);this.giftPreviewCode.reset('',{emitEvent:false});}
+  }
+
   openPaymentModal(): void {
+    this.invalidateGiftPreview(true);
     const order = this.order();
 
     if (this.hasUnsavedItemChanges()) {
@@ -1007,11 +1100,39 @@ export class RepairOrderCard {
   }
 
   closePaymentModal(): void {
+    if(this.giftApplyBusy()) return;
+    this.invalidateGiftPreview(true);
     this.showPaymentForm.set(false);
     this.destroyStripeCardElement();
   }
 
+  async refundGiftCardOrder():Promise<void> {
+    const order=this.order(), amount=this.giftRefundAmount();
+    if(!order||!amount||this.giftRefundBusy()||this.giftApplyBusy()||this.saving()||this.stripeConfirmBusy()||this.reservationCancelBusy()||this.hasUnsavedItemChanges()) return;
+    if(!window.confirm(`Restore ${this.money(amount)} to the original gift card? Other payments are unchanged.`)) return;
+    this.giftRefundBusy.set(true);
+    const sameOrder=()=>this.order()?.id===order.id&&this.auth.getCurrentUser()?.shopId===order.shopId;
+    try {
+      const result=await this.giftCards.refundOrder(order.id);
+      if(sameOrder()&&result.shopId===order.shopId&&result.orderId===order.id&&result.rollbackRedemptionId){
+        await this.ordersStore.loadOrder(order.id);
+        if(sameOrder()) this.toast.success('Gift card refunded',`Remaining due: ${this.money(result.balanceCents)}`);
+      }
+    } catch(error:any) {
+      if(sameOrder()) {
+        await this.ordersStore.loadOrder(order.id);
+        if(sameOrder()) this.toast.error('Gift card refund not confirmed',error?.error?.message??'Retry this same refund to reconcile it. Do not issue a separate refund.');
+      }
+    } finally {this.giftRefundBusy.set(false);}
+  }
+
   openRefundModal(): void {
+    if(this.giftApplyBusy()||this.giftRefundBusy()) return;
+    if(this.order()?.payments.some(p=>p.method==='gift_card')) {
+      if(this.giftRefundAmount()>0) {void this.refundGiftCardOrder();return;}
+      this.toast.info('Gift card refund unavailable','The gift card has already been refunded or this order is not eligible for the gift card refund. Other tender refunds remain unavailable.');return;
+    }
+    this.invalidateGiftPreview(true);
     const order = this.order();
     const refundable = order
       ? Math.max(0, (order.totals.paidCents ?? 0) - (order.totals.refundedCents ?? 0))
@@ -1033,7 +1154,30 @@ export class RepairOrderCard {
     this.showRefundForm.set(false);
   }
 
+  async cancelPendingStripeCheckout():Promise<void> {
+    const order=this.order();
+    if (!order || this.giftApplyBusy() || !this.reservationPilotAvailable() || this.reservationCancelBusy() || this.stripeConfirmBusy() || this.saving()) return;
+    if (!window.confirm('Cancel the outstanding Stripe checkout? A successful payment will not be canceled.')) return;
+    this.reservationCancelBusy.set(true);
+    try {
+      await firstValueFrom(this.ordersService.cancelPendingStripeCheckout(order.id));
+      if (this.order()?.id===order.id && this.auth.getCurrentUser()?.shopId===order.shopId) {
+        this.invalidateGiftPreview(true);
+        await this.ordersStore.loadOrder(order.id);
+        this.toast.success('Checkout released','No outstanding cancellable Stripe checkout remains.');
+      }
+    } catch(error:any) { this.toast.error('Unable to release checkout',error?.error?.message ?? 'Check the payment in Stripe before retrying.'); }
+    finally { this.reservationCancelBusy.set(false); }
+  }
+
   private async collectStripePayment(orderId: string, amountCents: number): Promise<void> {
+    if (this.stripeConfirmBusy() || this.reservationCancelBusy()) return;
+    this.stripeConfirmBusy.set(true);
+    try { await this.collectStripePaymentInternal(orderId,amountCents); }
+    finally { this.stripeConfirmBusy.set(false); }
+  }
+
+  private async collectStripePaymentInternal(orderId: string, amountCents: number): Promise<void> {
     const order = this.order();
     const stripeAccountId = this.stripeStatus()?.accountId;
 
@@ -1060,18 +1204,16 @@ export class RepairOrderCard {
       return;
     }
 
-    const confirm = await this.stripeService.confirmCardPayment({
-      stripeAccountId,
-      clientSecret: intent.clientSecret,
-      card: this.cardElement,
-    });
-
-    if (confirm.error) {
-      this.toast.error('Payment failed', confirm.error.message ?? 'Stripe payment failed.');
-      return;
+    // A prior confirmation may already have succeeded before the browser lost its response.
+    let paymentIntentId = intent.paymentIntentId;
+    if (intent.status !== 'succeeded') {
+      const confirm = await this.stripeService.confirmCardPayment({stripeAccountId,clientSecret:intent.clientSecret,card:this.cardElement});
+      if (confirm.error) {
+        this.toast.error('Payment failed',confirm.error.message ?? 'Stripe payment failed.');
+        return;
+      }
+      paymentIntentId = confirm.paymentIntent?.id ?? intent.paymentIntentId;
     }
-
-    const paymentIntentId = confirm.paymentIntent?.id ?? intent.paymentIntentId;
 
     if (!paymentIntentId) {
       this.toast.error('Payment failed', 'Stripe payment completed but payment id was missing.');

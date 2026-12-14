@@ -83,9 +83,10 @@
 
           <button type="button"
             class="cursor-pointer flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+            [disabled]="giftRefundBusy() || saving()"
             (click)="closeOrderMenu(); openRefundModal()">
             <lucide-icon [name]="icons.RotateCcw" class="h-4 w-4 text-amber-600"></lucide-icon>
-            Add Refund
+            {{ giftRefundAmount() > 0 ? 'Refund gift card payment' : 'Add Refund' }}
           </button>
 
           @if (canEditItems()) {
@@ -581,6 +582,7 @@
             <mat-option value="card">Manual Card</mat-option>
             <mat-option value="cash">Cash</mat-option>
             <mat-option value="other">Other</mat-option>
+            @if (giftPreviewAvailable()) { <mat-option value="gift_card_preview">Gift Card</mat-option> }
           </mat-select></div>
         </div>
 
@@ -593,7 +595,27 @@
         </div>
         }
 
-        @if (paymentMethod() !== 'stripe') {
+        @if (paymentMethod() === 'gift_card_preview') {
+        <div class="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-3">
+          <p class="text-xs font-medium text-gray-700">{{ giftApplyAvailable() ? "Apply stored gift card value to this order." : "Gift cards can be applied as the first payment on eligible standalone repair orders." }}</p>
+          @if (!giftCheckoutLive()) { <p class="text-xs text-amber-700">Sandbox — no real funds.</p> }
+          <label class="block text-xs font-medium text-gray-500" for="gift-preview-code">Gift card number</label>
+          <input id="gift-preview-code" type="password" autocomplete="off" [formControl]="giftPreviewCode" [readOnly]="giftApplyBusy()" placeholder="Scan or enter gift card"
+            (keydown.enter)="$event.preventDefault(); checkGiftCardForOrder()"
+            class="h-9 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm outline-none" />
+          @if (giftPreviewError()) { <p class="text-xs text-red-600" role="alert">{{ giftPreviewError() }}</p> }
+          @if (giftPreview(); as preview) {
+            @if (giftPreviewAvailable() && preview.orderId === order()?.id && preview.shopId === order()?.shopId && preview.orderUpdatedAt === order()?.updatedAt && preview.orderBalanceCents === order()?.totals?.balanceCents) {
+            <div class="space-y-2 text-xs text-gray-700" aria-live="polite">
+              <div class="flex justify-between"><span>{{ preview.card.maskedCode }} available</span><strong>{{ money(preview.card.balanceCents) }}</strong></div>
+              <div class="flex justify-between"><span>Applicable to order</span><strong>{{ money(preview.applicableCents) }}</strong></div>
+              <div class="flex justify-between"><span>Remaining order due (if applied)</span><strong>{{ money(preview.remainingOrderCents) }}</strong></div>
+              <div class="flex justify-between"><span>Remaining card balance (if applied)</span><strong>{{ money(preview.remainingCardCents) }}</strong></div>
+            </div>
+            }
+          }
+        </div>
+        } @else if (paymentMethod() !== 'stripe') {
         <div>
           <label class="mb-1 block text-xs font-medium text-gray-500">Reference</label>
           <input type="text" formControlName="reference"
@@ -625,6 +647,13 @@
         </div>
         }
 
+        @if (reservationPilotAvailable()) {
+          <div class="flex items-center justify-between gap-2 border-t border-gray-200 pt-2">
+            <span class="text-xs text-gray-500">Pending Stripe checkout?</span>
+            <button type="button" class="cursor-pointer text-xs font-medium text-gray-700 underline disabled:opacity-50" [disabled]="giftApplyBusy() || reservationCancelBusy() || stripeConfirmBusy() || saving()" (click)="cancelPendingStripeCheckout()">{{ reservationCancelBusy() ? 'Releasing…' : 'Cancel pending Stripe payment' }}</button>
+          </div>
+        }
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button"
             class="cursor-pointer inline-flex h-8 items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
@@ -632,12 +661,21 @@
             Cancel
           </button>
 
+          @if (paymentMethod() === 'gift_card_preview') {
+          <button type="button" class="cursor-pointer inline-flex h-8 items-center rounded-lg border border-gray-200 bg-white px-3 text-xs font-medium text-gray-700 disabled:opacity-50" [disabled]="giftApplyBusy() || giftPreviewBusy() || reservationCancelBusy() || stripeConfirmBusy() || !giftPreviewAvailable()" (click)="checkGiftCardForOrder()">{{ giftPreviewBusy() ? 'Checking…' : 'Check gift card' }}</button>
+          @if (giftPreview(); as preview) {
+            @if (giftApplyAvailable() && preview.orderId===order()?.id && preview.orderUpdatedAt===order()?.updatedAt && preview.applicableCents<=10000) {
+              <button type="button" class="cursor-pointer inline-flex h-8 items-center rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white disabled:opacity-50" [disabled]="giftApplyBusy() || giftPreviewBusy() || reservationCancelBusy() || stripeConfirmBusy()" (click)="applyGiftCardToOrder()">{{ giftApplyBusy() ? 'Applying…' : 'Apply ' + money(preview.applicableCents) }}</button>
+            }
+          }
+          } @else {
           <button type="button"
             class="cursor-pointer inline-flex h-8 items-center gap-1.5 rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white transition hover:bg-emerald-700"
-            [disabled]="saving() || initializingStripePayment()" (click)="collectPayment()">
+            [disabled]="giftApplyBusy() || saving() || initializingStripePayment() || stripeConfirmBusy() || reservationCancelBusy()" (click)="collectPayment()">
             <lucide-icon [name]="icons.Wallet" class="h-3.5 w-3.5"></lucide-icon>
             {{ paymentMethod() === 'stripe' ? 'Charge Card' : 'Save Payment' }}
           </button>
+          }
         </div>
       </form>
     </div>

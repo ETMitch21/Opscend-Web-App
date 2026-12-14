@@ -2,6 +2,7 @@ export type FulfillmentStatus = 'fulfilled' | 'unfulfilled';
 export type PaymentStatus = 'unpaid' | 'paid' | 'refunded' | 'voided';
 export type OrderSource = 'pos' | 'booking' | 'online';
 export type PaymentMethod = 'cash' | 'card' | 'other' | 'stripe';
+export type RecordedPaymentMethod = PaymentMethod | 'gift_card';
 export type OrderItemType = 'product' | 'service';
 export type OrderPaymentType = 'payment' | 'refund';
 
@@ -20,7 +21,7 @@ export interface OrderItem {
 export interface OrderPayment {
   id: string;
   type: OrderPaymentType;
-  method: PaymentMethod;
+  method: RecordedPaymentMethod;
   reference: string | null;
   amountCents: number;
   tipCents?: number;

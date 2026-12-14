@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { GiftCardIntegration } from './gift-card-integration';
 import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -19,7 +20,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 
 @Component({
   selector: 'app-shop-integrations',
-  imports: [SettingsLayoutComponent, CommonModule],
+  imports: [SettingsLayoutComponent, CommonModule, GiftCardIntegration],
   templateUrl: './shop-integrations.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shop-integrations.scss',

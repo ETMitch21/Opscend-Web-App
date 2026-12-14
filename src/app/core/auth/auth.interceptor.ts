@@ -44,7 +44,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     // Customer portal sessions use their own shop-scoped `Portal` token.
     // Never replace it with an admin/staff bearer token.
-    const isCustomerPortalCall = req.url.includes("/public/portal/");
+    const isCustomerPortalCall = req.url.includes("/public/portal/") || req.url.includes("/public/gift-cards/");
 
     const shouldAttachToken =
       !!token && isApiRequest && !isAuthCall && !isCustomerPortalCall;
