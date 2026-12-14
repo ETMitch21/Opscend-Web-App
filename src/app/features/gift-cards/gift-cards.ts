@@ -36,7 +36,9 @@ export class GiftCards {
   openSale(){if(!this.canSell()&&!this.canIssue())return;this.resetSale();if(this.canSell())this.saleMode.set('paid');else this.changeSaleMode('manual');this.salePanel?.nativeElement.showModal();}
   changeSaleMode(mode:'paid'|'manual'){if(this.checkout?.busy()||this.manualBusy()||this.manualAttempted()||this.checkout?.attempted())return;if((mode==='manual'&&!this.canIssue())||(mode==='paid'&&!this.canSell()))return;this.saleMode.set(mode);if(mode==='manual'){try{const saved=JSON.parse(sessionStorage.getItem(this.manualStorageKey)||'null');if(saved&&typeof saved.requestId==='string'&&typeof saved.amount==='string'&&typeof saved.reason==='string'){this.manualRequestId=saved.requestId;this.manualAmount.set(saved.amount);this.manualReason.set(saved.reason);this.manualAttempted.set(true);}}catch{/* storage unavailable */}}}
   private resetSale(){this.salePanel?.nativeElement.close();this.saleMode.set(null);this.manualRequestId=crypto.randomUUID();this.manualAmount.set('25.00');this.manualReason.set('');this.manualBusy.set(false);this.manualError.set('');this.manualResult.set(null);this.manualAttempted.set(false);}
-  closeSale(){if(this.manualBusy()||(this.checkout?.busy()&&!this.checkout?.paid()))return;this.resetSale();void this.load();}
+  saleModeLocked(){return this.manualBusy()||this.manualAttempted()||!!this.checkout?.attempted()||!!this.checkout?.busy();}
+  checkoutStageLocked(){return this.checkout?.stage()==='pay'||this.checkout?.stage()==='void';}
+  closeSale(){if(this.manualBusy()||this.checkout?.stage()==='pay'||this.checkout?.stage()==='void')return;this.resetSale();void this.load();}
   cancelSale(event:Event){event.preventDefault();this.closeSale();}
   manualCents(){const value=this.manualAmount().trim();if(!/^\d{1,3}(?:\.\d{1,2})?$/.test(value))return 0;return Math.round(Number(value)*100);}
   async issueManual(){const amountCents=this.manualCents(),reason=this.manualReason().trim(),shopId=this.auth.getCurrentUser()?.shopId,g=this.generation;if(!this.canIssue()||this.manualBusy()||this.manualResult()||amountCents<100||amountCents>10000||reason.length<3)return;
@@ -55,7 +57,7 @@ export class GiftCards {
   readonly webReportError=signal('');
   readonly recoveredWebCode=signal('');
   canSell(){return !!this.status()?.webSalesAvailable&&this.auth.hasEveryPermission(['giftCards:write','orders:read','orders:write','orders:payments']);}
-  async loadWebReport(){if(this.webReportBusy())return;const shopId=this.auth.getCurrentUser()?.shopId,generation=this.generation;this.webReport.set(null);this.recoveredWebCode.set('');this.webReportError.set('');this.webReportBusy.set(true);try{const report=await this.service.webReport();if(this.generation===generation&&report.shopId===shopId&&this.auth.getCurrentUser()?.shopId===shopId)this.webReport.set(report);}catch{if(this.generation===generation)this.webReportError.set('Unable to load the gift card sales report.');}finally{this.webReportBusy.set(false);}}
+  async loadWebReport(){if(this.webReportBusy())return;const shopId=this.auth.getCurrentUser()?.shopId,generation=this.generation;this.recoveredWebCode.set('');this.webReportError.set('');this.webReportBusy.set(true);try{const report=await this.service.webReport();if(this.generation===generation&&report.shopId===shopId&&this.auth.getCurrentUser()?.shopId===shopId)this.webReport.set(report);}catch{if(this.generation===generation)this.webReportError.set('Unable to load the gift card sales report.');}finally{if(this.generation===generation)this.webReportBusy.set(false);}}
   async recoverPaidSale(requestId:string){if((!this.canSell()&&!this.canIssue())||this.webReportBusy()||this.webReport()?.shopId!==this.auth.getCurrentUser()?.shopId)return;const generation=this.generation;this.webReportBusy.set(true);this.webReportError.set('');this.recoveredWebCode.set('');try{const result=await this.service.recoverWebSale(requestId);if(this.generation===generation&&result.issued&&result.code)this.recoveredWebCode.set(result.code);}catch{if(this.generation===generation)this.webReportError.set('Recovery not confirmed. Inspect the original payment before trying again.');}finally{this.webReportBusy.set(false);}}
   readonly columns = ['card', 'balance', 'status'];
   readonly cards = signal<GiftCard[]>([]);
@@ -95,7 +97,7 @@ export class GiftCards {
     this.panelGeneration++; this.panel?.nativeElement.close(); this.selected.set(null); this.detail.set(null);
     this.panelBusy.set(false); this.panelError.set('');
   }
-  closePanel() { if (!this.panelBusy()) this.resetPanel(); }
+  closePanel() { this.resetPanel(); }
   cancelPanel(event: Event) { event.preventDefault(); this.closePanel(); }
   async openDetails(card: GiftCard) {
     if (this.panelBusy()) return;
@@ -104,7 +106,7 @@ export class GiftCards {
   }
   async loadDetails(id: string) {
     const generation = this.generation, panel = this.panelGeneration, shopId = this.auth.getCurrentUser()?.shopId;
-    this.panelBusy.set(true); this.panelError.set(''); this.detail.set(null);
+    this.panelBusy.set(true); this.panelError.set('');
     try {
       const result = await this.service.details(id);
       if (generation === this.generation && panel === this.panelGeneration && result.shopId === shopId) {
@@ -119,11 +121,11 @@ export class GiftCards {
   async load() {
     if (this.loading() || !this.auth.hasPermission('giftCards:read')) return;
     const generation = this.generation; const shopId = this.auth.getCurrentUser()?.shopId;
-    this.loading.set(true); this.error.set(''); this.cards.set([]); this.loaded.set(false); this.complete.set(false); this.page.set(0);
+    this.loading.set(true); this.error.set('');
     try {
       const result = await this.service.list();
-      if (generation === this.generation && result.shopId === shopId) { this.cards.set(result.cards); this.complete.set(result.complete); this.loaded.set(true); }
-    } catch { if (generation === this.generation) this.error.set('Unable to load gift cards. Check the integration connection and try again.'); }
+      if (generation === this.generation && result.shopId === shopId) { this.cards.set(result.cards); this.complete.set(result.complete); this.loaded.set(true); this.page.set(Math.min(this.page(),this.pageCount()-1)); }
+    } catch { if (generation === this.generation) this.error.set(this.loaded()?'Refresh failed. Showing last loaded gift card data.':'Unable to load gift cards. Check the integration connection and try again.'); }
     finally { if (generation === this.generation) this.loading.set(false); }
   }
   async lookup() {

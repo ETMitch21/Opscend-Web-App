@@ -29,3 +29,7 @@
 .gc-stripe-card {border:1px solid #45464e;border-radius:6px;padding:13px 10px;background:#202126;}
 
 .gc-sale-modes{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#202126;border:1px solid #45464e;border-radius:8px;margin-bottom:8px}.gc-sale-modes button{border:0;border-radius:5px;background:transparent;color:#b9bbc4;padding:10px 6px;font:inherit;font-size:13px;cursor:pointer}.gc-sale-modes button.selected{color:#ff9554;background:#34271f;font-weight:600}.gc-panel-body app-gift-card-web-checkout{display:block;min-height:0}
+
+.gc-list-spinner{display:inline-block;vertical-align:middle;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:gc-list-spin .75s linear infinite}@keyframes gc-list-spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.gc-list-spinner{animation:none}}
+
+.gc-sale-modes button:disabled{cursor:default}.gc-sale-modes button:disabled:not(.selected){opacity:.6}
