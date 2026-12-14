@@ -32,7 +32,7 @@ import { CommunicationsInbox } from './features/communications/communications-in
 
 export const routes: Routes = [
     {path:'gift-cards/buy/:shopSlug',loadComponent:()=>import('./features/gift-cards/web-checkout/web-checkout').then(m=>m.GiftCardWebCheckout)},
-    {path:'gift-cards/sell',loadComponent:()=>import('./features/gift-cards/web-checkout/web-checkout').then(m=>m.GiftCardWebCheckout),canActivate:[PermissionGuard],data:{permissions:['giftCards:read','giftCards:write','orders:read','orders:write','orders:payments'],staff:true}},
+    {path:'gift-cards/sell',redirectTo:'gift-cards',pathMatch:'full'},
     { path: 'sign/:token', loadComponent: () => import('./features/public/document-signing/document-signing').then(m => m.DocumentSigning) },
     {
         path: 'business-enroll/:token',

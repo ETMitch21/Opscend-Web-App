@@ -1,25 +1,24 @@
 <main class="gift-web" [class.staff]="staff">
-  @if(staff){<a routerLink="/gift-cards" class="back">← Gift Cards</a>}
+
   @if(info();as shop){
-    <header><div class="brand">@if(shop.logoUrl){<img [src]="shop.logoUrl" alt=""/>}<span>{{shop.name}}</span></div><h1>{{staff?'Sell a gift card':'A gift for someone special'}}</h1><p>Digital gift cards · Delivered by email</p>@if(shop.environment==='sandbox'){<p class="notice">Sandbox — no real funds. Email delivery is disabled in testing.</p>}</header>
+    @if(!staff){<header><div class="brand">@if(shop.logoUrl){<img [src]="shop.logoUrl" alt=""/>}<span>{{shop.name}}</span></div><h1>{{staff?'Sell a gift card':'A gift for someone special'}}</h1><p>Digital gift cards · Delivered by email</p>@if(shop.environment==='sandbox'){<p class="notice">Sandbox — no real funds. Email delivery is disabled in testing.</p>}</header>}
     @if(shop.canPurchase||attempted()){
       <section aria-label="Gift card purchase">
-        @if(result()?.issued){<h2>Your gift card is ready</h2><div class="gift-display" [style.background]="shop.primaryColor || '#172334'"><span>{{shop.name}}</span><strong>{{amount()/100 | currency:'USD'}}</strong><code>{{result()?.code}}</code></div><p>Keep this number private. {{result()?.deliveryState==='sent'?'Your gift card was emailed.':'Save the number now. Email delivery is not confirmed.'}}</p><button type="button" (click)="newPurchase()">Buy another gift card</button>}
+        @if(result()?.issued){<h2>{{staff?'Gift card issued':'Your gift card is ready'}}</h2><div class="gift-display" [style.background]="shop.primaryColor || '#172334'"><span>{{shop.name}}</span><strong>{{amount()/100 | currency:'USD'}}</strong><code>{{result()?.code}}</code></div><p>Keep this number private. {{result()?.deliveryState==='sent'?'Your gift card was emailed.':'Save the number now. Email delivery is not confirmed.'}}</p><button type="button" (click)="newPurchase()">{{staff?'Sell another gift card':'Buy another gift card'}}</button>}
         @else if(result()?.blocked){<h2>Payment requires review</h2><p>Contact the shop about this purchase. Do not pay again.</p>}
         @else {
-          <h2>Choose an amount</h2><div class="amounts">@for(value of shop.amounts;track value){<button type="button" class="amount" [class.selected]="amount()===value" [disabled]="attempted()||busy()" (click)="amount.set(value)">{{value/100 | currency:'USD':'symbol':'1.0-0'}}</button>}</div>
+          <h2>Choose an amount</h2><div class="amounts">@for(value of shop.amounts;track value){<button type="button" class="amount" [class.selected]="amount()===value" [attr.aria-pressed]="amount()===value" [disabled]="attempted()||busy()" (click)="amount.set(value)">{{value/100 | currency:'USD':'symbol':'1.0-0'}}</button>}</div>
           <label for="gc-email">Email for delivery</label><input id="gc-email" type="email" maxlength="254" autocomplete="email" [value]="email()" [disabled]="attempted()||busy()" (input)="email.set($any($event.target).value)" placeholder="you@example.com" />
-          @if(!paid()&&!mounted()){<button type="button" [disabled]="busy()||!shop.canPurchase||!validEmail()" (click)="start()">{{attempted()?'Resume checkout':'Continue to payment'}}</button>}
-          @if(paid()){<p>Payment submitted. Waiting for your gift card.</p>}
+          @if(!paid()&&!mounted()){<button type="button" [disabled]="busy()||!shop.canPurchase||!validEmail()" (click)="start()">{{attempted()?'Try again':'Continue to payment'}}</button>}
+          @if(paid()){<p>Confirming your payment and preparing your gift card…</p>}
         }
         <div #cardHost class="stripe-host" [hidden]="!attempted()||paid()||!!result()?.issued||!!result()?.blocked"></div>
         @if(cardError()){<p class="error" role="alert">{{cardError()}}</p>}
-        @if(ready()&&!paid()){<button type="button" [disabled]="busy()" (click)="pay()">Pay {{amount()/100 | currency:'USD'}}</button><small>Card details are collected securely by Stripe.</small>}
-        @if(attempted()&&!result()?.issued&&!result()?.blocked){<button class="secondary" type="button" [disabled]="busy()" (click)="checkResult()">Check purchase status</button>@if(staff){<button class="secondary" type="button" [disabled]="busy()" (click)="recover()">Recover paid sale</button>}}
-        @if(busy()){<p role="status">Working…</p>}
+        @if(mounted()&&!paid()){<button type="button" [disabled]="busy()||!ready()" (click)="pay()">Pay {{amount()/100 | currency:'USD'}}</button><small>Card details are collected securely by Stripe.</small>}
+        @if(error()){<p role="alert" class="error">{{error()}}</p>} @if(busy()&&!paid()){<p role="status">Processing…</p>}
       </section>
     } @else {<section><h2>Online sales are currently unavailable</h2><p>You can still check the balance of an existing gift card.</p></section><div #cardHost hidden></div>}
     @if(!staff){<section><h2>Check your balance</h2><label for="gc-balance">Gift card number</label><input id="gc-balance" type="password" autocomplete="off" maxlength="128" [value]="balanceCode()" (input)="balanceCode.set($any($event.target).value)" (keydown.enter)="lookup()"/><button type="button" class="secondary" [disabled]="balanceBusy()||!balanceCode().trim()" (click)="lookup()">Check balance</button>@if(balance();as card){<p role="status">{{card.maskedCode}} · {{card.active?'Active':'Inactive'}} · <strong>{{card.balanceCents/100 | currency:'USD'}}</strong></p>}@if(balanceError()){<p class="error" role="alert">{{balanceError()}}</p>}</section>}
   } @else if(!error()){<p>Loading gift cards…</p>}
-  @if(error()){<p role="alert" class="error">{{error()}}</p>}
+  @if(error()&&!info()){<p role="alert" class="error">{{error()}}</p>}
 </main>

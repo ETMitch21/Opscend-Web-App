@@ -4,12 +4,12 @@ import { distinctUntilChanged, firstValueFrom, map } from 'rxjs';
 import { AppConfigService } from '../app-config/app-config.service';
 import { AuthService } from '../auth/auth.service';
 
-export interface GiftCardStatus { environment: 'sandbox' | 'live'; bindingConflict: boolean; shopId: string; available: boolean; canProvision: boolean; provisioningPending: boolean; enabled: boolean; lastVerifiedAt: string | null; testOnly: boolean; shopSlug: string; publicSalesEnabled: boolean; webSalesAvailable: boolean; orderReservationPilotAvailable?: boolean; }
+export interface GiftCardStatus { environment: 'sandbox' | 'live'; bindingConflict: boolean; shopId: string; available: boolean; canProvision: boolean; provisioningPending: boolean; enabled: boolean; lastVerifiedAt: string | null; testOnly: boolean; shopSlug: string; publicSalesEnabled: boolean; webSalesAvailable: boolean; manualIssueAvailable?:boolean; orderReservationPilotAvailable?: boolean; }
 export interface GiftCard { id: string; maskedCode: string; balanceCents: number; active: boolean; }
 export interface GiftCardTransaction { id: string; delta: number; balanceAfter: number; reason: string; createdAt: string; }
 export interface GiftCardDetails { shopId: string; card: GiftCard; transactions: GiftCardTransaction[]; }
 export interface GiftCardOrderPreview { shopId:string; orderId:string; orderUpdatedAt:string; card:GiftCard; orderBalanceCents:number; applicableCents:number; remainingOrderCents:number; remainingCardCents:number; previewOnly:true; }
-export interface GiftCardWebReport {shopId:string;grossCapturedCents:number;issuedCents:number;blocked:number;pending:number;remainingValueCents:number|null;rows:{id:string;amountCents:number;paid:boolean;issued:boolean;blocked:boolean;deliveryState:string;createdAt:string;orderNumber:string}[];}
+export interface GiftCardWebReport {shopId:string;complimentaryCents:number;grossCapturedCents:number;issuedCents:number;blocked:number;pending:number;remainingValueCents:number|null;rows:{id:string;kind:string;amountCents:number;paid:boolean;issued:boolean;blocked:boolean;deliveryState:string;createdAt:string;orderNumber:string}[];}
 export interface GiftCardList { shopId: string; cards: GiftCard[]; complete: boolean; }
 
 @Injectable({ providedIn: 'root' })
@@ -34,6 +34,7 @@ export class GiftCardService {
       if (seq === this.sequence && result.shopId === shopId && this.auth.getCurrentUser()?.shopId === shopId) this.status.set(result);
     } catch { if (seq === this.sequence) this.status.set(null); }
   }
+  issueComplimentary(input:{requestId:string;amountCents:number;reason:string}) {return firstValueFrom(this.http.post<{shopId:string;card:GiftCard;code:string}>(`${this.base}/cards/complimentary`,input));}
   webReport() {return firstValueFrom(this.http.get<GiftCardWebReport>(`${this.base}/web-sales/report`));}
   recoverWebSale(id:string){return firstValueFrom(this.http.post<{issued:boolean;blocked:boolean;code:string|null;deliveryState:string}>(`${this.base}/web-sales/recover-row`,{id}));}
   previewOrder(input:{orderId:string;code:string;requestedCents:number}) { return firstValueFrom(this.http.post<GiftCardOrderPreview>(`${this.base}/order-preview`,input)); }
