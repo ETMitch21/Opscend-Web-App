@@ -1,7 +1,9 @@
-<main class="gift-web" [class.staff]="staff">
+<main class="gift-web" [class.staff]="staff" [class.embedded]="!!embedMode" [class.authenticating]="!!embedMode&&stage()==='pay'" [style.--gc-accent]="accent().background" [style.--gc-on-accent]="accent().foreground">
 
   @if(info();as shop){
-    @if(!staff){<header><div class="brand">@if(shop.logoUrl){<img [src]="shop.logoUrl" alt=""/>}<span>{{shop.name}}</span></div><h1>{{staff?'Sell a gift card':'A gift for someone special'}}</h1><p>Digital gift cards · Delivered by email</p>@if(shop.environment==='sandbox'){<p class="notice">Sandbox — no real funds. Email delivery is disabled in testing.</p>}</header>}
+    @if(!staff&&!embedMode){<header><div class="brand">@if(shop.logoUrl){<img [src]="shop.logoUrl" alt=""/>}<span>{{shop.name}}</span></div><h1>{{staff?'Sell a gift card':'A gift for someone special'}}</h1><p>Digital gift cards · Delivered by email</p>@if(shop.environment==='sandbox'){<p class="notice">Sandbox — no real funds. Email delivery is disabled in testing.</p>}</header>}
+    @if(embedMode&&shop.environment==='sandbox'){<p class="notice">Sandbox — no real funds.</p>}
+    @if(showPurchase){
     @if(shop.canPurchase||attempted()){
       <section aria-label="Gift card purchase">
         @if(result()?.issued){<h2>{{staff?'Gift card issued':'Your gift card is ready'}}</h2><div class="gift-display" [style.background]="shop.primaryColor || '#172334'"><span>{{shop.name}}</span><strong>{{amount()/100 | currency:'USD'}}</strong><code>{{result()?.code}}</code></div><p>Keep this number private. {{result()?.deliveryState==='sent'?'Your gift card was emailed.':(result()?.deliveryState==='pending'||result()?.deliveryState==='sending'?'Email delivery is pending. Save the number now.':'Save the number now. Email delivery is not confirmed.')}}</p><button type="button" (click)="newPurchase()">{{staff?'Sell another gift card':'Buy another gift card'}}</button>}
@@ -19,8 +21,10 @@
         @if(attempted()&&!paid()&&!result()?.issued&&!result()?.blocked){<button type="button" class="secondary" [disabled]="busy()" (click)="cancelPurchase()">@if(stage()==='void'){<span class="gc-spinner" aria-hidden="true"></span>}{{stage()==='void'?(staff?'Voiding order…':'Canceling…'):staff?'Void order':'Change amount or email'}}</button>}
         @if(error()){<p role="alert" class="error">{{error()}}</p>}
       </section>
-    } @else {<section><h2>Online sales are currently unavailable</h2><p>You can still check the balance of an existing gift card.</p></section><div #cardHost hidden></div>}
-    @if(!staff){<section><h2>Check your balance</h2><label for="gc-balance">Gift card number</label><input id="gc-balance" type="password" autocomplete="off" maxlength="128" [value]="balanceCode()" (input)="balanceCode.set($any($event.target).value)" (keydown.enter)="lookup()"/><button type="button" class="secondary" [disabled]="balanceBusy()||!balanceCode().trim()" (click)="lookup()">@if(balanceBusy()){<span class="gc-spinner" aria-hidden="true"></span>}{{balanceBusy()?'Checking…':'Check balance'}}</button>@if(balance();as card){<p role="status">{{card.maskedCode}} · {{card.active?'Active':'Inactive'}} · <strong>{{card.balanceCents/100 | currency:'USD'}}</strong></p>}@if(balanceError()){<p class="error" role="alert">{{balanceError()}}</p>}</section>}
+    } @else {<section><h2>Online sales are currently unavailable</h2><p>{{showBalance?'You can still check the balance of an existing gift card.':'Please contact the shop for assistance.'}}</p></section><div #cardHost hidden></div>}
+    }
+    @if(showBalance&&shop.canLookup){<section aria-label="Gift card balance"><h2>Check your balance</h2><label for="gc-balance">Gift card number</label><input id="gc-balance" type="password" autocomplete="off" maxlength="128" [value]="balanceCode()" (input)="balanceCode.set($any($event.target).value)" (keydown.enter)="lookup()"/><button type="button" class="secondary" [disabled]="balanceBusy()||!balanceCode().trim()" (click)="lookup()">@if(balanceBusy()){<span class="gc-spinner" aria-hidden="true"></span>}{{balanceBusy()?'Checking…':'Check balance'}}</button>@if(balance();as card){<p role="status">{{card.maskedCode}} · {{card.active?'Active':'Inactive'}} · <strong>{{card.balanceCents/100 | currency:'USD'}}</strong></p>}@if(balanceError()){<p class="error" role="alert">{{balanceError()}}</p>}</section>}
+    @if(embedMode&&!attempted()){<a class="embed-fallback" [href]="standaloneUrl" target="_blank" rel="noopener noreferrer">{{showPurchase?'Open gift card checkout in a new tab':'Open gift card page in a new tab'}}</a>}
   } @else if(!error()){<div class="gc-initial-skeleton" role="status" aria-label="Loading gift card checkout"><span></span><span></span><span></span></div>}
   @if(error()&&!info()){<p role="alert" class="error">{{error()}}</p>}
 </main>

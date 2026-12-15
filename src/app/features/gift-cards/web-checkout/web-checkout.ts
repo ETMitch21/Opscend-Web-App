@@ -1,22 +1,30 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, DestroyRef, ElementRef, ViewChild, Input, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, ViewChild, Input, OnInit, AfterViewInit, Injector, inject, signal, computed } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { loadStripe, type Stripe, type StripeCardElement } from '@stripe/stripe-js';
 import { AppConfigService } from '../../../core/app-config/app-config.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { giftCardEmbedMode, giftCardEmbedAccent, GIFT_CARD_EMBED_HEIGHT_EVENT } from '../../../core/gift-cards/gift-card-embed';
 type Info={name:string;logoUrl:string|null;primaryColor:string|null;environment:'sandbox'|'live';amounts:number[];canPurchase:boolean;canLookup:boolean};
 type Checkout={account:string;status:string;clientSecret:string|null;environment:'sandbox'|'live'};
 type Result={issued:boolean;blocked:boolean;code:string|null;deliveryState:string;paymentState?:string};
 type Balance={balanceCents:number;maskedCode:string;active:boolean};
 @Component({selector:'app-gift-card-web-checkout',standalone:true,imports:[CommonModule,RouterLink],templateUrl:'./web-checkout.html',styleUrls:['./web-checkout.css']})
-export class GiftCardWebCheckout implements OnInit {
-  private readonly route=inject(ActivatedRoute);private readonly config=inject(AppConfigService);private readonly http=inject(HttpClient);private readonly auth=inject(AuthService);private readonly destroyRef=inject(DestroyRef);
+export class GiftCardWebCheckout implements OnInit, AfterViewInit {
+  private readonly route=inject(ActivatedRoute);private readonly config=inject(AppConfigService);private readonly http=inject(HttpClient);private readonly injector=inject(Injector);private readonly host=inject(ElementRef<HTMLElement>);private readonly destroyRef=inject(DestroyRef);
   @Input() staff = false;
   private slug=this.route.snapshot.paramMap.get('shopSlug')??'';
-  private initialShop=this.auth.getCurrentUser()?.shopId;
+  private initialShop?: string;
+  private get auth(){return this.injector.get(AuthService);}
+  readonly embedMode=giftCardEmbedMode(this.route.snapshot.paramMap.get('mode'));
+  readonly accent=computed(()=>giftCardEmbedAccent(this.info()?.primaryColor));
+  get showPurchase(){return this.staff||this.embedMode!=='balance';}
+  get showBalance(){return !this.staff&&this.embedMode!=='purchase';}
+  get standaloneUrl(){return '/gift-cards/buy/'+encodeURIComponent(this.slug);}
+  private resizeObserver?:ResizeObserver;
   private generation=0;private destroyed=false;private stripe:Stripe|null=null;private card:StripeCardElement|null=null;private secret:string|null=null;
   readonly info=signal<Info|null>(null);readonly busy=signal(false);readonly stage=signal<'setup'|'pay'|'void'|null>(null);readonly polling=signal(false);readonly fieldLoading=signal(false);readonly authenticationOnly=signal(false);readonly error=signal('');readonly amount=signal(5000);readonly email=signal('');readonly attempted=signal(false);readonly ready=signal(false);readonly mounted=signal(false);readonly cardError=signal('');readonly result=signal<Result|null>(null);readonly paid=signal(false);readonly balanceCode=signal('');readonly balance=signal<Balance|null>(null);readonly balanceError=signal('');readonly balanceBusy=signal(false);
   private requestId=crypto.randomUUID();
@@ -24,22 +32,31 @@ export class GiftCardWebCheckout implements OnInit {
   private get base(){return this.staff?`${this.config.config.apiBase}/integrations/gift-cards/web-sales`:`${this.config.config.apiBase}/public/gift-cards/${encodeURIComponent(this.slug)}`;}
   private get storageKey(){return `opscend-gift-checkout:${this.staff?this.initialShop:this.slug}`;}
   constructor(){
-    this.destroyRef.onDestroy(()=>{this.destroyed=true;this.generation++;this.clearCard();});
+    this.destroyRef.onDestroy(()=>{this.destroyed=true;this.generation++;this.resizeObserver?.disconnect();this.clearCard();});
   }
   ngOnInit(){
-    if(this.staff)this.auth.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user=>{if(user?.shopId!==this.initialShop){this.generation++;this.clearCard();this.info.set(null);this.error.set('Shop changed. Return to Gift Cards before starting another checkout.');}});
+    if(this.staff){this.initialShop=this.auth.getCurrentUser()?.shopId;this.auth.currentUser$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(user=>{if(user?.shopId!==this.initialShop){this.generation++;this.clearCard();this.info.set(null);this.error.set('Shop changed. Return to Gift Cards before starting another checkout.');}});}
     void this.load();
+  }
+  ngAfterViewInit(){
+    if(!this.embedMode||this.staff||window.parent===window||typeof ResizeObserver==='undefined')return;
+    const main=this.host.nativeElement.querySelector('main');if(!main)return;
+    let last=0;
+    const resize=()=>{const height=Math.ceil(main.getBoundingClientRect().height)+4;if(height===last)return;last=height;
+      // Height is deliberately the only data sent to the embedding site.
+      window.parent.postMessage({type:GIFT_CARD_EMBED_HEIGHT_EVENT,height},'*');};
+    this.resizeObserver=new ResizeObserver(resize);this.resizeObserver.observe(main);resize();
   }
   private clearCard(){this.card?.destroy();this.card=null;this.stripe=null;this.secret=null;this.ready.set(false);this.mounted.set(false);this.fieldLoading.set(false);this.authenticationOnly.set(false);}
   private current(g:number){return !this.destroyed&&this.generation===g&&(!this.staff||this.initialShop===this.auth.getCurrentUser()?.shopId);}
   async load(){const g=this.generation;try{const data=await firstValueFrom(this.http.get<Info>(`${this.base}${this.staff?'/info':''}`));if(!this.current(g))return;this.info.set(data);this.amount.set(data.amounts.includes(5000)?5000:data.amounts[0]);
       // Warm Stripe.js while the customer enters the email; no intent is created here.
-      const key=this.config.config.stripePublishableKey?.trim();if(data.canPurchase&&key?.startsWith(data.environment==='live'?'pk_live_':'pk_test_'))void loadStripe(key).catch(()=>null);
+      const key=this.config.config.stripePublishableKey?.trim();if(this.showPurchase&&data.canPurchase&&key?.startsWith(data.environment==='live'?'pk_live_':'pk_test_'))void loadStripe(key).catch(()=>null);
       // Fresh checkout on every mount; paid sales are still fulfilled by the server.
       try{sessionStorage.removeItem(this.storageKey);}catch{/* storage unavailable */}
     }catch{if(this.current(g))this.error.set('Gift cards are unavailable for this shop.');}}
   validEmail(){return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(this.email().trim());}
-  async start(){if(this.busy()||!this.info()?.canPurchase||!this.validEmail()||this.paid()||this.result()?.issued)return;const g=this.generation;this.busy.set(true);this.stage.set('setup');this.error.set('');this.cardError.set('');this.attempted.set(true);this.clearCard();
+  async start(){if(!this.showPurchase||this.busy()||!this.info()?.canPurchase||!this.validEmail()||this.paid()||this.result()?.issued)return;const g=this.generation;this.busy.set(true);this.stage.set('setup');this.error.set('');this.cardError.set('');this.attempted.set(true);this.clearCard();
     try{const res=await firstValueFrom(this.http.post<Checkout>(`${this.base}/start`,{requestId:this.requestId,amountCents:this.amount(),email:this.email().trim()}));if(!this.current(g))return;
       if(res.status==='canceled'){this.resetCanceled();return;}
       if(res.status==='succeeded'||res.status==='processing'){this.paid.set(true);return;}
@@ -74,5 +91,5 @@ export class GiftCardWebCheckout implements OnInit {
     finally{if(this.current(g)){this.busy.set(false);this.stage.set(null);}}
   }
   newPurchase(){if(!this.result()?.issued)return;this.resetCanceled();this.email.set('');}
-  async lookup(){if(this.staff||this.balanceBusy())return;this.balanceBusy.set(true);this.balance.set(null);this.balanceError.set('');try{const res=await firstValueFrom(this.http.post<Balance>(`${this.base}/balance`,{code:this.balanceCode().trim()}));if(!this.destroyed){this.balance.set(res);this.balanceCode.set('');}}catch{if(!this.destroyed)this.balanceError.set('Card not found or unavailable. Check the number and contact the shop if needed.');}finally{if(!this.destroyed)this.balanceBusy.set(false);}}
+  async lookup(){if(!this.showBalance||!this.info()?.canLookup||this.balanceBusy())return;this.balanceBusy.set(true);this.balance.set(null);this.balanceError.set('');try{const res=await firstValueFrom(this.http.post<Balance>(`${this.base}/balance`,{code:this.balanceCode().trim()}));if(!this.destroyed){this.balance.set(res);this.balanceCode.set('');}}catch{if(!this.destroyed)this.balanceError.set('Card not found or unavailable. Check the number and contact the shop if needed.');}finally{if(!this.destroyed)this.balanceBusy.set(false);}}
 }
