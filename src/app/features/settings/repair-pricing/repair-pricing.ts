@@ -349,7 +349,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
         this.toast.error('That device, repair and option already exists. Edit its existing row.');
         return;
       }
-      const labor = draft['labor']?.trim() ? this.gridMoney(draft['labor']) : repair.defaultLaborCents;
+      const labor = this.gridMoney(draft['labor']);
       const price = draft['price']?.trim() ? this.gridMoney(draft['price']) : null;
       if (labor === undefined || price === undefined) { this.toast.error('Enter a valid amount.'); return; }
       const created = await firstValueFrom(this.pricingApi.createOption({
@@ -506,6 +506,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     if (fields.useDynamicPricing === true && !option.requiresProduct) {
       this.toast.error('Automatic pricing requires a linked part.'); return;
     }
+    if (fields.laborCents === 0 && option.laborCents !== 0 && !window.confirm('Set explicit $0 labor? A blank field inherits the default.')) return;
     this.queueGridPatch(option, fields);
   }
 
@@ -563,6 +564,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
       }
     }
     if (!pending.size && !pendingBlanks.length) { this.toast.error('No editable price cells found.'); return; }
+    if (([...pending.values()].some(({ option, fields }) => fields.laborCents === 0 && option.laborCents !== 0) || pendingBlanks.some(({ draft }) => this.gridMoney(draft['labor']) === 0)) && !window.confirm('This paste sets explicit $0 labor. Leave labor blank to inherit defaults. Continue?')) return;
     // Apply only after the entire visible range is validated.
     pendingBlanks.forEach(({ id, draft }) => {
       this.blankDrafts.update(rows => ({ ...rows, [id]: draft }));
@@ -782,6 +784,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     if (missingAttributes.length) { this.gridDrawerError.set('Complete the required repair attributes: ' + missingAttributes.map(key => this.gridAttributeLabel(key)).join(', ')); return; }
     const option = this.gridDrawerOption();
     if (!option || this.gridDrawerBusy()) return;
+    if (this.gridDrawerForm().laborCents === 0 && option.laborCents !== 0 && !window.confirm('Set explicit $0 labor? Leave blank to inherit defaults.')) return;
     if (this.gridQueued.has(option.id) || this.gridBusy()) { this.gridDrawerError.set('Wait for worksheet autosave to finish first.'); return; }
     this.gridDrawerBusy.set(true); this.gridDrawerError.set(null);
     try {
@@ -961,7 +964,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
   readonly ruleScope = signal<PricingRuleScope>('brand');
   readonly ruleRepairNeedId = signal<string>('');
   readonly ruleVariantName = signal('Standard');
-  readonly ruleLaborDollars = signal('100');
+  readonly ruleLaborDollars = signal('');
   readonly ruleFixedPriceDollars = signal('');
   readonly ruleDynamicPricing = signal(true);
   readonly ruleFutureModels = signal(true);
@@ -1343,8 +1346,10 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     const scope = this.ruleScope();
     if (scope === 'category' && !this.selectedCategoryId()) { this.toast.error('Choose a category first'); return; }
     if (scope === 'brand' && !this.selectedBrandId()) { this.toast.error('Choose a brand in Setup first'); return; }
-    const labor = Number(this.ruleLaborDollars());
-    const fixed = Number(this.ruleFixedPriceDollars());
+    const labor = this.gridMoney(this.ruleLaborDollars());
+    const fixed = this.gridMoney(this.ruleFixedPriceDollars());
+    if (labor === undefined || fixed === undefined) { this.toast.error('Enter a valid amount.'); return; }
+    if (labor === 0 && !window.confirm('Set explicit $0 labor? Leave the field blank to inherit default labor.')) return;
     this.ruleSaving.set(true);
     try {
       const response = await firstValueFrom(this.pricingApi.createRule({
@@ -1353,8 +1358,8 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
         categoryId: scope === 'category' || scope === 'brand' ? this.selectedCategoryId() : null,
         brandId: scope === 'brand' ? this.selectedBrandId() : null,
         variantName: this.ruleVariantName().trim() || 'Standard',
-        laborCents: Number.isFinite(labor) ? Math.round(labor * 100) : null,
-        fixedPriceCents: !this.ruleDynamicPricing() && Number.isFinite(fixed) ? Math.round(fixed * 100) : null,
+        laborCents: labor,
+        fixedPriceCents: !this.ruleDynamicPricing() ? fixed : null,
         useDynamicPricing: this.ruleDynamicPricing(),
         appliesToFutureModels: this.ruleFutureModels(),
         requiresProduct: true,
@@ -1699,15 +1704,16 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
 
   bulkSetLabor(): void {
     const raw = window.prompt('Set labor for selected pricing options (dollars):', '100');
-    if (raw == null) return;
+    if (raw == null || !raw.trim()) return;
     const dollars = Number(raw);
     if (!Number.isFinite(dollars) || dollars < 0) { this.toast.error('Enter a valid labor amount'); return; }
+    if (dollars === 0 && !window.confirm('Set explicit $0 labor for all selected repairs?')) return;
     void this.runBulkAction('set_labor', Math.round(dollars * 100));
   }
 
   bulkAddLabor(): void {
     const raw = window.prompt('Add this much labor to each selected option (dollars):', '25');
-    if (raw == null) return;
+    if (raw == null || !raw.trim()) return;
     const dollars = Number(raw);
     if (!Number.isFinite(dollars) || dollars < 0) { this.toast.error('Enter a valid amount'); return; }
     void this.runBulkAction('increase_labor', Math.round(dollars * 100));
@@ -2021,6 +2027,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     const fixed = this.parsePriceCents(this.modelCopyPrice());
     const labor = this.parsePriceCents(this.modelCopyLabor(), true);
     if (fixed === undefined || fixed === null || labor === undefined) return;
+    if (labor === 0 && !window.confirm('Set explicit $0 labor on all copied repairs?')) return;
     const updates = items.filter((row) => row.existing).length;
     if (!window.confirm(`Apply ${this.money(fixed)} to ${items.length} device models? ${updates} existing prices will be changed; ${items.length - updates} new entries will be PRIVATE, INACTIVE drafts. This operation cannot be undone automatically.`)) return;
     this.modelCopyRunning.set(true);
@@ -2076,8 +2083,8 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     return rows.length > 0 && rows.every((row) => this.selectedOptionIds().has(row.id));
   });
   readonly sheetPasteRows = computed(() => {
-    const raw = this.sheetPasteText().trim();
-    if (!raw) return [] as { laborCents?: number; fixedPriceCents: number | null; error?: string }[];
+    const raw = this.sheetPasteText().replace(/^\r?\n+|\r?\n+$/g, '');
+    if (!raw.trim()) return [] as { laborCents?: number | null; fixedPriceCents: number | null; error?: string }[];
     return raw.split(/\r?\n/).map((line) => {
       const cells = line.split('\t').map((cell) => cell.trim());
       const error = cells.length < 1 || cells.length > 2 ? 'Use one or two columns' : undefined;
@@ -2085,11 +2092,11 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
         /^(?:\d+)(?:\.\d{1,2})?$/.test(value) && Number(value) <= 1000000
           ? Math.round(Number(value) * 100) : null;
       const price = amount(cells[cells.length - 1] ?? '');
-      const labor = cells.length === 2 ? amount(cells[0]) : undefined;
+      const labor = cells.length === 2 ? (cells[0] === '' ? null : amount(cells[0])) : undefined;
       return {
-        ...(cells.length === 2 ? { laborCents: labor ?? undefined } : {}),
+        ...(cells.length === 2 ? { laborCents: labor } : {}),
         fixedPriceCents: price,
-        error: error ?? (price == null ? 'Invalid selling price' : (cells.length === 2 && labor == null ? 'Invalid labor' : undefined)),
+        error: error ?? (price == null ? 'Invalid selling price' : (cells.length === 2 && cells[0] !== '' && labor == null ? 'Invalid labor' : undefined)),
       };
     });
   });
@@ -2253,6 +2260,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     const items = this.csvImportItems();
     const ready = items.filter(item => item.action === 'create' || item.action === 'update');
     if (!ready.length || items.some(item => item.action === 'error')) return;
+    if (ready.some(item => item.payload?.laborCents === 0) && !window.confirm('This CSV explicitly sets $0 labor on one or more repairs. Blank labor inherits defaults. Continue?')) return;
     this.csvImportBusy.set(true);
     this.csvImportError.set('');
     let done = 0;
@@ -2311,6 +2319,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
       this.toast.error('Wait for individual price saves to finish.');
       return;
     }
+    if (values.some(value => value.laborCents === 0) && !window.confirm('This paste sets explicit $0 labor. Continue?')) return;
     if (!window.confirm(`Apply ${values.length} pasted selling prices to the selected repairs? This changes saved prices immediately; it will not activate or publish drafts.`)) return;
     this.sheetBatchRunning.set(true);
     let completed = 0;
@@ -2393,7 +2402,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
         repairNeedId: type.id,
         variantName: 'Standard',
         fixedPriceCents: Math.round(Number(raw) * 100),
-        laborCents: type.defaultLaborCents,
+        laborCents: null,
         durationMins: type.defaultDurationMins,
         requiresProduct: false,
         isActive: false,
@@ -2425,6 +2434,7 @@ export class RepairPricingSettings implements OnInit, OnDestroy {
     }
     const cents = value === '' ? null : Math.round(Number(value) * 100);
     if (option[field] === cents && !(field === 'fixedPriceCents' && option.useDynamicPricing)) return;
+    if (field === 'laborCents' && cents === 0 && !window.confirm('Set explicit $0 labor? Leave blank to inherit default labor.')) return;
     if (this.sheetSaving().has(option.id) || this.sheetBatchRunning() || this.bulkSaving()) return;
     this.sheetSaving.update((set) => new Set([...set, option.id]));
     this.sheetErrors.update((errors) => { const next = { ...errors }; delete next[option.id]; return next; });

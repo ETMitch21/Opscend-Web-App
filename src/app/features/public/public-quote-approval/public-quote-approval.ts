@@ -249,6 +249,7 @@ export class PublicQuoteApproval implements OnInit {
 
 
   canSelfSchedule(quote: PublicQuoteApprovalModel): boolean {
+    if (quote.requiresManualReview || quote.confidence !== 'template_confirmed' || !quote.estimatedTotalCents || quote.estimatedTotalCents <= 0) return false;
     if (['scheduled', 'converted', 'declined', 'expired', 'canceled'].includes(String(quote.status))) {
       return false;
     }
@@ -401,6 +402,7 @@ export class PublicQuoteApproval implements OnInit {
   }
 
   canPayDeposit(quote: PublicQuoteApprovalModel): boolean {
+    if (quote.requiresManualReview || quote.confidence !== 'template_confirmed' || !quote.estimatedTotalCents || quote.estimatedTotalCents <= 0) return false;
     return Boolean(
       quote.depositRequired &&
       !quote.depositPaidAt &&
@@ -419,16 +421,8 @@ export class PublicQuoteApproval implements OnInit {
   }
 
   canAccept(quote: PublicQuoteApprovalModel): boolean {
-    return ![
-      'accepted',
-      'deposit_pending',
-      'deposit_paid',
-      'declined',
-      'expired',
-      'canceled',
-      'scheduled',
-      'converted',
-    ].includes(String(quote.status));
+    if (quote.requiresManualReview || quote.confidence !== 'template_confirmed' || !quote.estimatedTotalCents || quote.estimatedTotalCents <= 0) return false;
+    return ['quoted', 'sent'].includes(String(quote.status));
   }
 
   canDecline(quote: PublicQuoteApprovalModel): boolean {

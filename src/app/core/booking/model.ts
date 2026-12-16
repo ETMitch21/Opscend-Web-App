@@ -24,6 +24,7 @@ export interface BookingSettings {
   roundingMode: PricingRoundingMode;
 
   minimumRetailCents: number | null;
+  minimumAutomaticQuoteCents: number | null;
   maximumRetailCents: number | null;
 
   defaultDepositMode: Exclude<DepositRuleMode, 'inherit'>;
@@ -64,6 +65,7 @@ export interface BookingSettingsPatch {
   roundingMode?: PricingRoundingMode;
 
   minimumRetailCents?: number | null;
+  minimumAutomaticQuoteCents?: number | null;
   maximumRetailCents?: number | null;
 
   defaultDepositMode?: Exclude<DepositRuleMode, 'inherit'>;

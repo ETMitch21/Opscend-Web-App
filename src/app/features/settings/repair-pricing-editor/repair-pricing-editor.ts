@@ -391,11 +391,11 @@ export class RepairPricingEditor implements OnInit, OnDestroy {
     const raw = cost * multiplier + this.effectiveLaborCents();
     let retail = this.roundRetailCents(raw, settings.roundingMode);
 
-    if (settings.minimumRetailCents != null) {
-      retail = Math.max(retail, settings.minimumRetailCents);
-    }
     if (settings.maximumRetailCents != null) {
       retail = Math.min(retail, settings.maximumRetailCents);
+    }
+    if (settings.minimumRetailCents != null) {
+      retail = Math.max(retail, settings.minimumRetailCents);
     }
     return retail;
   });
@@ -834,6 +834,7 @@ export class RepairPricingEditor implements OnInit, OnDestroy {
     }
 
     const raw = this.form.getRawValue();
+    if (this.dollarsToCents(raw.laborDollars) === 0 && !window.confirm('Set explicit $0 labor? Leave blank to inherit default labor.')) return;
     const requiredAttributes = this.attributeRequirements();
     const attributeValues = this.attributeValues();
     const missingAttribute = requiredAttributes.find(
@@ -963,6 +964,7 @@ export class RepairPricingEditor implements OnInit, OnDestroy {
     // normal return navigation so we can immediately start the next variant.
     let savedId: string | null = null;
     const raw = this.form.getRawValue();
+    if (this.dollarsToCents(raw.laborDollars) === 0 && !window.confirm('Set explicit $0 labor? Leave blank to inherit default labor.')) return;
     const fixedPriceCents = this.dollarsToCents(raw.fixedPriceDollars);
     const attributeValues = this.attributeValues();
     const missingAttribute = requiredAttributes.find(
@@ -1707,7 +1709,7 @@ export class RepairPricingEditor implements OnInit, OnDestroy {
   }
 
   private dollarsToCents(value: number | string | null | undefined): number | null {
-    if (value === null || value === undefined || value === '') return null;
+    if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return null;
     const number = Number(value);
     return Number.isFinite(number) ? Math.round(number * 100) : null;
   }

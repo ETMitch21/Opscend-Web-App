@@ -95,6 +95,7 @@ export class ShopBookingsComponent implements OnInit {
     publicCatalogCategories: new FormControl('', { nonNullable: true }),
 
     minimumRetailDollars: [null as number | null],
+    minimumAutomaticQuoteDollars: [null as number | null, Validators.min(0)],
     maximumRetailDollars: [null as number | null],
 
     defaultDepositMode: ['none'],
@@ -198,6 +199,7 @@ export class ShopBookingsComponent implements OnInit {
       defaultLaborCents: this.dollarsToCents(raw.defaultLaborDollars),
       roundingMode: raw.roundingMode as BookingSettingsPatch['roundingMode'],
       publicCatalogCategories: this.linesToArray(raw.publicCatalogCategories),
+      minimumAutomaticQuoteCents: this.optionalDollarsToCents(raw.minimumAutomaticQuoteDollars),
       minimumRetailCents:
         raw.minimumRetailDollars == null
           ? null
@@ -294,6 +296,7 @@ export class ShopBookingsComponent implements OnInit {
       publicCatalogCategories: (settings.publicCatalogCategories ?? []).join(
         '\n',
       ),
+      minimumAutomaticQuoteDollars: settings.minimumAutomaticQuoteCents == null ? null : this.centsToDollars(settings.minimumAutomaticQuoteCents),
       minimumRetailDollars:
         settings.minimumRetailCents == null
           ? null

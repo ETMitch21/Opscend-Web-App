@@ -210,6 +210,14 @@
                   </div>
                 </div>
 
+                <div class="settings-field is-half">
+                  <label class="settings-label">Minimum automatic repair quote</label>
+                  <div class="settings-input-group">
+                    <span class="settings-input-affix">$</span>
+                    <input type="number" min="0" step="0.01" formControlName="minimumAutomaticQuoteDollars" placeholder="No minimum" />
+                  </div>
+                  <p class="settings-card-description">Quotes below this amount require staff review. Travel fees do not count toward the minimum.</p>
+                </div>
                 <div class="settings-field is-third">
                   <label class="settings-label">Quote validity</label>
                   <div class="settings-input-group">
